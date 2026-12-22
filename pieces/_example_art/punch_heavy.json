@@ -1,0 +1,11 @@
+{
+"character": "boxer",
+"move": "punch_heavy",
+"defects": [
+{"frame": 6, "kind": "missing part", "box": [169, 74, 19, 27], "what": "a grey see-through smear between the neck and the rear glove; it is background, now empty, with the outline closed around it"},
+{"frame": 6, "kind": "broken outline", "box": [159, 130, 25, 27], "what": "a leftover smear of skin colour under the front glove with no outline; frames 5 and 7 show background there"},
+{"frame": 7, "kind": "loose pixel", "box": [97, 111, 9, 8], "what": "a crumb of hair floating under the shoulder"}
+],
+"added": [],
+"play": [[0, 2], [1, 1], [2, 2], [3, 1], [4, 2], [5, 1], [6, 2], [7, 1], [8, 2], [9, 2], [10, 1], [11, 1], [12, 0], [13, 0], [14, 1], [15, 0], [16, 1], [17, 1], [18, 1], [19, 1], [20, 1], [21, 1], [22, 1], [23, 2], [24, 1]]
+}

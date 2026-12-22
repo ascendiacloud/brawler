@@ -24,6 +24,15 @@ Start these when the first table is done, or mix them in. Three per round, in an
 | [soapbox_race](soapbox_race.md) | [barbecue](barbecue.md) |
 | [pine_nuts](pine_nuts.md) | [snow_day](snow_day.md) |
 
+## Drawings to repair
+
+Another kind of work, with its own guide and proof: [ART.md](../ART.md). One card per character; more characters and the cities are
+on the way.
+
+| card | what |
+|---|---|
+| [art_boxer](art_boxer.md) | the boxer: 38 moves, 538 frames |
+
 ## When everything is taken
 
 1. Choose the weakest piece you made, film it again next to your best one, and bring it to the same level.

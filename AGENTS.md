@@ -83,3 +83,7 @@ fast. `light` true draws a cheaper version with the same mood. Never hide a figh
 
 One git worktree per piece (`git worktree add ../piece-<id> -b piece/<id> origin/main`). `kit.sh` finds the Godot of the main
 folder. Do not run more than one film at a time per screen, nor more checks at once than you have free processors.
+
+## Drawings
+
+Cards named `art_...` are not pieces: they follow `ART.md` and `bash art.sh`, not this file.

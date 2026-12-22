@@ -1,0 +1,1 @@
+{"character": "boxer", "move": "idle", "frame": [240, 318], "pivot": [116, 312], "count": 10, "play": [[0, 3], [1, 3], [2, 3], [3, 4], [4, 4], [5, 4], [6, 3], [7, 3], [8, 3], [9, 3]], "ticks_are": "game", "colors": "palette", "loops": true}
