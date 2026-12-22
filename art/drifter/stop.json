@@ -1,0 +1,1 @@
+{"character": "drifter", "move": "stop", "frame": [323, 310], "pivot": [144, 304], "count": 3, "play": [[0, 3], [1, 3], [2, 3]], "ticks_are": "for viewing only: in the game this move follows the distance walked, the height of the jump or the length of the state", "colors": "own", "loops": false}

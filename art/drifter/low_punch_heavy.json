@@ -1,0 +1,1 @@
+{"character": "drifter", "move": "low_punch_heavy", "frame": [252, 342], "pivot": [131, 336], "count": 15, "hit_ticks": [11, 16], "contact_frames": [7, 8], "play": [[0, 2], [1, 2], [2, 1], [3, 2], [4, 1], [5, 2], [6, 1], [7, 3], [8, 3], [9, 1], [10, 1], [11, 2], [12, 2], [13, 3], [14, 3]], "ticks_are": "game", "colors": "palette", "loops": false}

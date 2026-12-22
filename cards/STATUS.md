@@ -53,6 +53,7 @@ on the way.
 | [art_heavyweight](art_heavyweight.md) | the heavyweight: 37 moves, 546 frames |
 | [art_capoeira](art_capoeira.md) | the capoeira player: 36 moves, 551 frames |
 | [art_grappler](art_grappler.md) | the grappler: 39 moves, 551 frames |
+| [art_drifter](art_drifter.md) | the drifter: 36 moves, 460 frames |
 
 **Later, when the ones above are done.** These older drawings appear only in the story mode and when three or four people play in the
 street together. Useful, but seen less.
