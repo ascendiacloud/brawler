@@ -1,0 +1,1 @@
+{"character": "grappler", "move": "low_punch_medium", "frame": [320, 283], "pivot": [161, 277], "count": 13, "hit_ticks": [9, 12], "contact_frames": [5, 5, 6], "play": [[0, 2], [1, 2], [2, 2], [3, 2], [4, 1], [5, 2], [5, 1], [6, 1], [6, 1], [7, 1], [8, 1], [9, 1], [10, 2], [11, 2], [12, 2]], "ticks_are": "game", "colors": "palette", "loops": false}
