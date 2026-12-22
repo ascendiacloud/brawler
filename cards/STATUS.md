@@ -32,6 +32,12 @@ on the way.
 | card | what |
 |---|---|
 | [art_boxer](art_boxer.md) | the boxer: 38 moves, 538 frames |
+
+**Later, when the ones above are done.** These older drawings appear only in the story mode and when three or four people play in the
+street together. Useful, but seen less.
+
+| card | what |
+|---|---|
 | [art_valet](art_valet.md) | the parking attendant: 6 moves, 112 frames |
 | [art_courier](art_courier.md) | the delivery rider: 6 moves, 112 frames |
 | [art_ice_cream](art_ice_cream.md) | the ice cream seller: 6 moves, 112 frames |

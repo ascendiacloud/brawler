@@ -2,8 +2,8 @@
 
 **Kind** drawings. **Guide** [ART.md](../ART.md). **Start** `bash art.sh inspect ice_cream walk`
 
-**The idea.** A round, smiling ice cream seller: white cap, blue shirt, white apron, a cooler on a strap. He throws ice lollies. One of the five rivals of the street: often two or three copies of him are on the screen at once, so a
-defect is seen three times.
+**The idea.** A round, smiling ice cream seller: white cap, blue shirt, white apron, a cooler on a strap. He throws ice lollies. He is one of the five older rivals (story mode, and the street with three or four players): often two or three
+copies of him are on the screen at once, so a defect is seen three times.
 
 **Moves**, with the number of frames, in order of work: `walk` (10), `idle` (5), `attack` (25), `hurt` (25), `fall` (15), `get_up` (32).
 

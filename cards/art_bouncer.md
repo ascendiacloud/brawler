@@ -2,8 +2,8 @@
 
 **Kind** drawings. **Guide** [ART.md](../ART.md). **Start** `bash art.sh inspect bouncer walk`
 
-**The idea.** A huge night club bouncer: bald, dark glasses, thick gold chain, an earpiece with a coiled wire. He grabs and claps. One of the five rivals of the street: often two or three copies of him are on the screen at once, so a
-defect is seen three times.
+**The idea.** A huge night club bouncer: bald, dark glasses, thick gold chain, an earpiece with a coiled wire. He grabs and claps. He is one of the five older rivals (story mode, and the street with three or four players): often two or three
+copies of him are on the screen at once, so a defect is seen three times.
 
 **Moves**, with the number of frames, in order of work: `walk` (10), `idle` (5), `attack` (25), `hurt` (25), `fall` (15), `get_up` (32).
 
