@@ -1,0 +1,7 @@
+.godot/
+.godot-bin/
+build/
+*.uid
+*.import
+*.avi
+.DS_Store

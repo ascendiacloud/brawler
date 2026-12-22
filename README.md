@@ -1,0 +1,40 @@
+# Brawler bonus kit
+
+Small, self-contained pieces for a 2D beat 'em up set in six Brazilian cities: **secret bosses, bonus stages and
+weather**, written in GDScript for Godot 4.7. You do not need the game. Each piece runs, tests and films itself here.
+
+## Paste this into Claude Code
+
+```text
+Work on https://github.com/davidluky/brawler-bonus-kit without asking me anything.
+1. Fork and clone it (gh repo fork davidluky/brawler-bonus-kit --clone), enter the folder, run: bash kit.sh setup
+2. Read AGENTS.md and BAR.md, then cards/STATUS.md. Skip what an open pull request already covers (gh pr list -R davidluky/brawler-bonus-kit).
+3. Work in rounds. A round is one boss, one bonus stage and one weather, by three agents in parallel, each in its own
+   folder: git worktree add ../piece-<id> -b piece/<id> origin/main
+4. Each agent: read the card, write the piece in pieces/<id>/, run bash kit.sh check <id> until it is GREEN, run
+   bash kit.sh film <id>, open the sheets and look at them, criticise the film against BAR.md in writing, fix the three worst
+   things, film again. At least three such passes. One finished, excellent piece is worth more than five half done.
+5. Open one pull request per finished piece, with the template filled in. Then start the next round, until I stop you.
+Change nothing outside pieces/<id>/. Never put a password, key, token or account name in a file.
+If gh is not logged in, commit on the branches and tell me at the end.
+```
+
+**Only one piece?** Paste this instead:
+
+```text
+Clone https://github.com/davidluky/brawler-bonus-kit, run bash kit.sh setup, read AGENTS.md, BAR.md and cards/coconuts.md,
+build that piece in pieces/coconuts/, make bash kit.sh check coconuts GREEN, film it, look at the sheets, improve it
+three times, and open a pull request from my fork. Change nothing outside pieces/coconuts/. Do not ask me anything.
+```
+
+(Any id of `cards/STATUS.md` works in place of `coconuts`.)
+
+Needs git, bash (Git Bash on Windows), ffmpeg for the films. `setup` finds Godot 4.7 or downloads the official one into
+this folder and checks its checksum.
+
+## The truth about this project
+
+It is a private game made for a group of friends, with no commercial purpose. The code of this kit is **not open source**
+(see `LICENSE`): it is here so that people can help. If your piece goes in, your name goes in the credits, spelled as you
+write it in the pull request. Contributing does not give access to the game. Nobody will ever ask you for a password, a
+key or an account: do not send one.
