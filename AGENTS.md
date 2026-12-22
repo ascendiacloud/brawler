@@ -81,7 +81,8 @@ fast. `light` true draws a cheaper version with the same mood. Never hide a figh
 
 ## Parallel work
 
-One git worktree per piece (`git worktree add ../piece-<id> -b piece/<id> origin/main`). `kit.sh` finds the Godot of the main
+`kit` is the remote of the original repository (`git remote add kit https://github.com/davidluky/brawler-bonus-kit`); `origin` is your fork.
+One git worktree per piece (`git worktree add ../piece-<id> -b piece/<id> kit/main`). `kit.sh` finds the Godot of the main
 folder. Do not run more than one film at a time per screen, nor more checks at once than you have free processors.
 
 ## Drawings

@@ -8,7 +8,8 @@ motion skips. The characters have code names. The drawings may be used only to c
 
 ```text
 In the brawler-bonus-kit repository, repair the drawings of one fighter without asking me anything.
-1. git fetch origin, then git worktree add ../art-boxer -b art/boxer origin/main, enter it, run: bash kit.sh setup
+1. If there is no clone yet: gh repo fork davidluky/brawler-bonus-kit --clone. If there is no remote called kit:
+   git remote add kit https://github.com/davidluky/brawler-bonus-kit. Then git fetch kit, then git worktree add ../art-boxer -b art/boxer kit/main, enter it, run: bash kit.sh setup
 2. Read ART.md and cards/art_boxer.md, and look at the finished example: pieces/_example_art.
 3. For each move of the card: bash art.sh inspect boxer <move>, open every picture it makes and LOOK at every frame. The
    list it prints is only suspicions. Write down each real defect with its frame number.

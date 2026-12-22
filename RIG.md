@@ -8,8 +8,9 @@ you can repair it without drawing anything. The figures may be used only to cont
 
 ```text
 In the brawler-bonus-kit repository, make one street rival move better without asking me anything.
-1. If there is no clone yet: gh repo fork davidluky/brawler-bonus-kit --clone. Then git fetch origin. Take the first card named rig_... in cards/STATUS.md that has no open pull request and no folder in pieces/ (say rig_courier). Then
-   git worktree add ../rig-courier -b rig/courier origin/main, enter it, run: bash kit.sh setup
+1. If there is no clone yet: gh repo fork davidluky/brawler-bonus-kit --clone. If there is no remote called kit:
+   git remote add kit https://github.com/davidluky/brawler-bonus-kit. Then git fetch kit. Take the first card named rig_... in cards/STATUS.md that has no open pull request and no folder in pieces/ (say rig_courier). Then
+   git worktree add ../rig-courier -b rig/courier kit/main, enter it, run: bash kit.sh setup
 2. Read RIG.md and your card. See the finished example: kit/rig_example.gd writes pieces/_example_rig/walk.json. Run
    bash rig.sh compare _example_rig walk, and look at the film frame by frame.
 3. For each move of the card, in its order: bash rig.sh inspect courier <move>, open both pictures and LOOK. Write down what is wrong.

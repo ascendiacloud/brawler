@@ -67,4 +67,4 @@ street together. Useful, but seen less.
 1. Choose the weakest piece you made, film it again next to your best one, and bring it to the same level.
 2. An idea of your own: [_blank.md](_blank.md).
 
-More cards keep arriving: `git fetch origin` before each round.
+More cards keep arriving: `git fetch kit` before each round.
