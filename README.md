@@ -33,6 +33,11 @@ three times, and open a pull request from my fork. Change nothing outside pieces
 Needs git, bash (Git Bash on Windows), ffmpeg for the films. `setup` finds Godot 4.7 or downloads the official one into
 this folder and checks its checksum.
 
+## Animation: nine rivals that should move better
+
+The street rivals are skeletons in `rig/`, and their motion is only numbers. `RIG.md` has its own block to paste, its own command
+(`bash rig.sh`) and its own proof. It is separate from the pieces above, and today it is what helps the game most.
+
 ## Good at pixels? Repair real drawings of the game
 
 The strips of a fighter of the game are in `art/`, with small defects to find and fix, frame by frame. `ART.md` has its own block to

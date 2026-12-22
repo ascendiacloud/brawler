@@ -35,7 +35,7 @@ prepare and send contributions to it.
    The permission in section 1 ends automatically if you break section 2.
 
 6. Drawings
-   The drawings in art/ and in kit/backgrounds/ show characters and places of
+   The drawings in art/, rig/ and kit/backgrounds/ show characters and places of
    a private game. They may be used only to prepare a contribution to this
    repository. You may not use them for anything else, publish them elsewhere,
    or use them to train a model. Repaired or new frames made from them are

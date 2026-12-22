@@ -86,4 +86,4 @@ folder. Do not run more than one film at a time per screen, nor more checks at o
 
 ## Drawings
 
-Cards named `art_...` are not pieces: they follow `ART.md` and `bash art.sh`, not this file.
+Cards named `art_...` are not pieces: they follow `ART.md` and `bash art.sh`, not this file. Cards named `rig_...` follow `RIG.md` and `bash rig.sh`.

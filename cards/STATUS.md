@@ -24,6 +24,22 @@ Start these when the first table is done, or mix them in. Three per round, in an
 | [soapbox_race](soapbox_race.md) | [barbecue](barbecue.md) |
 | [pine_nuts](pine_nuts.md) | [snow_day](snow_day.md) |
 
+## Animation of the street rivals: the most useful work today
+
+These nine are on the screen all the time, and only numbers need to change. Guide and proof: [RIG.md](../RIG.md). One card per rival.
+
+| card | who |
+|---|---|
+| [rig_valet](rig_valet.md) | the parking attendant |
+| [rig_courier](rig_courier.md) | the delivery rider |
+| [rig_bouncer](rig_bouncer.md) | the bouncer |
+| [rig_ice_cream](rig_ice_cream.md) | the ice cream seller |
+| [rig_grill](rig_grill.md) | the barbecue man |
+| [rig_docker](rig_docker.md) | the docker |
+| [rig_bodybuilder](rig_bodybuilder.md) | the bodybuilder |
+| [rig_granny](rig_granny.md) | the grandmother |
+| [rig_skater](rig_skater.md) | the skater |
+
 ## Drawings to repair
 
 Another kind of work, with its own guide and proof: [ART.md](../ART.md). One card per character; more characters and the cities are
