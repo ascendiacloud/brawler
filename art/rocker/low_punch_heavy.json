@@ -1,0 +1,1 @@
+{"character": "rocker", "move": "low_punch_heavy", "frame": [247, 347], "pivot": [119, 341], "count": 6, "hit_ticks": [11, 16], "contact_frames": [2, 3], "play": [[0, 6], [1, 5], [2, 3], [3, 3], [4, 4], [5, 8]], "ticks_are": "game", "colors": "palette", "loops": false}
