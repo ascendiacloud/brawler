@@ -1,0 +1,1 @@
+{"character": "gentleman", "move": "idle", "frame": [224, 332], "pivot": [131, 326], "count": 15, "play": [[0, 4], [1, 5], [2, 5], [3, 5], [4, 5], [5, 4], [6, 5], [7, 5], [8, 5], [9, 5], [10, 4], [11, 5], [12, 5], [13, 5], [14, 5]], "ticks_are": "game", "colors": "palette", "loops": true}

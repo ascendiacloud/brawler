@@ -1,0 +1,1 @@
+{"character": "gentleman", "move": "air_punch", "frame": [406, 310], "pivot": [243, 304], "count": 6, "contact_frames": [2, 3], "play": [[0, 3], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3]], "ticks_are": "for viewing only: in the game this move follows the distance walked, the height of the jump or the length of the state", "colors": "palette", "loops": false}

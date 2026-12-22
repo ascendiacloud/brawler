@@ -1,0 +1,1 @@
+{"character": "gentleman", "move": "punch_light", "frame": [297, 332], "pivot": [138, 326], "count": 7, "hit_ticks": [5, 8], "contact_frames": [2, 3], "play": [[0, 3], [1, 2], [2, 2], [3, 2], [4, 2], [5, 2], [6, 4]], "ticks_are": "game", "colors": "palette", "loops": false}
