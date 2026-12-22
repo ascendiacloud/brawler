@@ -50,6 +50,7 @@ on the way.
 | card | what |
 |---|---|
 | [art_boxer](art_boxer.md) | the boxer: 38 moves, 538 frames |
+| [art_heavyweight](art_heavyweight.md) | the heavyweight: 37 moves, 546 frames |
 
 **Later, when the ones above are done.** These older drawings appear only in the story mode and when three or four people play in the
 street together. Useful, but seen less.
