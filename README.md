@@ -3,20 +3,31 @@
 Small, self-contained pieces for a 2D beat 'em up set in six Brazilian cities: **secret bosses, bonus stages,
 party games and weather**, written in GDScript for Godot 4.7. You do not need the game. Each piece runs, tests and films itself here.
 
+## Three kinds of work, the most useful first
+
+| | what | where to start |
+|---|---|---|
+| 1 | **Animation**: make the nine street rivals move better. Only numbers in a JSON file, no drawing. | [RIG.md](RIG.md) |
+| 2 | **New pieces**: bosses, bonus stages, party games, weather. | [AGENTS.md](AGENTS.md) |
+| 3 | **Drawings**: find and repair small defects, frame by frame. | [ART.md](ART.md) |
+
+The block below does all of it, in this order. To do only one kind, use the block of its guide.
+
 ## Paste this into Claude Code
 
 ```text
 Work on https://github.com/davidluky/brawler-bonus-kit without asking me anything.
 1. Fork and clone it (gh repo fork davidluky/brawler-bonus-kit --clone), enter the folder, run: bash kit.sh setup
 2. Read AGENTS.md and BAR.md, then cards/STATUS.md. Skip what an open pull request already covers (gh pr list -R davidluky/brawler-bonus-kit).
-3. Work in rounds. A round is one row of the first table (a boss, a bonus stage, a weather), later three party games, by
-   three agents in parallel, each in its own folder: git worktree add ../piece-<id> -b piece/<id> origin/main
-4. Each agent: read the card, write the piece in pieces/<id>/, run bash kit.sh check <id> until it is GREEN, run
+3. Work in rounds of three agents in parallel, each with its own card and folder: git worktree add ../<id> -b work/<id> origin/main
+   Order of the rounds: first the nine rig_ cards (follow RIG.md and rig.sh instead of step 4), then the table of bosses, bonus
+   stages and weather row by row, then the party games, then the art_ cards (follow ART.md and art.sh instead of step 4).
+4. For a new piece, each agent: read the card, write the piece in pieces/<id>/, run bash kit.sh check <id> until it is GREEN, run
    bash kit.sh film <id>, open the sheets and look at them, criticise the film against BAR.md in writing, fix the three worst
    things, film again. At least three such passes. One finished, excellent piece is worth more than five half done.
 5. Open one pull request per finished piece, with the template filled in. Then git fetch origin, read cards/STATUS.md of
    origin/main again (new cards keep arriving) and start the next round, until I stop you.
-Change nothing outside pieces/<id>/. Never put a password, key, token or account name in a file.
+Change nothing outside the pieces/ folder of the card. Never put a password, key, token or account name in a file.
 If gh is not logged in, commit on the branches and tell me at the end.
 ```
 

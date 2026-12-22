@@ -1,28 +1,4 @@
-# The 30 pieces
-
-All open. A piece is taken when a pull request for it is open. Go row by row: one row is one round.
-
-| boss | bonus stage | weather |
-|---|---|---|
-| [iara](iara.md) | [coconuts](coconuts.md) | [weather_fortaleza](weather_fortaleza.md) |
-| [mula](mula.md) | [kitchen](kitchen.md) | [weather_salvador](weather_salvador.md) |
-| [saci](saci.md) | [carnival_float](carnival_float.md) | [weather_rio](weather_rio.md) |
-| [cuca](cuca.md) | [conveyor](conveyor.md) | [weather_santos](weather_santos.md) |
-| [boitata](boitata.md) | [tram](tram.md) | [weather_porto_alegre](weather_porto_alegre.md) |
-| [curupira](curupira.md) | [capybaras](capybaras.md) | [weather_curitiba](weather_curitiba.md) |
-
-## Party games, for two friends on one couch or online
-
-Start these when the first table is done, or mix them in. Three per round, in any order.
-
-| | |
-|---|---|
-| [footvolley](footvolley.md) | [crab_race](crab_race.md) |
-| [rope_pull](rope_pull.md) | [drum_circle](drum_circle.md) |
-| [kite_duel](kite_duel.md) | [beach_penalty](beach_penalty.md) |
-| [crane_stack](crane_stack.md) | [arm_wrestling](arm_wrestling.md) |
-| [soapbox_race](soapbox_race.md) | [barbecue](barbecue.md) |
-| [pine_nuts](pine_nuts.md) | [snow_day](snow_day.md) |
+# What is open
 
 ## Animation of the street rivals: the most useful work today
 
@@ -39,6 +15,32 @@ These nine are on the screen all the time, and only numbers need to change. Guid
 | [rig_bodybuilder](rig_bodybuilder.md) | the bodybuilder |
 | [rig_granny](rig_granny.md) | the grandmother |
 | [rig_skater](rig_skater.md) | the skater |
+
+## The 30 pieces
+
+All open. A piece is taken when a pull request for it is open. Go row by row: one row is one round.
+
+| boss | bonus stage | weather |
+|---|---|---|
+| [iara](iara.md) | [coconuts](coconuts.md) | [weather_fortaleza](weather_fortaleza.md) |
+| [mula](mula.md) | [kitchen](kitchen.md) | [weather_salvador](weather_salvador.md) |
+| [saci](saci.md) | [carnival_float](carnival_float.md) | [weather_rio](weather_rio.md) |
+| [cuca](cuca.md) | [conveyor](conveyor.md) | [weather_santos](weather_santos.md) |
+| [boitata](boitata.md) | [tram](tram.md) | [weather_porto_alegre](weather_porto_alegre.md) |
+| [curupira](curupira.md) | [capybaras](capybaras.md) | [weather_curitiba](weather_curitiba.md) |
+
+## Party games, for two friends on one couch or online
+
+Start these when the table of bosses is done, or mix them in. Three per round, in any order.
+
+| | |
+|---|---|
+| [footvolley](footvolley.md) | [crab_race](crab_race.md) |
+| [rope_pull](rope_pull.md) | [drum_circle](drum_circle.md) |
+| [kite_duel](kite_duel.md) | [beach_penalty](beach_penalty.md) |
+| [crane_stack](crane_stack.md) | [arm_wrestling](arm_wrestling.md) |
+| [soapbox_race](soapbox_race.md) | [barbecue](barbecue.md) |
+| [pine_nuts](pine_nuts.md) | [snow_day](snow_day.md) |
 
 ## Drawings to repair
 
