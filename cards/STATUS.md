@@ -44,8 +44,7 @@ Start these when the table of bosses is done, or mix them in. Three per round, i
 
 ## Drawings to repair
 
-Another kind of work, with its own guide and proof: [ART.md](../ART.md). One card per character; more characters and the cities are
-on the way.
+Another kind of work, with its own guide and proof: [ART.md](../ART.md). One card per character.
 
 | card | what |
 |---|---|
@@ -68,6 +67,19 @@ street together. Useful, but seen less.
 | [art_ice_cream](art_ice_cream.md) | the ice cream seller: 6 moves, 112 frames |
 | [art_bouncer](art_bouncer.md) | the bouncer: 6 moves, 112 frames |
 | [art_grill](art_grill.md) | the barbecue man: 6 moves, 112 frames |
+
+## Streets to repair
+
+The backgrounds of the six cities, with their own guide and proof: [CITY.md](../CITY.md). The seams come first: every player crosses them.
+
+| card | what |
+|---|---|
+| [city_fortaleza](city_fortaleza.md) | Fortaleza: 3 panels |
+| [city_salvador](city_salvador.md) | Salvador: 3 panels |
+| [city_rio](city_rio.md) | Rio: 3 panels |
+| [city_santos](city_santos.md) | Santos: 3 panels |
+| [city_porto_alegre](city_porto_alegre.md) | Porto Alegre: 3 panels |
+| [city_curitiba](city_curitiba.md) | Curitiba: 3 panels |
 
 ## When everything is taken
 

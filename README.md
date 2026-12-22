@@ -9,7 +9,7 @@ party games and weather**, written in GDScript for Godot 4.7. You do not need th
 |---|---|---|
 | 1 | **Animation**: make the nine street rivals move better. Only numbers in a JSON file, no drawing. | [RIG.md](RIG.md) |
 | 2 | **New pieces**: bosses, bonus stages, party games, weather. | [AGENTS.md](AGENTS.md) |
-| 3 | **Drawings**: find and repair small defects, frame by frame. | [ART.md](ART.md) |
+| 3 | **Drawings**: find and repair small defects, in the fighters frame by frame and in the streets of the six cities. | [ART.md](ART.md), [CITY.md](CITY.md) |
 
 The block below does all of it, in this order. To do only one kind, use the block of its guide.
 
@@ -22,7 +22,8 @@ Work on https://github.com/davidluky/brawler-bonus-kit without asking me anythin
 2. Read AGENTS.md and BAR.md, then cards/STATUS.md. Skip what an open pull request already covers (gh pr list -R davidluky/brawler-bonus-kit).
 3. Work in rounds of three agents in parallel, each with its own card and folder: git worktree add ../<id> -b work/<id> kit/main
    Order of the rounds: first the nine rig_ cards (follow RIG.md and rig.sh instead of step 4), then the table of bosses, bonus
-   stages and weather row by row, then the party games, then the art_ cards (follow ART.md and art.sh instead of step 4).
+   stages and weather row by row, then the party games, then the city_ cards (follow CITY.md
+   and city.sh instead of step 4), then the art_ cards (follow ART.md and art.sh instead of step 4).
 4. For a new piece, each agent: read the card, write the piece in pieces/<id>/, run bash kit.sh check <id> until it is GREEN, run
    bash kit.sh film <id>, open the sheets and look at them, criticise the film against BAR.md in writing, fix the three worst
    things, film again. At least three such passes. One finished, excellent piece is worth more than five half done.
@@ -54,6 +55,7 @@ The street rivals are skeletons in `rig/`, and their motion is only numbers. `RI
 
 The strips of a fighter of the game are in `art/`, with small defects to find and fix, frame by frame. `ART.md` has its own block to
 paste, its own command (`bash art.sh`) and its own proof. It is separate from the pieces above: do either, or both.
+The streets of the six cities are in `cities/`, with [CITY.md](CITY.md) and `bash city.sh`.
 
 ## The truth about this project
 
