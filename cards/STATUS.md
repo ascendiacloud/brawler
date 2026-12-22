@@ -1,4 +1,4 @@
-# The 18 pieces
+# The 30 pieces
 
 All open. A piece is taken when a pull request for it is open. Go row by row: one row is one round.
 
@@ -11,4 +11,22 @@ All open. A piece is taken when a pull request for it is open. Go row by row: on
 | [boitata](boitata.md) | [tram](tram.md) | [weather_porto_alegre](weather_porto_alegre.md) |
 | [curupira](curupira.md) | [capybaras](capybaras.md) | [weather_curitiba](weather_curitiba.md) |
 
-Your own idea: [_blank.md](_blank.md).
+## Party games, for two friends on one couch or online
+
+Start these when the first table is done, or mix them in. Three per round, in any order.
+
+| | |
+|---|---|
+| [footvolley](footvolley.md) | [crab_race](crab_race.md) |
+| [rope_pull](rope_pull.md) | [drum_circle](drum_circle.md) |
+| [kite_duel](kite_duel.md) | [beach_penalty](beach_penalty.md) |
+| [crane_stack](crane_stack.md) | [arm_wrestling](arm_wrestling.md) |
+| [soapbox_race](soapbox_race.md) | [barbecue](barbecue.md) |
+| [pine_nuts](pine_nuts.md) | [snow_day](snow_day.md) |
+
+## When everything is taken
+
+1. Choose the weakest piece you made, film it again next to your best one, and bring it to the same level.
+2. An idea of your own: [_blank.md](_blank.md).
+
+More cards keep arriving: `git fetch origin` before each round.

@@ -67,6 +67,13 @@ and looks for an answer that works. Do not try to please the bot by making the f
 20 to 30 seconds, plus up to 3 of ending. One or two players. No death: a mistake costs time or points. Everyone must
 understand it in two seconds without reading. It ends with a climax and a cheer.
 
+## A party game
+
+A bonus stage where two friends play against each other: same rules, same 20 to 30 seconds, kind `bonus`. It is there to make
+people laugh. A child who never saw it wins sometimes; a good player wins most of the time. `bot(p)` plays both sides with
+small, human mistakes, so the film shows a real match. With one player, move the rival inside `tick` with `rand_int`, and keep
+his points in `s.rival`. Fighters of the kit have a few poses only: draw what else you need on top or instead, by code.
+
 ## A weather
 
 `draw()` goes behind the fighters, `draw_front()` before them. Use `view_x` to scroll far things slowly and near things
