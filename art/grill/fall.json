@@ -1,0 +1,1 @@
+{"character": "grill", "move": "fall", "frame": [253, 217], "pivot": [101, 211], "count": 15, "colors": "own", "loops": false, "ticks_are": "for viewing only: in the game this move follows the distance walked or the length of the state", "play": [[0, 3], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [7, 3], [8, 3], [9, 3], [10, 3], [11, 3], [12, 3], [13, 3], [14, 3]]}

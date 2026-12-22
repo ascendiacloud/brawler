@@ -1,0 +1,1 @@
+{"character": "courier", "move": "idle", "frame": [137, 216], "pivot": [62, 210], "count": 5, "colors": "own", "loops": true, "ticks_are": "game", "play": [[0, 6], [1, 6], [2, 6], [3, 6], [4, 6], [3, 6], [2, 6], [1, 6]]}

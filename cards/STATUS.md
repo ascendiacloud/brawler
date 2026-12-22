@@ -32,6 +32,11 @@ on the way.
 | card | what |
 |---|---|
 | [art_boxer](art_boxer.md) | the boxer: 38 moves, 538 frames |
+| [art_valet](art_valet.md) | the parking attendant: 6 moves, 112 frames |
+| [art_courier](art_courier.md) | the delivery rider: 6 moves, 112 frames |
+| [art_ice_cream](art_ice_cream.md) | the ice cream seller: 6 moves, 112 frames |
+| [art_bouncer](art_bouncer.md) | the bouncer: 6 moves, 112 frames |
+| [art_grill](art_grill.md) | the barbecue man: 6 moves, 112 frames |
 
 ## When everything is taken
 

@@ -5,7 +5,7 @@ const SOFT_EDGE := 4        # a half-transparent pixel may be at most this far f
 const SOLID := 240          # from here up a pixel is solid: the originals have 250 to 254 all over the body
 const DEEP_IN_NEW := 44     # see-through pixels deep in the body, in one frame: the worst sound frame of the originals has 44
 const MAX_BYTES := 10000000
-const KINDS := ["broken outline", "loose pixel", "light edge", "flicker", "sliding foot", "swapped limb", "jumping limb", "changing face", "missing part", "other"]
+const KINDS := ["broken outline", "loose pixel", "light edge", "flicker", "sliding foot", "swapped limb", "jumping limb", "changing face", "changing size", "missing part", "other"]
 const FONT := ["111101101101111", "010110010010111", "111001111100111", "111001111001111", "101101111001001",
 	"111100111001111", "111100111101111", "111001001001001", "111101111101111", "111101111001111"]
 
@@ -106,6 +106,18 @@ func _inspect(who: String, move: String) -> void:
 			print("  frame %d: see-through inside the body, %d pixels, box %s" % [k, b[1], _box(b[0])])
 		var m := _mask(data, full, k * w, w, h)
 		masks.append(m)
+	var area := []
+	var tall := []
+	for m: PackedByteArray in masks:
+		var first := m.find(1)
+		var last := m.rfind(1)
+		area.append(m.count(1))
+		tall.append(float(last / w - first / w + 1))
+	for k in range(1, n - 1):
+		var more: float = area[k] / maxf((area[k - 1] + area[k + 1]) / 2.0, 1.0) - 1.0
+		var higher: float = tall[k] / maxf((tall[k - 1] + tall[k + 1]) / 2.0, 1.0) - 1.0
+		if absf(more) > 0.12 and absf(higher) > 0.05 and more * higher > 0.0:
+			print("  frame %d: the whole body changes size? %+d %% of area, %+d %% of height against its neighbours" % [k, roundi(more * 100), roundi(higher * 100)])
 	for k in n - 1:
 		var both := 0
 		var any := 0
@@ -272,14 +284,19 @@ func _check_move(dir: String, move: String, sums: Dictionary) -> void:
 	var a := old.get_data()
 	var b := new.get_data()
 	var colours := {}
-	for c in json("res://art/%s/palette.json" % who).colors:
+	var palette := json("res://art/%s/palette.json" % who)
+	var near: bool = palette.tolerance > 0   # painted in thousands of colours: a colour may be one step of 8 away from an original
+	for c in palette.colors:
 		colours[c.hex_to_int()] = true
-	if j.colors == "own":   # this strip never was reduced to the palette
+	if near:
+		_steps(a, colours)
+	elif j.colors == "own":   # this strip never was reduced to the palette
 		for p in range(0, a.size(), 4):
 			if a[p + 3] > 0:
 				colours[a[p] << 16 | a[p + 1] << 8 | a[p + 2]] = true
 	var outside := 0
 	var wrong_colour := 0
+	var odd := ""
 	var half := 0
 	var deep := {}
 	var changed := 0
@@ -309,8 +326,10 @@ func _check_move(dir: String, move: String, sums: Dictionary) -> void:
 							first = ", first at frame %d (%d, %d)" % [k, x, y]
 				if b[q + 3] == 0:
 					continue
-				if not colours.has(b[q] << 16 | b[q + 1] << 8 | b[q + 2]):
+				if (not near or b[q + 3] > 127) and not colours.has((b[q] >> 3) << 10 | (b[q + 1] >> 3) << 5 | b[q + 2] >> 3 if near else b[q] << 16 | b[q + 1] << 8 | b[q + 2]):
 					wrong_colour += 1
+					if odd == "":
+						odd = ", first at frame %d (%d, %d)" % [k, x, y]
 				if b[q + 3] < SOLID and not _near_empty(b, w * total, h, k * w, w, x, y):
 					if k < n:
 						half += 1
@@ -319,7 +338,7 @@ func _check_move(dir: String, move: String, sums: Dictionary) -> void:
 	for p in range(3, a.size(), 4):
 		body += int(a[p] > 127)
 	say(outside == 0, "%s: nothing changed outside the listed defects%s" % [move, "" if outside == 0 else " (%d pixels%s)" % [outside, first]])
-	say(wrong_colour == 0, "%s: only colours of the original%s" % [move, "" if wrong_colour == 0 else " (%d pixels are not)" % wrong_colour])
+	say(wrong_colour == 0, "%s: only colours of the original%s" % [move, "" if wrong_colour == 0 else " (%d pixels are not%s)" % [wrong_colour, odd]])
 	for k in deep:
 		if deep[k] > DEEP_IN_NEW:
 			half += deep[k]
@@ -342,6 +361,18 @@ func _check_move(dir: String, move: String, sums: Dictionary) -> void:
 	print("          %d defects %s, %d new frames, %.2f %% of the drawing changed in %d frames" % [mine.get("defects", []).size(), kinds, added.size(), 100.0 * changed / maxi(body, 1), touched.size()])
 	if changed == 0 and added.is_empty():
 		say(false, "%s: nothing was changed; take it out of the folder" % move)
+
+## The colours of a strip in steps of 8, each with its neighbours one step away.
+func _steps(d: PackedByteArray, into: Dictionary) -> void:
+	var own := {}
+	for p in range(0, d.size(), 4):
+		if d[p + 3] >= SOLID:   # the faint edge still has the green of the old background
+			own[(d[p] >> 3) << 10 | (d[p + 1] >> 3) << 5 | d[p + 2] >> 3] = true
+	for c: int in own:
+		for r in range(maxi((c >> 10) - 1, 0), mini((c >> 10) + 2, 32)):
+			for g in range(maxi((c >> 5 & 31) - 1, 0), mini((c >> 5 & 31) + 2, 32)):
+				for bl in range(maxi((c & 31) - 1, 0), mini((c & 31) + 2, 32)):
+					into[r << 10 | g << 5 | bl] = true
 
 func _near_empty(d: PackedByteArray, full: int, h: int, x0: int, w: int, x: int, y: int) -> bool:
 	if x < SOFT_EDGE or y < SOFT_EDGE or x >= w - SOFT_EDGE or y >= h - SOFT_EDGE:

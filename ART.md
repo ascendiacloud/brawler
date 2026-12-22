@@ -40,11 +40,18 @@ point in every frame: the floor under the body. In `punch_heavy.json`:
 | `swapped limb` | the near arm becomes the far arm from one frame to the next |
 | `jumping limb` | a hand, a knee or a lock of hair that teleports |
 | `changing face` | eyes, beard or nose that change shape |
+| `changing size` | the whole body is bigger or smaller than in the frames around it |
 | `missing part` | something erased, transparent, or painted where there should be nothing |
 | `other` | say what |
 
 Compare each frame with the one before and the one after: a thing that is different in one frame only is a defect; a thing that
 moves along a curve is animation. Do not smooth, sharpen, repaint or "improve" the style. The best repair is small.
+
+In the rivals the faintest pixels of the edge still carry the green of the old background. When you scale or move a part, multiply the
+colour by the opacity first (premultiplied alpha), or that green spreads.
+
+A body that changes size is repaired by scaling that frame about the pivot until the head and the feet match its neighbours, then cleaning the
+edge. Its box is the whole figure, and it is the one repair that may touch the whole frame.
 
 ## What you deliver
 
@@ -64,6 +71,7 @@ In `pieces/art_<character>/`, only `.png` and `.json`: the repaired strip and it
 
 ## What `check` proves
 
-Same frame size and pivot. No change outside the boxes. Only colours of the original, exactly (tolerance 0). Half-transparent
+Same frame size and pivot. No change outside the boxes. Only colours of the original: exactly for
+the fighters with a palette (tolerance 0); for the rivals, painted in thousands of colours, at most one step of 8 (of 256) per channel away. Half-transparent
 pixels (opacity under 240 of 255) only on the edge, at most 4 px deep, as in the originals. Feet on the same ground line (1 px). Same length and same
 hit tick. The files in `art/` untouched. It cannot see beauty: that is your eye, with `inspect` and `compare`.
