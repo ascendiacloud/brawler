@@ -1,0 +1,1 @@
+{"character": "capoeira", "move": "idle", "frame": [218, 318], "pivot": [107, 312], "count": 4, "play": [[0, 14], [1, 14], [2, 14], [3, 14], [2, 14], [1, 14]], "ticks_are": "game", "colors": "palette", "loops": true}

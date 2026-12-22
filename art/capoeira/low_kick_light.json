@@ -1,0 +1,1 @@
+{"character": "capoeira", "move": "low_kick_light", "frame": [314, 306], "pivot": [147, 300], "count": 10, "hit_ticks": [6, 9], "contact_frames": [4, 5], "play": [[0, 2], [1, 1], [2, 2], [3, 1], [4, 2], [5, 2], [6, 1], [7, 2], [8, 2], [9, 3]], "ticks_are": "game", "colors": "palette", "loops": false}
