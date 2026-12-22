@@ -55,6 +55,7 @@ on the way.
 | [art_grappler](art_grappler.md) | the grappler: 39 moves, 551 frames |
 | [art_drifter](art_drifter.md) | the drifter: 36 moves, 460 frames |
 | [art_gentleman](art_gentleman.md) | the gentleman: 36 moves, 325 frames |
+| [art_rancher](art_rancher.md) | the rancher: 36 moves, 293 frames |
 
 **Later, when the ones above are done.** These older drawings appear only in the story mode and when three or four people play in the
 street together. Useful, but seen less.

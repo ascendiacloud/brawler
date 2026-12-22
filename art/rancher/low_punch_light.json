@@ -1,0 +1,1 @@
+{"character": "rancher", "move": "low_punch_light", "frame": [310, 287], "pivot": [118, 281], "count": 6, "hit_ticks": [5, 8], "contact_frames": [2, 3], "play": [[0, 3], [1, 2], [2, 2], [3, 2], [4, 3], [5, 5]], "ticks_are": "game", "colors": "palette", "loops": false}
