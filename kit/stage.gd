@@ -116,6 +116,13 @@ func _paint_bars(c: CanvasItem) -> void:
 		if ticks > 780:
 			Kit.text(c, "light version", Vector2(480, 30), 18, Color.WHITE)
 		return
+	if kind == "bonus" and (info.get("versus", false) or piece.s.has("rival")):
+		# a party game: one score for each side, the one ahead is bigger
+		var points: Array = [piece.s.score[0], piece.s.score[1] if players > 1 else int(piece.s.get("rival", 0))]
+		for i in 2:
+			var ahead: bool = points[i] > points[1 - i]
+			Kit.text(c, "%04d" % points[i], Vector2(130.0 + 700.0 * i, 44), 38 if ahead else 28, Hero.CLOTH[i])
+		return
 	if kind == "bonus":
 		Kit.text(c, "%05d" % piece.score(), Vector2(480, 40), 30, Color("ffe36b"))
 		return
