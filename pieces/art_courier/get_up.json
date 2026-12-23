@@ -1,0 +1,12 @@
+{"character": "courier", "move": "get_up",
+"defects": [
+{"frame": 4, "kind": "light edge", "box": [169, 188, 6, 3], "what": "a pale crumb of the old background between the legs, now dark"},
+{"frame": 17, "kind": "missing part", "box": [135, 184, 2, 3], "what": "a see-through smear inside the dark line, now closed"},
+{"frame": 17, "kind": "light edge", "box": [134, 183, 6, 11], "what": "two crumbs of the old background between the sleeve and the knee, now dark"},
+{"frame": 20, "kind": "changing size", "box": [62, 39, 151, 181], "what": "the whole figure was bigger than in the frames around it; scaled 95 % about the pivot until the head matches"},
+{"frame": 21, "kind": "changing size", "box": [61, 40, 146, 180], "what": "the whole figure was smaller than in the frames around it; scaled 105.5 % about the pivot until the head matches"},
+{"frame": 27, "kind": "missing part", "box": [151, 104, 4, 5], "what": "a see-through smear under the arm"},
+{"frame": 30, "kind": "changing size", "box": [59, 6, 134, 214], "what": "the whole figure was bigger than in the frames around it; scaled 94.5 % about the pivot until the head matches"}
+],
+"added": [],
+"play": [[0, 3], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [7, 3], [8, 3], [9, 3], [10, 3], [11, 3], [12, 3], [13, 3], [14, 3], [15, 3], [16, 3], [17, 3], [18, 3], [19, 3], [20, 3], [21, 3], [22, 3], [23, 3], [24, 3], [25, 3], [26, 3], [27, 3], [28, 3], [29, 3], [30, 3], [31, 3]]}
