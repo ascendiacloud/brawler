@@ -1,0 +1,10 @@
+{
+"character": "gentleman",
+"move": "punch_heavy",
+"defects": [
+{"frame": 6, "kind": "changing size", "box": [17, 6, 305, 388], "what": "the head and the whole man were bigger than in frames 5 and 7; scaled about the pivot"},
+{"frame": 7, "kind": "missing part", "box": [200, 171, 4, 4], "what": "see-through spot inside the body: the background showed through; it is closed now"}
+],
+"added": [],
+"play": [[0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [5, 2], [6, 2], [7, 2], [8, 1], [9, 2], [10, 2], [11, 4], [12, 4]]
+}
