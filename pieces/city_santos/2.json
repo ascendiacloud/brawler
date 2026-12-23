@@ -1,0 +1,66 @@
+{
+ "city": "santos",
+ "panel": 2,
+ "defects": [
+  {
+   "kind": "seam",
+   "box": [
+    0,
+    519,
+    48,
+    205
+   ],
+   "what": "a piece of road paint of panel 1 cut with a knife at the seam, and a grain of the tarmac that changes on that line; one run of wet road over both sides"
+  },
+  {
+   "kind": "seam",
+   "box": [
+    2156,
+    0,
+    16,
+    184
+   ],
+   "what": "the wall of the warehouse ended in a hard line in the air; a steel column with a lit edge closes it"
+  },
+  {
+   "kind": "wrong light",
+   "box": [
+    1962,
+    519,
+    210,
+    205
+   ],
+   "what": "golden reflections under the dark end wall of the warehouse, a mirror image of those of panel 3, with no lamp above them"
+  },
+  {
+   "kind": "mirrored copy",
+   "box": [
+    1992,
+    480,
+    104,
+    40
+   ],
+   "what": "the tufts of grass of the curb of panel 3 come back mirrored just before the seam; plain curb there"
+  },
+  {
+   "kind": "fake letters",
+   "box": [
+    904,
+    91,
+    26,
+    9
+   ],
+   "what": "scribbles like letters on the plate of the yellow crane; clean plate"
+  },
+  {
+   "kind": "fake letters",
+   "box": [
+    611,
+    370,
+    18,
+    58
+   ],
+   "what": "white scribbles like letters on the door of the red container; clean door"
+  }
+ ]
+}
