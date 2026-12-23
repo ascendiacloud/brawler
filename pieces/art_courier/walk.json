@@ -1,0 +1,7 @@
+{"character": "courier", "move": "walk",
+"defects": [
+{"frame": 8, "kind": "changing size", "box": [8, 6, 134, 225], "what": "the whole figure was bigger than in the frames around it; scaled 91.2 % about the pivot until the head matches"},
+{"frame": 9, "kind": "changing size", "box": [3, 27, 151, 204], "what": "the whole figure was smaller than in the frames around it; scaled 106 % about the pivot until the head matches"}
+],
+"added": [],
+"play": [[0, 3], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [7, 3], [8, 3], [9, 3]]}
