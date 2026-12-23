@@ -1,0 +1,11 @@
+{
+"character": "rocker",
+"move": "low_punch_heavy",
+"defects": [
+{"frame": 1, "kind": "missing part", "box": [74, 173, 3, 3], "what": "see-through spot inside the body: the background showed through; it is closed now"},
+{"frame": 3, "kind": "missing part", "box": [35, 104, 4, 5], "what": "see-through spot inside the body: the background showed through; it is closed now"},
+{"frame": 3, "kind": "missing part", "box": [79, 158, 4, 4], "what": "see-through spot inside the body: the background showed through; it is closed now"}
+],
+"added": [],
+"play": [[0, 6], [1, 5], [2, 3], [3, 3], [4, 4], [5, 8]]
+}
