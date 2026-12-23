@@ -1,0 +1,26 @@
+{
+ "city": "santos",
+ "panel": 3,
+ "defects": [
+  {
+   "kind": "seam",
+   "box": [
+    2,
+    0,
+    23,
+    184
+   ],
+   "what": "the wall of the warehouse ended in a hard line in the air; a steel column with a lit edge closes it"
+  },
+  {
+   "kind": "wrong light",
+   "box": [
+    0,
+    519,
+    60,
+    205
+   ],
+   "what": "golden reflections under the dark end wall of the warehouse, a mirror image of those of panel 3, with no lamp above them"
+  }
+ ]
+}

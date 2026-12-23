@@ -1,0 +1,36 @@
+{
+ "city": "santos",
+ "panel": 1,
+ "defects": [
+  {
+   "kind": "seam",
+   "box": [
+    1950,
+    519,
+    222,
+    205
+   ],
+   "what": "a piece of road paint of panel 1 cut with a knife at the seam, and a grain of the tarmac that changes on that line; one run of wet road over both sides"
+  },
+  {
+   "kind": "faded double",
+   "box": [
+    1818,
+    179,
+    24,
+    281
+   ],
+   "what": "the left edge of the stacked containers was half transparent, rope, crane and sea showed through; solid wall, corner post and corner blocks again"
+  },
+  {
+   "kind": "wrong light",
+   "box": [
+    1775,
+    519,
+    203,
+    205
+   ],
+   "what": "a golden reflection on the road in front of the red and blue containers, with no lamp or bright sky above it"
+  }
+ ]
+}
