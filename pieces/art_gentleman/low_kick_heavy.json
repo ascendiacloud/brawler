@@ -1,0 +1,11 @@
+{
+"character": "gentleman",
+"move": "low_kick_heavy",
+"defects": [
+{"frame": 0, "kind": "missing part", "box": [146, 90, 3, 3], "what": "see-through spot inside the body: the background showed through; it is closed now"},
+{"frame": 4, "kind": "missing part", "box": [147, 91, 4, 2], "what": "see-through spot inside the body: the background showed through; it is closed now"},
+{"frame": 4, "kind": "missing part", "box": [150, 189, 4, 4], "what": "see-through spot inside the body: the background showed through; it is closed now"}
+],
+"added": [],
+"play": [[0, 7], [1, 6], [2, 3], [3, 2], [4, 4], [5, 8]]
+}

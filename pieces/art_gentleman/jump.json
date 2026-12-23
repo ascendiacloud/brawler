@@ -1,0 +1,9 @@
+{
+"character": "gentleman",
+"move": "jump",
+"defects": [
+{"frame": 11, "kind": "missing part", "box": [144, 192, 5, 5], "what": "see-through spot inside the body: the background showed through; it is closed now"}
+],
+"added": [],
+"play": [[0, 3], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [7, 3], [8, 3], [9, 3], [10, 3], [11, 3], [12, 3]]
+}

@@ -1,0 +1,16 @@
+{
+"character": "gentleman",
+"move": "enter",
+"defects": [
+{"frame": 0, "kind": "other", "box": [25, 68, 178, 244], "what": "the purple of the suit was lighter and flatter than everywhere else; it takes the purples of idle"},
+{"frame": 1, "kind": "other", "box": [34, 17, 171, 289], "what": "the purple of the suit was lighter and flatter than everywhere else; it takes the purples of idle"},
+{"frame": 2, "kind": "other", "box": [11, 70, 230, 243], "what": "the purple of the suit was lighter and flatter than everywhere else; it takes the purples of idle"},
+{"frame": 3, "kind": "other", "box": [25, 7, 182, 306], "what": "the purple of the suit was lighter and flatter than everywhere else; it takes the purples of idle"},
+{"frame": 4, "kind": "other", "box": [41, 50, 150, 253], "what": "the purple of the suit was lighter and flatter than everywhere else; it takes the purples of idle"},
+{"frame": 5, "kind": "other", "box": [40, 25, 157, 288], "what": "the purple of the suit was lighter and flatter than everywhere else; it takes the purples of idle"},
+{"frame": 6, "kind": "other", "box": [20, 7, 201, 307], "what": "the purple of the suit was lighter and flatter than everywhere else; it takes the purples of idle"},
+{"frame": 7, "kind": "other", "box": [8, 76, 192, 237], "what": "the purple of the suit was lighter and flatter than everywhere else; it takes the purples of idle"}
+],
+"added": [],
+"play": [[0, 3], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [7, 3]]
+}
