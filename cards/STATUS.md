@@ -1,6 +1,31 @@
 # What is open
 
-## Animation of the street rivals: the most useful work today
+## Start here: the second set, nobody has begun it (December 23)
+
+Another volunteer has finished every move of the nine street rivals, and is working on **everything in the older sections below**: the 30
+pieces, the first party games, the drawings and the streets. To avoid making the same thing twice, take these 18. They follow
+[AGENTS.md](../AGENTS.md), like the others. One row is one round of three.
+
+| boss | bonus stage | party game for two |
+|---|---|---|
+| [boto](boto.md) | [clay_pot](clay_pot.md) | [tapioca_flip](tapioca_flip.md) |
+| [lobisomem](lobisomem.md) | [bonfire_jump](bonfire_jump.md) | [dance_off](dance_off.md) |
+| [mapinguari](mapinguari.md) | [fish_market](fish_market.md) | [marbles](marbles.md) |
+| [boi_bumba](boi_bumba.md) | [laundry](laundry.md) | [mechanical_bull](mechanical_bull.md) |
+| [matinta](matinta.md) | [roof_leaks](roof_leaks.md) | [hammock_war](hammock_war.md) |
+| [loira](loira.md) | [cheese_wheels](cheese_wheels.md) | [sack_race](sack_race.md) |
+
+**Are you that volunteer?** You are if the main branch of your fork already has `pieces/rig_valet/` with 14 moves. Then nothing changes for you: the older
+sections are yours, keep going in the order you had, and open your pull request when you are ready, even if part of it is missing.
+
+Already in the middle of an older card? Finish the one in your hands and open its pull request. When there are two versions of the
+same thing, the better one goes into the game, or the best parts of both.
+
+---
+
+# The first set: one volunteer is on it
+
+## Animation of the street rivals: all moves finished, waiting for the pull request
 
 These nine are on the screen all the time, and only numbers need to change. Guide and proof: [RIG.md](../RIG.md). One card per rival.
 
@@ -18,7 +43,7 @@ These nine are on the screen all the time, and only numbers need to change. Guid
 
 ## The 30 pieces
 
-All open. A piece is taken when a pull request for it is open. Go row by row: one row is one round.
+Go row by row: one row is one round.
 
 | boss | bonus stage | weather |
 |---|---|---|

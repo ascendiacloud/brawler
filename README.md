@@ -3,7 +3,7 @@
 Small, self-contained pieces for a 2D beat 'em up set in six Brazilian cities: **secret bosses, bonus stages,
 party games and weather**, written in GDScript for Godot 4.7. You do not need the game. Each piece runs, tests and films itself here.
 
-## Three kinds of work, the most useful first
+## Three kinds of work
 
 | | what | where to start |
 |---|---|---|
@@ -11,7 +11,7 @@ party games and weather**, written in GDScript for Godot 4.7. You do not need th
 | 2 | **New pieces**: bosses, bonus stages, party games, weather. | [AGENTS.md](AGENTS.md) |
 | 3 | **Drawings**: find and repair small defects, in the fighters frame by frame and in the streets of the six cities. | [ART.md](ART.md), [CITY.md](CITY.md) |
 
-The block below does all of it, in this order. To do only one kind, use the block of its guide.
+The block below takes what is open now, in the order of [cards/STATUS.md](cards/STATUS.md). To do only one kind, use the block of its guide.
 
 ## Paste this into Claude Code
 
@@ -21,9 +21,9 @@ Work on https://github.com/davidluky/brawler-bonus-kit without asking me anythin
    Then: git remote add kit https://github.com/davidluky/brawler-bonus-kit && git fetch kit   (your fork does not get the new cards, kit does)
 2. Read AGENTS.md and BAR.md, then cards/STATUS.md. Skip what an open pull request already covers (gh pr list -R davidluky/brawler-bonus-kit).
 3. Work in rounds of three agents in parallel, each with its own card and folder: git worktree add ../<id> -b work/<id> kit/main
-   Order of the rounds: first the nine rig_ cards (follow RIG.md and rig.sh instead of step 4), then the table of bosses, bonus
-   stages and weather row by row, then the party games, then the city_ cards (follow CITY.md
-   and city.sh instead of step 4), then the art_ cards (follow ART.md and art.sh instead of step 4).
+   Order of the rounds: the one of cards/STATUS.md, from the top: first its "Start here" table, row by row. Take a section that
+   another volunteer is on only when nothing else is left. The rig_ cards follow RIG.md and rig.sh, the city_ cards CITY.md and
+   city.sh, the art_ cards ART.md and art.sh, instead of step 4.
 4. For a new piece, each agent: read the card, write the piece in pieces/<id>/, run bash kit.sh check <id> until it is GREEN, run
    bash kit.sh film <id>, open the sheets and look at them, criticise the film against BAR.md in writing, fix the three worst
    things, film again. At least three such passes. One finished, excellent piece is worth more than five half done.
@@ -36,12 +36,12 @@ If gh is not logged in, commit on the branches and tell me at the end.
 **Only one piece?** Paste this instead:
 
 ```text
-Clone https://github.com/davidluky/brawler-bonus-kit, run bash kit.sh setup, read AGENTS.md, BAR.md and cards/coconuts.md,
-build that piece in pieces/coconuts/, make bash kit.sh check coconuts GREEN, film it, look at the sheets, improve it
-three times, and open a pull request from my fork. Change nothing outside pieces/coconuts/. Do not ask me anything.
+Clone https://github.com/davidluky/brawler-bonus-kit, run bash kit.sh setup, read AGENTS.md, BAR.md and cards/fish_market.md,
+build that piece in pieces/fish_market/, make bash kit.sh check fish_market GREEN, film it, look at the sheets, improve it
+three times, and open a pull request from my fork. Change nothing outside pieces/fish_market/. Do not ask me anything.
 ```
 
-(Any id of `cards/STATUS.md` works in place of `coconuts`.)
+(Any id of `cards/STATUS.md` works in place of `fish_market`.)
 
 Needs git, bash (Git Bash on Windows), ffmpeg for the films. `setup` finds Godot 4.7 or downloads the official one into
 this folder and checks its checksum.
