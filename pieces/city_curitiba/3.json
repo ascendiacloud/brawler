@@ -1,0 +1,46 @@
+{
+ "city": "curitiba",
+ "panel": 3,
+ "defects": [
+  {
+   "kind": "mirrored copy",
+   "box": [
+    0,
+    519,
+    232,
+    205
+   ],
+   "what": "a road arrow and its mirror image over seam 2-3, and the row of paint above them; one run of clean road"
+  },
+  {
+   "kind": "faded double",
+   "box": [
+    1925,
+    519,
+    247,
+    205
+   ],
+   "what": "the paint of the road is half faded and doubled at the end of the street; clean road"
+  },
+  {
+   "kind": "mirrored copy",
+   "box": [
+    0,
+    478,
+    57,
+    40
+   ],
+   "what": "the stones of the curb are mirrored around seam 2-3"
+  },
+  {
+   "kind": "floating thing",
+   "box": [
+    0,
+    338,
+    5,
+    58
+   ],
+   "what": "a low pine crown without a trunk between the bus stop and the tent; it has a trunk that stands behind the flowers"
+  }
+ ]
+}

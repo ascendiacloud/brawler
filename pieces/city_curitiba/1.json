@@ -1,0 +1,26 @@
+{
+ "city": "curitiba",
+ "panel": 1,
+ "defects": [
+  {
+   "kind": "mirrored copy",
+   "box": [
+    1911,
+    0,
+    261,
+    519
+   ],
+   "what": "bushes, branches and flowers lay mirrored and half transparent over the seam (80 px each way); solved back to the two clean drawings. The last tuft of the first pine is whole, the pink tree stands before it with its own round edge, and each bush ends in leaves"
+  },
+  {
+   "kind": "mirrored copy",
+   "box": [
+    1936,
+    519,
+    236,
+    205
+   ],
+   "what": "two road arrows, one mirrored and half faded, over seam 1-2, and the row of paint above them; one run of clean road"
+  }
+ ]
+}
