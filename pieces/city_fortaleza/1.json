@@ -1,0 +1,76 @@
+{
+ "city": "fortaleza",
+ "panel": 1,
+ "defects": [
+  {
+   "kind": "mirrored copy",
+   "box": [
+    1935,
+    519,
+    237,
+    205
+   ],
+   "what": "two road arrows, one mirrored and half faded, over seam 1-2, and the row of paint above them; one run of clean tarmac"
+  },
+  {
+   "kind": "seam",
+   "box": [
+    747,
+    254,
+    72,
+    22
+   ],
+   "what": "a darker square of sea at the horizon and a horizon one pixel off"
+  },
+  {
+   "kind": "floating thing",
+   "box": [
+    1637,
+    278,
+    69,
+    45
+   ],
+   "what": "a fisherman without legs stands inside the flower bed; open sea there"
+  },
+  {
+   "kind": "faded double",
+   "box": [
+    844,
+    322,
+    24,
+    42
+   ],
+   "what": "the ghost of a small figure on the beach"
+  },
+  {
+   "kind": "faded double",
+   "box": [
+    850,
+    378,
+    24,
+    32
+   ],
+   "what": "the ghost of a round thing on the fence"
+  },
+  {
+   "kind": "floating thing",
+   "box": [
+    974,
+    370,
+    22,
+    28
+   ],
+   "what": "half a small post that hangs on the middle rail of the fence"
+  },
+  {
+   "kind": "faded double",
+   "box": [
+    1983,
+    194,
+    73,
+    51
+   ],
+   "what": "buildings on the far shore that are half transparent behind the palm"
+  }
+ ]
+}

@@ -1,0 +1,56 @@
+{
+ "city": "fortaleza",
+ "panel": 2,
+ "defects": [
+  {
+   "kind": "mirrored copy",
+   "box": [
+    0,
+    519,
+    250,
+    205
+   ],
+   "what": "two road arrows, one mirrored and half faded, over seam 1-2, and the row of paint above them; one run of clean tarmac"
+  },
+  {
+   "kind": "mirrored copy",
+   "box": [
+    1955,
+    519,
+    217,
+    205
+   ],
+   "what": "a road arrow and its mirror image over seam 2-3, and the row of paint above them; one run of clean tarmac"
+  },
+  {
+   "kind": "faded double",
+   "box": [
+    88,
+    481,
+    98,
+    38
+   ],
+   "what": "tufts of grass on the curb that are half faded"
+  },
+  {
+   "kind": "mirrored copy",
+   "box": [
+    2090,
+    482,
+    82,
+    37
+   ],
+   "what": "the stones of the curb are mirrored around seam 2-3"
+  },
+  {
+   "kind": "broken outline",
+   "box": [
+    74,
+    435,
+    112,
+    4
+   ],
+   "what": "the stone wall of the flower bed has no lower edge and melts into the pavement"
+  }
+ ]
+}
