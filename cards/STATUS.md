@@ -29,7 +29,7 @@ same thing, the better one goes into the game, or the best parts of both.
 
 - **The nine street rivals:** `rig_valet`, `rig_courier`, `rig_bouncer`, `rig_ice_cream`, `rig_grill`, `rig_docker`, `rig_bodybuilder`, `rig_granny`, `rig_skater`.
 - **Streets:** `city_fortaleza` and `city_santos`.
-- **Boss:** `iara`.
+- **Boss:** `iara`. **Party game:** `barbecue`.
 
 ## The 30 pieces
 
@@ -54,7 +54,7 @@ Start these when the table of bosses is done, or mix them in. Three per round, i
 | [rope_pull](rope_pull.md) | [drum_circle](drum_circle.md) |
 | [kite_duel](kite_duel.md) | [beach_penalty](beach_penalty.md) |
 | [crane_stack](crane_stack.md) | [arm_wrestling](arm_wrestling.md) |
-| [soapbox_race](soapbox_race.md) | [barbecue](barbecue.md) |
+| [soapbox_race](soapbox_race.md) | barbecue: done |
 | [pine_nuts](pine_nuts.md) | [snow_day](snow_day.md) |
 
 ## Drawings to repair
