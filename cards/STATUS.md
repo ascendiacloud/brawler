@@ -25,21 +25,11 @@ same thing, the better one goes into the game, or the best parts of both.
 
 # The first set: one volunteer is on it
 
-## Animation of the street rivals: all moves finished, waiting for the pull request
+## Finished and accepted
 
-These nine are on the screen all the time, and only numbers need to change. Guide and proof: [RIG.md](../RIG.md). One card per rival.
-
-| card | who |
-|---|---|
-| [rig_valet](rig_valet.md) | the parking attendant |
-| [rig_courier](rig_courier.md) | the delivery rider |
-| [rig_bouncer](rig_bouncer.md) | the bouncer |
-| [rig_ice_cream](rig_ice_cream.md) | the ice cream seller |
-| [rig_grill](rig_grill.md) | the barbecue man |
-| [rig_docker](rig_docker.md) | the docker |
-| [rig_bodybuilder](rig_bodybuilder.md) | the bodybuilder |
-| [rig_granny](rig_granny.md) | the grandmother |
-| [rig_skater](rig_skater.md) | the skater |
+- **The nine street rivals:** `rig_valet`, `rig_courier`, `rig_bouncer`, `rig_ice_cream`, `rig_grill`, `rig_docker`, `rig_bodybuilder`, `rig_granny`, `rig_skater`.
+- **Streets:** `city_fortaleza` and `city_santos`.
+- **Boss:** `iara`.
 
 ## The 30 pieces
 
@@ -47,7 +37,7 @@ Go row by row: one row is one round.
 
 | boss | bonus stage | weather |
 |---|---|---|
-| [iara](iara.md) | [coconuts](coconuts.md) | [weather_fortaleza](weather_fortaleza.md) |
+| iara: done | [coconuts](coconuts.md) | [weather_fortaleza](weather_fortaleza.md) |
 | [mula](mula.md) | [kitchen](kitchen.md) | [weather_salvador](weather_salvador.md) |
 | [saci](saci.md) | [carnival_float](carnival_float.md) | [weather_rio](weather_rio.md) |
 | [cuca](cuca.md) | [conveyor](conveyor.md) | [weather_santos](weather_santos.md) |
@@ -95,14 +85,12 @@ street together. Useful, but seen less.
 
 ## Streets to repair
 
-The backgrounds of the six cities, with their own guide and proof: [CITY.md](../CITY.md). The seams come first: every player crosses them.
+The backgrounds of the four cities still to do, with their own guide and proof: [CITY.md](../CITY.md). The seams come first: every player crosses them.
 
 | card | what |
 |---|---|
-| [city_fortaleza](city_fortaleza.md) | Fortaleza: 3 panels |
 | [city_salvador](city_salvador.md) | Salvador: 3 panels |
 | [city_rio](city_rio.md) | Rio: 3 panels |
-| [city_santos](city_santos.md) | Santos: 3 panels |
 | [city_porto_alegre](city_porto_alegre.md) | Porto Alegre: 3 panels |
 | [city_curitiba](city_curitiba.md) | Curitiba: 3 panels |
 
