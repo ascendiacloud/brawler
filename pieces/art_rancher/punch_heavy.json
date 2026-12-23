@@ -1,0 +1,15 @@
+{
+"character": "rancher",
+"move": "punch_heavy",
+"defects": [
+{"frame": 2, "kind": "missing part", "box": [148, 57, 2, 3], "what": "see-through spot inside the body: the background showed through; it is closed now"},
+{"frame": 4, "kind": "missing part", "box": [152, 62, 3, 4], "what": "see-through spot inside the body: the background showed through; it is closed now"},
+{"frame": 7, "kind": "missing part", "box": [163, 61, 3, 3], "what": "see-through spot inside the body: the background showed through; it is closed now"},
+{"frame": 7, "kind": "missing part", "box": [134, 69, 14, 6], "what": "see-through spot inside the body: the background showed through; it is closed now"},
+{"frame": 8, "kind": "missing part", "box": [174, 49, 9, 8], "what": "see-through spot inside the body: the background showed through; it is closed now"},
+{"frame": 8, "kind": "missing part", "box": [191, 59, 6, 3], "what": "see-through spot inside the body: the background showed through; it is closed now"},
+{"frame": 11, "kind": "missing part", "box": [200, 91, 8, 9], "what": "see-through spot inside the body: the background showed through; it is closed now"}
+],
+"added": [],
+"play": [[0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [5, 2], [6, 2], [7, 2], [8, 1], [9, 2], [10, 2], [11, 4], [12, 4]]
+}
