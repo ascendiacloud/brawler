@@ -1,0 +1,9 @@
+{
+"character": "rocker",
+"move": "low_kick_medium",
+"defects": [
+{"frame": 5, "kind": "missing part", "box": [136, 137, 7, 5], "what": "see-through spot inside the body: the background showed through; it is closed now"}
+],
+"added": [],
+"play": [[0, 2], [1, 1], [2, 2], [3, 1], [4, 2], [5, 1], [6, 2], [7, 2], [8, 1], [9, 1], [10, 1], [11, 1], [12, 2], [13, 3], [14, 2]]
+}
