@@ -1,0 +1,9 @@
+{
+"character": "rancher",
+"move": "low_kick_heavy",
+"defects": [
+{"frame": 2, "kind": "missing part", "box": [151, 80, 4, 3], "what": "see-through spot inside the body: the background showed through; it is closed now"}
+],
+"added": [],
+"play": [[0, 7], [1, 6], [2, 3], [3, 2], [4, 4], [5, 8]]
+}

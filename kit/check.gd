@@ -147,7 +147,10 @@ func _run() -> void:
 	if problems > 0:
 		return
 	var limit := (seconds + 12) * 60 if kind != "weather" else 20 * 60
-	for players in ([1, 2] if kind != "weather" else [1]):
+	var most: int = info.get("players", 2)
+	if most != 2 and not say(kind == "bonus" and most in [3, 4], "info(): \"players\" is 3 or 4, and only for a bonus or party game"):
+		return
+	for players in (range(1, most + 1) if kind != "weather" else [1]):
 		if not await _same(players, limit, kind):
 			return
 	var samples: Dictionary = fresh(1, 1).make_sounds()
@@ -228,6 +231,33 @@ func _bonus(limit: int) -> void:
 		box[0] = (box[0] * 1103515245 + 12345) & 0x7fffffff
 		return (box[0] >> 9) & 511)
 	say(no_errors("with random buttons") and wild.finished(), "random buttons do not break it")
+	var most: int = idle.info().get("players", 2)
+	for players in range(3, most + 1):
+		_crowd(players, limit, idle.info().get("versus", false) or idle.s.has("rival"))
+
+## Three or four at once: random buttons from everybody, and one game after another with the bot on every place.
+func _crowd(players: int, limit: int, versus: bool) -> void:
+	var tag := "%d players: " % players
+	var box := [players]
+	var wild = fresh(players, 5)
+	_through(wild, players, limit, func(_p, _k):
+		box[0] = (box[0] * 1103515245 + 12345) & 0x7fffffff
+		return (box[0] >> 9) & 511)
+	say(no_errors("with random buttons, %d players" % players) and wild.finished(), tag + "random buttons do not break it")
+	if not versus:
+		return
+	var wins := []
+	wins.resize(players)
+	wins.fill(0)
+	for f in FIGHTS:
+		var p = fresh(players, 100 + f)
+		_through(p, players, limit, func(q, k): return q.bot(k))
+		if p.s.score.size() != players:
+			say(false, tag + "s.score needs one place for each player")
+			return
+		for i in players:
+			wins[i] += int(p.s.score[i] == p.s.score.max())
+	say(wins.min() > 0, tag + "in %d games of the bot, first place by seat: %s (nobody may have 0; a tie counts for all)" % [FIGHTS, ", ".join(wins)])
 
 func _weather() -> void:
 	var full := await play(fresh(1, 7), 1, 300, [], true)

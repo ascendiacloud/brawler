@@ -15,4 +15,4 @@ Name for the credits:
 
 - [ ] only `pieces/<id>/` changed: `piece.gd`, `NOTES.md`, `preview.jpg`
 - [ ] at least three passes of film, criticism and fixes
-- [ ] everything is my own work, made by code, with no brand and no real person
+- [ ] everything is my own work, made by code or drawn with `Kit.Art`, with no brand and no real person

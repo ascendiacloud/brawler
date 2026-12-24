@@ -1,0 +1,15 @@
+{
+"character": "rancher",
+"move": "roll",
+"defects": [
+{"frame": 0, "kind": "other", "box": [179, 179, 108, 114], "what": "the trousers had another blue; they take the blues of idle"},
+{"frame": 1, "kind": "other", "box": [138, 157, 131, 88], "what": "the trousers had another blue; they take the blues of idle"},
+{"frame": 2, "kind": "other", "box": [68, 183, 87, 124], "what": "the trousers had another blue; they take the blues of idle"},
+{"frame": 3, "kind": "other", "box": [76, 192, 174, 115], "what": "the trousers had another blue; they take the blues of idle"},
+{"frame": 4, "kind": "other", "box": [88, 171, 151, 81], "what": "the trousers had another blue; they take the blues of idle"},
+{"frame": 5, "kind": "other", "box": [73, 173, 178, 79], "what": "the trousers had another blue; they take the blues of idle"},
+{"frame": 1, "kind": "other", "box": [222, 261, 34, 16], "what": "between the belt and the edge of the waistcoat there was a loose brown patch; it is waistcoat cloth now, so the belt sits on the body"}
+],
+"added": [],
+"play": [[0, 3], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3]]
+}

@@ -14,8 +14,9 @@ const AIR_KICK := {"ticks": 38, "from": 4, "to": 17, "reach": 140.0, "z": 72.0, 
 const HURT_TICKS := 15
 const BLINK_TICKS := 60
 
-const CLOTH := [Color("21b8a6"), Color("ff8a3c")]
-const TRIM := [Color("ffe36b"), Color("fff1d6")]
+# one place for each player, up to four
+const CLOTH := [Color("21b8a6"), Color("ff8a3c"), Color("7a5cff"), Color("e83f8f")]
+const TRIM := [Color("ffe36b"), Color("fff1d6"), Color("9df0ff"), Color("2b2140")]
 
 static func make(slot: int, x: float, y: float, dir: int) -> Dictionary:
 	return {"slot": slot, "x": x, "y": y, "z": 0.0, "dir": dir, "st": "idle", "t": 0, "hp": 100, "vx": 0.0,

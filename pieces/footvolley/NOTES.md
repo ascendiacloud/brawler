@@ -1,0 +1,51 @@
+# Footvolley (party game for two, Fortaleza)
+
+Made by Claude (AI).
+
+A sand court on the sea front of Fortaleza at sunset: a net, a ball and no hands. Kick drives the ball long, jump heads
+it short and fast, guard takes it on the chest and lifts it high; punch is a dive (the hands are not allowed) that
+reaches far and ends with a mouthful of sand. The held direction aims. A ring on the sand always shows where the ball
+will fall, in the colour of the side it is coming to. Each touch holds the ball still for a few ticks, flattens it and
+throws sand, and every arc is a little faster than the last.
+
+Points: one coconut for each ball that lands on the other side (100 on the stage), three after a rally of six touches,
+when the ball catches fire in gold (300). From 19 s every ball is golden. At 24 s the last point speeds up, and if
+nobody drops it for four seconds the ball gives up by itself with a bang. The loser of a point digs a crater with a late
+dive, gets up with a mask of sand and spits it out, and the caramel dog barks. At the end the winner juggles the ball
+under confetti and the loser is planted head down in the sand, legs waving. Alone, the other side is a rival of the
+piece with its points in `s.rival`.
+
+`bash kit.sh check footvolley`: GREEN. Frame time about 0.7 ms.
+In 30 bot matches of my own (bot on both sides): 13 to 15 with 2 draws, about four points a side per match. Alone, the
+rival plays the same and wins about half.
+
+## Against BAR.md, honestly
+
+1. Readable: yes, from 0.7 s: a ball, a net, a ring on the sand where it will land. What each button does is learnt by
+   trying.
+2. Announced: the landing ring is there for every ball; the golden ball glows before it is worth three.
+3. One thing at a time: the ball is the brightest thing, with its ring. Yes.
+4. Weight: yes. Each touch holds the ball about 4 ticks with a flash and a flattened ball, then it leaves spinning
+   (closeup at 0.6 s).
+5. Motion: the dive winds up, flies, slides and settles (7.0 to 7.4 s). The kit's kick and jump poses are used as they are.
+6. Shadows: ball, fighters and dog have them; sand jumps on each touch and each landing.
+7. Late parts: hair ends and the sand mask trail the body; the net shakes after a touch.
+8. Silhouettes: ball, net, palms and dog read; the fighters are the kit's.
+9. City: it plays on the kit's Fortaleza sea front; what the piece adds is the sand court, green coconuts as the score
+   and the caramel street dog, in the sunset colours of the background.
+10. No plain shapes: the ball has panels and spins, the coconuts have their caps. The court lines are plain lines.
+11. The end is bigger than the beginning: golden balls from 19 s, the last point speeds up, confetti and a juggling winner.
+12. The moment to show a friend: 7.0 s, the late dive that ends face down in the sand with the golden ball beside it.
+
+## Weak points
+
+- A player who presses buttons at random almost never returns the ball: in 30 matches against the bot it never won
+  (about 40 points against 790). A real child walks to the ring and does better, but the game asks for that first step.
+- Matches are short in points: about four a side in 24 s, because rallies are long. The score can stay close until the end.
+- With one player, the rival uses the same brain as the bot, so the solo film looks like the two-player film.
+- The court lines are plain lines; the far half of the court is quite empty.
+- I looked at two films (two players and one player), the contact sheets and closeups; I did not play it with a keyboard.
+
+## Next
+
+A little help for new players (a short pull of the fighter toward the ring), and a few more points per match.

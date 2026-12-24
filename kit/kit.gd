@@ -1,5 +1,7 @@
 extends RefCounted
 ## Numbers of the game and drawing helpers. Do not change this file.
+## The shared drawings: Kit.Art.put and Kit.Art.boss. See kit/shared_art.gd.
+const Art := preload("res://kit/shared_art.gd")
 const W := 960.0
 const H := 540.0
 const Y_BACK := 356.0   # feet of a fighter: the far edge of the floor
