@@ -579,6 +579,9 @@ func _thing(c: CanvasItem, o: Dictionary) -> void:
 		for i in 3:
 			c.draw_arc(at, 34 + i * 5, turn + 2.0, turn + 3.6, 10, Color(1, 1, 1, 0.42 - 0.1 * i), 3)
 	var fade := 1.0 - Kit.span(o.t, 50, 66) if o.st == "roll" else 1.0
+	if o.st == "roll" and o.t >= 50:   # it has stopped on the floor: the shared drawing, seen from the side, while it fades
+		Kit.Art.put(c, "party", "pan", at + Vector2(10, 9), Color(1, 1, 1, fade), 1.2)
+		return
 	c.draw_set_transform(at, turn, Vector2(1.0 + shiver, flat - shiver))
 	_pan(c, 1.12, o.st == "home" and o.t < 3, fade)
 	c.draw_set_transform(Vector2.ZERO)
@@ -599,13 +602,10 @@ func _pan(c: CanvasItem, k: float, flash: bool, fade: float) -> void:
 
 ## A white tray seen a little from above, with its food; `lift` is how far the food floats over it.
 func _tray(c: CanvasItem, at: Vector2, food: int, tilt: float, lift: float, k: float, steam: bool) -> void:
+	# the shared drawing of the tray, as wide as the old one; the food stays by code on top of it
+	c.draw_set_transform(at, tilt, Vector2(k, k))
+	Kit.Art.put(c, "party", "tray", Vector2(0, 13), Color.WHITE, 0.9)
 	c.draw_set_transform(at, tilt, Vector2(k, k * 0.32))
-	c.draw_circle(Vector2(0, 14), 39, Kit.INK)
-	c.draw_circle(Vector2(0, 7), 37, Color("b9c6da"))
-	c.draw_circle(Vector2.ZERO, 38, Kit.INK)
-	c.draw_circle(Vector2.ZERO, 35, Color.WHITE)
-	c.draw_circle(Vector2(0, 2), 26, Color("cfdcf0"))
-	c.draw_arc(Vector2.ZERO, 31, 0, TAU, 24, Color("3a77d6"), 4)
 	if lift > 3.0:
 		c.draw_circle(Vector2(0, 2), 20, Color(0, 0, 0.1, 0.25))
 	c.draw_set_transform(at + Vector2(0, -lift), tilt * 0.6 + lift * 0.004, Vector2(k, k))
@@ -802,33 +802,15 @@ func _draw_pot(c: CanvasItem) -> void:
 func _great_pot(c: CanvasItem, at: Vector2, k: float, turn: float) -> void:
 	var flash: bool = s.pot.st in ["held", "floor"] and s.pot.t < 2
 	var clay := Color("ffe9c4") if flash else CLAY
+	# the shared drawing, standing on its underside like the old pot, as wide (with its handles) and turned when it leans
 	c.draw_set_transform(at, turn, Vector2(k, k))
-	for e in [-1.0, 1.0]:
-		c.draw_arc(Vector2(e * 108, -66), 20, -PI * 0.5 if e > 0 else PI * 0.5, PI * 0.5 if e > 0 else PI * 1.5, 12, Kit.INK, 19)
-		c.draw_arc(Vector2(e * 108, -66), 20, -PI * 0.5 if e > 0 else PI * 0.5, PI * 0.5 if e > 0 else PI * 1.5, 12, clay.darkened(0.1), 11)
-	var bowl := PackedVector2Array()
-	for i in 17:
-		var a := PI * i / 16.0
-		bowl.append(Vector2(cos(a) * 114.0, -88.0 + pow(sin(a), 0.7) * 88.0))
-	Kit.shape(c, bowl, clay, 5)
-	var shade := PackedVector2Array()
-	for i in 8:
-		var a := PI * i / 16.0
-		shade.append(Vector2(cos(a) * 110.0, -86.0 + pow(sin(a), 0.7) * 83.0))
-	shade.append(Vector2(62, -86))
-	c.draw_colored_polygon(shade, clay.darkened(0.25))
-	c.draw_polyline(PackedVector2Array([Vector2(-92, -66), Vector2(-80, -42), Vector2(-60, -24)]), clay.lightened(0.45), 9)
-	for i in 9:           # white painted band
-		c.draw_arc(Vector2(-76 + i * 19, -56), 8, PI, TAU, 7, CREAM, 4)
-	c.draw_set_transform(at + Vector2(0, -88 * k).rotated(turn), turn, Vector2(k, k * 0.26))
-	c.draw_circle(Vector2.ZERO, 123, Kit.INK)
-	c.draw_circle(Vector2.ZERO, 117, clay.lightened(0.2))
-	c.draw_circle(Vector2(0, 6), 101, Kit.INK)
-	c.draw_circle(Vector2(0, 14), 96, STEW)
-	c.draw_set_transform(at, turn, Vector2(k, k))
+	Kit.Art.put(c, "party", "big_pot", Vector2.ZERO, Color(1.6, 1.5, 1.3) if flash else Color.WHITE, 1.45)
 	var jump: float = s.pot.slosh
 	for i in 9:
-		var p := Vector2(-76 + i * 19, -94 - 5 * sin(i * 0.4) - jump * 60 * absf(sin(s.pot.t * 0.12 + i * 1.7)) - 3 * sin(s.t * 0.2 + i * 2))
+		var up := jump * 60 * absf(sin(s.pot.t * 0.12 + i * 1.7))
+		if up < 10.0:   # under the lid
+			continue
+		var p := Vector2(-76 + i * 19, -150 - 5 * sin(i * 0.4) - up - 3 * sin(s.t * 0.2 + i * 2))
 		if i % 3 == 1:
 			c.draw_arc(p, 11, 2.4, 6.6, 9, Kit.INK, 13)
 			c.draw_arc(p, 11, 2.4, 6.6, 9, Color("ff6a4a"), 8)
@@ -837,7 +819,7 @@ func _great_pot(c: CanvasItem, at: Vector2, k: float, turn: float) -> void:
 	for i in 4:
 		var pts := PackedVector2Array()
 		for j in 7:
-			pts.append(Vector2(-66 + i * 44 + sin(s.t * 0.12 + j * 0.8 + i * 2) * (3 + j * 2), -116 - j * 13))
+			pts.append(Vector2(-66 + i * 44 + sin(s.t * 0.12 + j * 0.8 + i * 2) * (3 + j * 2), -162 - j * 13))
 		c.draw_polyline(pts, Color(0.35, 0.25, 0.45, 0.3), 17)
 		c.draw_polyline(pts, Color(1, 1, 1, 0.85), 10)
 	c.draw_set_transform(Vector2.ZERO)
