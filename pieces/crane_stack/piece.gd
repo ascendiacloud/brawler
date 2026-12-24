@@ -91,6 +91,7 @@ func tick(inputs: Array) -> void:
 	s.zoom = lerpf(s.zoom, minf(1.0, (FLOOR - 62.0) / (FLOOR - top + 36.0)), 0.035)
 	if s.hold > 0:
 		s.hold -= 1
+		s.t -= 1     # the clock waits too, so no event written as s.t == n is skipped by a freeze
 		return
 	_weather()
 	for i in 2:

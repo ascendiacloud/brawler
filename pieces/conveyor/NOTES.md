@@ -46,3 +46,14 @@ Frame time about 0.7 ms alone and 1.1 ms for two.
 
 A clearer coffee print on the sacks, a little more room between the two belts' things so the eye can rest, and a cup
 with a real saucer pattern and steam that curls.
+
+## Repairs (round 2)
+
+- The freeze of a blow no longer skips an event (`piece.gd` 70 to 73): during the hit-stop the clock of the stage waits too
+  (`s.t -= 1`). A freeze begun on each of the 8 ticks before the event, one run each (1 and 2 players, seeds 1 and 7):
+  the double load becoming solid (tick 1330) and the motor of the forklift (tick 1235) now happen in 8 of 8, and the bots
+  then break both crates in 8 of 8; before, with a freeze long enough to cover the event they failed in 8 of 8, with the
+  freeze of a blow (4 ticks) in 3 of 8. The belts no longer leave a crate halfway: with a blow every 12 ticks between the
+  last thing out (1130) and the stop of the belts (1235), something stayed on the belts in 50 of 100 games before (55
+  things), 0 of 100 after (plain bot games: 0 of 100 before and after). The stage now lasts 29.3 s with one player and
+  31.1 s with two in `check`. Measured with a probe kept outside the repository.

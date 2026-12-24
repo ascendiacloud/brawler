@@ -93,3 +93,10 @@ example bonus takes 0.3 to 0.7 ms. In the film one bot reaches 12 containers bef
 
 A second, bigger dust cloud on a fold, ropes that sway behind the hook, a drawn desk with levers, a short drum roll in
 the last five seconds, and a tighter camera that follows the higher roof instead of fitting both towers.
+
+## Repairs (round 2)
+
+- The freeze of a drop no longer skips the wind (`piece.gd` 92 to 95): during the hold the clock waits too (`s.t -= 1`).
+  Proof, a freeze beginning 1 to 8 ticks before each of the three winds (6, 13, 20 s), 24 runs, whistle and choice of its
+  side (they are in the same `if`) counted: with a 9-tick freeze, lost in 24 of 24 before, 0 of 24 after; with the piece's own
+  4-tick freeze, lost in 9 of 24 before (offsets 1 to 3 of each wind), 0 of 24 after. `check` GREEN, it lasts 30.1 s.
