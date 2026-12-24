@@ -21,3 +21,7 @@ and a little taller, the two on the street a little thicker. The holes a nut ope
   contact sheets (3 pictures a second).
 - In the light version the araucaria crowns are flat green stars without needles.
 - The sounds were made by numbers and were not listened to.
+
+## Repairs (round 2)
+
+- Pine nuts on the lawn (`piece.gd` 37, 48): they now drop and lie on the lawn behind the fighters, y 312 to 348 when they drop, never past 352 when they bounce or fly out of a broken cone. Largest y of any nut in 60 s, five seeds: before 484.7 / 500 / 500 / 500 / 480.8, after 352.0 in all five (under 356). They are drawn behind the street mist, they start at the height of the branch, and the lawn mist opens round them as the street mist did.
