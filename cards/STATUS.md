@@ -46,6 +46,19 @@ Forty-two pull requests arrived. Every line was read, and each piece is tested b
 | [matinta](matinta.md) | [roof_leaks](roof_leaks.md) | [hammock_war](hammock_war.md) |
 | [loira](loira.md) | [cheese_wheels](cheese_wheels.md) | [sack_race](sack_race.md) |
 
+**5. Weathers, a second one for each city.** The first ones stay. These are other days in the same street.
+
+| card | city |
+|---|---|
+| [weather_fortaleza_moon](weather_fortaleza_moon.md): full moon | Fortaleza |
+| [weather_salvador_lanterns](weather_salvador_lanterns.md): the night of the lanterns | Salvador |
+| [weather_rio_rain](weather_rio_rain.md): summer rain | Rio |
+| [weather_santos_fog](weather_santos_fog.md): fog in the harbour | Santos |
+| [weather_porto_alegre_wind](weather_porto_alegre_wind.md): the cold south wind | Porto Alegre |
+| [weather_curitiba_frost](weather_curitiba_frost.md): frost | Curitiba |
+
+**6. Second pass:** [second_pass](second_pass.md). After the repairs and the new drawings: watch all 28 games, bosses and weathers, give marks, and make the five weakest better. One piece, one pull request.
+
 `git fetch kit` before each round.
 
 ---
