@@ -1,0 +1,9 @@
+{
+"character": "drifter",
+"move": "low_punch_light",
+"defects": [
+{"frame": 11, "kind": "loose pixel", "box": [157, 43, 4, 4], "what": "a loose crumb of hair in front of the forehead"}
+],
+"added": [],
+"play": [[0, 1], [1, 1], [2, 1], [3, 1], [4, 0], [5, 1], [6, 1], [7, 1], [8, 1], [9, 1], [10, 1], [11, 1], [12, 1], [13, 2], [14, 2]]
+}
