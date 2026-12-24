@@ -89,3 +89,7 @@ A tie-break kick when the score is level, and a bigger, clearer keeper.
   give the rival no points; his lead over the rival is now about the same as the other kicker's (41,600 against 40,700).
 - Side effect in the film: the bot's last kick is a slipper goal, so the match now ends 500 to 400 and shows a winner and
   the slipper falling on the loser, instead of a draw.
+
+## Repairs (nice to have)
+
+- The slowest match is now under 30 s (`piece.gd` 18 and 21, storyboard line 5): `AUTO` 78 to 74 (the kick goes by itself after 1.2 s) and `RESULT` 48 to 36 (0.6 s to see the goal or save before the change). Whistle of the end, every kicker holding the button to the end (slipper kick, the slowest): 32.0 s before, 29.87 s after; tapping nothing: 29.07 to 26.93 s; the piece's bots, 30 matches: 24.4 to 27.5 s before, 22.8 to 25.7 s after. Slipper kicks of the bots unchanged (29 of 240).
