@@ -62,3 +62,7 @@ Bigger bunches, a second kind of split for the jump kick, and a small ending for
   walk is 192.5 ticks and every walk of more than 84 px still has at least 29 ticks of room before its nut lands (the same as before).
   The two long walks cost each player about 4 nuts: 18.7 per player on average instead of 22.5. In the film the two pass through each
   other for a moment, around second 10.4.
+
+## Repairs (nice to have)
+
+- Everybody cheered the same when the mother nut got away (`piece.gd` 141 to 148): now `_end(SHRUG)` stops the play at the same tick, both make a small shrug for 46 ticks (`_shrug`, drawn like `Hero.draw` with the shoulders up, the head a little sunk, the hands out), then the cheer and the drink as before. When the mother nut is opened nothing changed. Proof, 30 seeds each: bots 1p and 2p open it 30/30 and cheer 0 ticks after the end, as before; idle players (it always gets away) cheered after 0 ticks, now after 46, and all heroes still cheer at the end (30/30, 60/60).
