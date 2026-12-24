@@ -75,7 +75,7 @@ func tick(inputs: Array) -> void:
 	s.shake *= 0.88
 	if s.hold > 0:
 		s.hold -= 1
-		s.arrive += 1   # stillness never costs time
+		s.t -= 1   # the clock waits too: stillness never costs time, and no tremor is skipped
 		return
 	_noise()
 	var togo: int = int(s.arrive) - int(s.t)

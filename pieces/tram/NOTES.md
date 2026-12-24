@@ -49,3 +49,11 @@ waited for a fixed tremor. Now each tremor comes 45 ticks after the line is clea
 ## Next
 
 A drawn edge of the safe pavement, more strain in the piano push, and a stronger gust when the tram goes by.
+
+## Repairs (round 2)
+
+- The freeze of a blow no longer skips a tremor (`piece.gd` 76 to 79): during the hold the clock waits (`s.t -= 1`), and
+  `s.arrive += 1` is gone, so the tram does not get the pause twice. Proof, a freeze beginning 1 to 8 ticks before each of
+  the two tremors (the tick read live from `s.next`), sound and shake counted, 1 and 2 players: with a 9-tick freeze, lost in
+  16 of 16 runs before, 0 of 16 after (each player count); with the piece's own 3-tick freeze, 4 of 16 before (offsets 1 and 2),
+  0 of 16 after. An extra 30-tick freeze delays the tram by exactly 30 steps, not 60. `check` GREEN, 26.4 / 26.7 s.
