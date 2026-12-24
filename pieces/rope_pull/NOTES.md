@@ -77,3 +77,7 @@ and points at the pot, a drawn flag with a pattern, and tuning the rival to miss
   painted by code over the drawing, so the wave still runs when someone falls in. The diver stays visible from the waist up.
 - The pot that ends on a head, and the one floating in the stew, is `pot_hat`. The rope stays by code: it bends and trembles.
 - Rules untouched: the bot scores 210, as before the change.
+
+## Repairs (nice to have)
+
+- If nobody played, player 1 won (`piece.gd` 61, 203, 204): `s.keen` now starts at -1 in each pull and means "nobody heaved"; a pull that ends level with nobody heaving has no winner: both bend over laughing (new pose `LAUGH`, a short "ha ha ha"), then the next pull, and after the third the end with both laughing. A pull where somebody heaved is decided as before. The third pull always ends the match now (it could not be otherwise before). Proof, 30 seeds of two idle players: before player 1 won 2-0 with 2000 points in all 30 (21.8 s); now 0-0, 0 points, three laughs, 29.2 s with the ending. Two bots: no laugh in 30 matches, the same results as before.
