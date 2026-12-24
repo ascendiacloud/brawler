@@ -1,0 +1,715 @@
+extends "res://kit/piece.gd"
+## CRANE STACK, a party game for two. Port of Santos, a storm coming in from the sea.
+## Storyboard
+##   0 s     Two climbing cranes, a container already swinging on each hook, one on the quay. Any button lets go.
+##   A drop  The hook opens, the container falls stretched, lands: everything holds 2 ticks, it flashes white, squashes,
+##           dust at both ends, a deep boom, and the whole tower nods as one body. Dead centre: 4 still ticks, the clamps
+##           shut green down the tower, a chime.
+##   Miss    It tips over the edge, tumbles and crashes on the quay. A crooked tower creaks and sways for more than a second, then folds.
+##   6, 13, 20 s  The wind: the sock fills and whistles first, then streaks of rain push towers and hooks.
+##   11, 19 s     A pelican comes for the higher tower, sits on the edge and will not move: each new container, it flaps up,
+##           complains and sits again. Its weight leans the tower; a crooked one groans, bends and folds under it.
+##   From 10 s the camera pulls back as the towers climb, so the hooks stay on screen.
+##   21 s    Golden containers, faster hooks. 26 s: a rope of light climbs both towers and stops at the lower one.
+##           The winner's tower lights up in their colour from the quay to the roof, the winner jumps, the horn blows;
+##           the loser folds up and gets the pelican on the head.
+const PLAY := 26 * 60
+const ENDING := 170
+const FLOOR := 440.0
+const BASE := [322.0, 638.0]
+const MAST := [168.0, 792.0]
+const WIDE := 92.0
+const TALL := 27.0
+const PULL := 0.62
+const GOLD_AT := 21 * 60
+const WINDS := [360, 780, 1200]
+const PAINT := [Color("d8452f"), Color("2f7fc4"), Color("e8a22e"), Color("2fa37c"), Color("8a55b8"), Color("e6dccb")]
+
+func info() -> Dictionary:
+	return {"kind": "bonus", "title": "Crane stack", "city": "santos", "seconds": 26}
+
+func start() -> void:
+	s.cranes = []
+	for i in 2:
+		s.cranes.append({"boxes": [{"to": 0.0, "off": 0.0, "col": i, "lock": 0, "gold": false, "squash": 0.0, "flash": 0}], "phase": 0.0 if i == 0 else PI,
+			"a": 0.0, "va": 0.0, "jib": FLOOR - 205.0, "load": 0, "col": 2 + i, "gold": false, "fall": {}, "wait": 0, "teeter": 0, "joint": 0, "err": 9.0 - 23.0 * i,
+			"perfect": 0, "calm": 0, "press": 0, "last": 0, "button": 0, "open": 0, "think": 40 + 34 * i})
+	s.bits = []      # tumbling containers
+	s.dust = []
+	s.pops = []
+	s.zoom = 1.0     # the camera pulls back as the towers climb
+	s.wind = 0.0
+	s.gust = 1.0
+	s.hold = 0
+	s.shake = 0
+	s.rival = 0
+	s.bird = {"st": "away", "t": 0, "who": 0, "x": -80.0, "y": 90.0, "side": 1.0, "fx": 0.0, "fy": 0.0, "hop": 0, "next": 660}
+	s.win = -1
+	s.heroes[0].x = 72.0
+	s.heroes[0].y = 446.0
+	if s.players > 1:
+		s.heroes[1].x = 888.0
+		s.heroes[1].y = 446.0
+	else:
+		s.other = Hero.make(1, 888.0, 446.0, -1)
+
+func _hero(i: int) -> Dictionary:
+	return s.heroes[i] if i < s.players else s.other
+
+# ---------------------------------------------------------------- the rules of the tower, kept simple on purpose
+
+## Where the middle of container n is, sideways from the middle of the quay stack: its own place plus the bend of the whole body.
+func _side(k: Dictionary, n: int) -> float:
+	var x := 0.0
+	for i in n + 1:
+		x += k.boxes[i].off
+	return x + _bend(k, n)
+
+func _bend(k: Dictionary, n: int) -> float:
+	return k.a * pow(n / 9.0, 1.6)
+
+func _roof(k: Dictionary) -> float:
+	return FLOOR - TALL * k.boxes.size()
+
+func _hook(i: int) -> Vector2:
+	var k: Dictionary = s.cranes[i]
+	var rope := 62.0
+	var angle: float = sin(k.phase) * 0.98 + s.wind * 0.12
+	return Vector2(BASE[i] + sin(angle) * 104.0, k.jib + rope + cos(angle) * 34.0 - 10.0)
+
+func tick(inputs: Array) -> void:
+	for d in s.dust:
+		d.t += 1
+		d.x += d.vx
+		d.vx *= 0.93
+	s.dust = s.dust.filter(func(d): return d.t < 34)
+	for p in s.pops:
+		p.t += 1
+	s.pops = s.pops.filter(func(p): return p.t < 46)
+	s.shake = maxi(s.shake - 1, 0)
+	var top := minf(s.cranes[0].jib, s.cranes[1].jib)
+	s.zoom = lerpf(s.zoom, minf(1.0, (FLOOR - 62.0) / (FLOOR - top + 36.0)), 0.035)
+	if s.hold > 0:
+		s.hold -= 1
+		return
+	_weather()
+	for i in 2:
+		var pressed := false
+		if s.t < PLAY:
+			if i < s.players:
+				var now: int = inputs[i] & (Kit.PUNCH | Kit.KICK | Kit.JUMP)
+				pressed = now & ~int(s.cranes[i].last) != 0
+				s.cranes[i].last = now
+			else:
+				pressed = _wants(i)
+		_crane(i, pressed)
+		if s.t < PLAY or s.win < 0:
+			Hero.step(_hero(i), Kit.PUNCH if pressed else 0)
+		else:
+			_hero(i).t += 1
+	_bird()
+	for b in s.bits:
+		b.t += 1
+		b.x += b.vx
+		b.y += b.vy
+		b.vy += 0.5
+		b.a += b.va
+		if b.y > b.floor and b.vy > 0.0:
+			b.y = b.floor
+			if b.vy > 4.0:
+				play("crash")
+				s.shake = 7
+				_puff(b.x, b.floor + 8.0, 6)
+			b.vy *= -0.32
+			b.vx *= 0.6
+			b.va *= 0.45
+	s.bits = s.bits.filter(func(b): return b.t < 100)
+	if s.t < PLAY + 40:
+		_count()
+	if s.t == PLAY + 74:
+		_decide()
+
+func _count() -> void:
+	for i in 2:
+		var k: Dictionary = s.cranes[i]
+		var points: int = (k.boxes.size() - 1) * 100 + k.perfect * 50
+		for b in k.boxes:
+			points += 100 if b.gold else 0
+		if i < s.players:
+			s.score[i] = points
+		else:
+			s.rival = points
+
+func _decide() -> void:
+	var a: int = s.score[0]
+	var b: int = s.score[1] if s.players > 1 else s.rival
+	s.win = 2 if a == b else (0 if a > b else 1)
+	play("horn")
+	for i in 2:
+		if s.win == 2 or s.win == i:
+			Hero.cheer(_hero(i))
+	if s.win < 2:
+		s.bird = {"st": "land", "t": 0, "who": 1 - s.win, "x": 480.0, "y": 60.0, "side": 1.0, "fx": 480.0, "fy": 60.0, "hop": 0, "next": 99999}
+
+func _weather() -> void:
+	var blow := 0.0
+	for i in 3:
+		var at: int = WINDS[i]
+		if s.t == at:
+			s.gust = 1.0 if rand_int(0, 1) == 0 else -1.0
+			play("whistle")
+		if s.t == at + 55:
+			play("wind")
+		blow += Kit.span(s.t, at + 50, at + 75) * (1.0 - Kit.span(s.t, at + 130, at + 165))
+	s.wind = blow * s.gust
+
+func _crane(i: int, pressed: bool) -> void:
+	var k: Dictionary = s.cranes[i]
+	k.button = maxi(k.button - 1, 0)
+	k.open = maxi(k.open - 1, 0)
+	k.phase += 0.043 if s.t < GOLD_AT else 0.053
+	k.jib = lerpf(k.jib, _roof(k) - 178.0, 0.05)
+	for b in k.boxes:
+		b.off = lerpf(b.off, b.to, 0.16)
+		b.squash *= 0.8
+		b.flash = maxi(b.flash - 1, 0)
+		b.lock = maxi(b.lock - 1, 1) if b.lock > 0 else 0
+	# the tower is one springy rod: its lean pulls it over, the spring pulls it back
+	var n: int = k.boxes.size()
+	var lean := _side(k, n - 1) - _bend(k, n - 1)
+	var rest: float = lean * 0.22 + s.wind * (4.0 + n * 1.3)
+	if s.bird.st == "sit" and s.bird.who == i:
+		rest += s.bird.side * (12.0 + 1.4 * n)
+	k.va += (rest - k.a) * 0.016
+	k.va *= 0.972
+	if k.teeter > 0:
+		k.va += sin(k.teeter * 0.19) * 0.16
+	k.a = clampf(k.a + k.va, -70.0, 70.0)
+	_balance(i, k)
+	if k.fall.is_empty():
+		if k.wait > 0:
+			k.wait -= 1
+			if k.wait == 0 and s.t < PLAY:
+				k.load = 0
+				k.col = rand_int(0, 5)
+				k.gold = s.t > GOLD_AT
+				k.err = rand_float(-15, 15) if rand_int(0, 4) > 0 else rand_float(-40, 40)
+				k.think = rand_int(24, 60)
+		else:
+			k.load += 1
+			if pressed and k.load > 14:
+				var at := _hook(i)
+				k.fall = {"x": at.x, "y": at.y, "vx": cos(k.phase) * 0.9, "vy": 0.0, "t": 0}
+				k.button = 10
+				k.open = 18
+				play("clank")
+	else:
+		var f: Dictionary = k.fall
+		f.t += 1
+		f.vy += PULL
+		f.y += f.vy
+		f.x += f.vx
+		if f.y >= _roof(k):
+			_land(i, k, f)
+
+func _land(i: int, k: Dictionary, f: Dictionary) -> void:
+	var n: int = k.boxes.size()
+	var top: float = BASE[i] + _side(k, n - 1)
+	var d: float = f.x - top
+	k.fall = {}
+	k.wait = 16
+	if s.bird.st == "sit" and s.bird.who == i:   # it will not leave: it hops onto the new roof and complains
+		s.bird.hop = 16
+		play("squawk")
+	if absf(d) > WIDE * 0.56:   # over the edge
+		var dir := signf(d)
+		play("knock")
+		s.bits.append({"x": f.x, "y": _roof(k) + 4.0, "vx": dir * 1.7, "vy": -2.0, "a": 0.0, "va": dir * 0.085, "col": k.col, "gold": k.gold, "t": 0,
+			"floor": FLOOR + rand_float(6, 24)})
+		k.va += dir * 0.5
+		return
+	var good := absf(d) < 6.5
+	var box := {"to": 0.0 if good else d, "off": d, "col": k.col, "lock": 0, "gold": k.gold, "squash": 0.34, "flash": 6}
+	# the place is measured on the bent tower: keep it where the eye saw it
+	k.boxes.append(box)
+	box.off -= _bend(k, n) - _bend(k, n - 1)
+	k.va += clampf(d * 0.028, -1.1, 1.1)
+	k.boxes[n - 1].squash = 0.16
+	play("boom")
+	s.shake = maxi(s.shake, 4)
+	s.hold = maxi(s.hold, 2)
+	_puff(f.x - 46.0, _roof(k) + TALL, 3)
+	_puff(f.x + 46.0, _roof(k) + TALL, 3)
+	if good:
+		k.perfect += 1
+		k.teeter = 0
+		s.hold = 4
+		for j in k.boxes.size():
+			var b: Dictionary = k.boxes[j]
+			b.lock = 16 + (k.boxes.size() - j) * 3
+			b.to *= 0.55
+		k.va *= 0.3
+		play("lock")
+		s.pops.append({"x": f.x, "y": _roof(k) + 12.0, "t": 0, "points": 150 if not k.gold else 250})
+
+## Everything above each joint must have its middle over the container below, or the tower starts to go.
+func _balance(i: int, k: Dictionary) -> void:
+	var n: int = k.boxes.size()
+	var worst := 0.0
+	var joint := 0
+	var sum := 0.0
+	for j in range(n - 2, -1, -1):
+		sum += _side(k, j + 1)
+		if k.boxes[j + 1].lock > 0 and k.boxes[j].lock > 0:   # clamped together
+			continue
+		var over := absf(sum / (n - 1 - j) - _side(k, j))
+		if over > worst:
+			worst = over
+			joint = j
+	k.calm = maxi(k.calm - 1, 0)
+	var limit := 39.0 if k.calm == 0 else 70.0   # what is left of a folded tower gets a moment to settle
+	if s.bird.st == "sit" and s.bird.who == i:   # the weight of a pelican on the roof is the last straw
+		limit = 27.0
+	if s.t >= PLAY:   # the count is done: the towers only sway now
+		limit = 999.0
+	if worst > limit:
+		if k.teeter == 0:
+			play("groan")
+		k.joint = joint
+		k.teeter += 1
+		if k.teeter % 32 == 0:
+			play("groan")
+		if k.teeter >= 85:
+			_collapse(i, k)
+	else:
+		k.teeter = maxi(k.teeter - 2, 0)
+
+func _collapse(i: int, k: Dictionary) -> void:
+	var from: int = k.joint + 1
+	var dir := signf(_side(k, k.boxes.size() - 1) - _side(k, k.joint))
+	if s.bird.st == "sit" and s.bird.who == i:
+		_scare()
+	for j in range(from, k.boxes.size()):
+		var b: Dictionary = k.boxes[j]
+		if b.lock > 0:
+			k.perfect = maxi(k.perfect - 1, 0)
+		s.bits.append({"x": BASE[i] + _side(k, j), "y": FLOOR - TALL * (j + 1), "vx": dir * (0.8 + 0.5 * (j - from)), "vy": -0.6, "a": 0.0, "va": dir * rand_float(0.03, 0.08),
+			"col": b.col, "gold": b.gold, "t": 0, "floor": FLOOR + rand_float(4, 26)})
+	k.boxes.resize(from)
+	for b in k.boxes:   # freed of the weight, what is left straightens up a little
+		b.to *= 0.6
+	k.teeter = 0
+	k.calm = 100
+	k.va = -dir * 0.9
+	s.shake = 10
+	play("groan")
+
+func _puff(x: float, y: float, n: int) -> void:
+	for j in n:
+		s.dust.append({"x": x, "y": y, "vx": rand_float(-3.2, 3.2), "t": 0, "r": rand_float(6, 13)})
+
+# ---------------------------------------------------------------- the pelican
+
+func _perch() -> Vector2:
+	var i: int = s.bird.who
+	if s.win >= 0:
+		var h := _hero(i)
+		return Vector2(h.x + h.dir * 4.0, h.y - 160.0)
+	var k: Dictionary = s.cranes[i]
+	return Vector2(BASE[i] + _side(k, k.boxes.size() - 1) + s.bird.side * 24.0, _roof(k))
+
+func _bird() -> void:
+	var b: Dictionary = s.bird
+	b.t += 1
+	b.hop = maxi(b.hop - 1, 0)
+	match b.st:
+		"away":
+			if s.t >= b.next and s.t < PLAY - 200:
+				b.next = 1140 if s.t < 1140 else 99999
+				var a: int = s.cranes[0].boxes.size()
+				var z: int = s.cranes[1].boxes.size()
+				b.who = 0 if a > z else (1 if z > a else rand_int(0, 1))
+				b.side = -1.0 if _side(s.cranes[b.who], s.cranes[b.who].boxes.size() - 1) < 0.0 else 1.0
+				b.st = "land"
+				b.t = 0
+				b.fx = -90.0 if b.who == 1 else 1050.0
+				b.fy = 70.0
+				play("squawk")
+		"land":
+			var u := Kit.span(b.t, 0, 66 if s.win < 0 else 46)
+			var to := _perch()
+			b.x = lerpf(b.fx, to.x, Kit.ease_io(u))
+			b.y = lerpf(b.fy, to.y, Kit.ease_io(u)) - 34.0 * Kit.swell(u)
+			if u >= 1.0:
+				b.st = "sit"
+				b.t = 0
+				play("plop")
+				if s.win < 0:
+					s.cranes[b.who].va += b.side * 0.9
+		"sit":
+			var to := _perch()
+			b.x = to.x
+			b.y = to.y
+			if s.win < 0 and (b.t > 300 or s.t >= PLAY):
+				_scare()
+		"flee":
+			b.x += b.side * (2.0 + b.t * 0.12)
+			b.y -= 1.0 + b.t * 0.09
+			if b.t > 90:
+				b.st = "away"
+
+func _scare() -> void:
+	s.bird.st = "flee"
+	s.bird.t = 0
+	play("squawk")
+
+# ---------------------------------------------------------------- the automatic players
+
+## Where would it land if I let go now?
+func _aim(i: int) -> float:
+	var k: Dictionary = s.cranes[i]
+	var at := _hook(i)
+	var time := sqrt(2.0 * maxf(_roof(k) - at.y, 1.0) / PULL)
+	return at.x + cos(k.phase) * 0.9 * time - BASE[i] - _side(k, k.boxes.size() - 1)
+
+func _wants(i: int) -> bool:
+	var k: Dictionary = s.cranes[i]
+	if k.wait > 0 or not k.fall.is_empty() or k.load < k.think:
+		return false
+	if absf(k.va) > 0.7 and k.load < k.think + 90:   # waits a little for a swaying tower to calm down
+		return false
+	# a crooked tower is answered on the other side
+	var tip: float = -clampf(_side(k, k.boxes.size() - 1) * 0.35, -20.0, 20.0)
+	return absf(_aim(i) - k.err - tip) < 4.5
+
+func bot(p: int) -> int:
+	return Kit.PUNCH if s.t < PLAY and s.cranes[p].last == 0 and _wants(p) else 0
+
+func finished() -> bool:
+	return s.t >= PLAY + ENDING
+
+# ---------------------------------------------------------------- drawing
+
+## The cranes, towers and what falls from them are drawn through this camera: it pulls back as the towers climb,
+## around the middle of the quay, so the hook stays on screen. The people, desks and wind sock are not scaled.
+func _cam() -> Transform2D:
+	var z: float = s.zoom
+	return Transform2D(0.0, Vector2(z, z), 0.0, Vector2(480.0 * (1.0 - z), FLOOR * (1.0 - z)))
+
+## Kit.shadow, but through the camera.
+func _shade(c: CanvasItem, pos: Vector2, width: float, above := 0.0) -> void:
+	var k := clampf(1.0 - above / 420.0, 0.25, 1.0)
+	var cam := _cam()
+	c.draw_set_transform_matrix(cam * Transform2D(0.0, Vector2(1.0, 0.24), 0.0, pos))
+	c.draw_circle(Vector2.ZERO, width * 0.5 * k, Color(0.08, 0.03, 0.12, 0.42 * k))
+	c.draw_set_transform_matrix(cam)
+
+func draw(c: CanvasItem) -> void:
+	var jolt: Vector2 = Vector2(sin(s.t * 2.3), cos(s.t * 3.1)) * s.shake * 0.35
+	_sock(c)
+	c.draw_set_transform_matrix(_cam())
+	for i in 2:
+		_mast(c, i)
+	for i in 2:
+		_tower(c, i, jolt)
+	for i in 2:
+		_jib(c, i)
+	_line(c)
+	for b in s.bits:
+		var fade := 1.0 - Kit.span(b.t, 82, 100)
+		if fade > 0.0:
+			_shade(c, Vector2(b.x, b.floor + 12.0), 96.0 * fade, b.floor - b.y)
+			_box(c, Transform2D(b.a, Vector2(fade, fade), 0.0, Vector2(b.x, b.y - 2.0)), b.col, b.gold, 0)
+	for d in s.dust:
+		var u: float = d.t / 34.0
+		c.draw_circle(Vector2(d.x, d.y - 10.0 * u), d.r * (0.6 + u), Color(0.85, 0.78, 0.8, 0.55 * (1.0 - u)))
+	for p in s.pops:
+		Kit.burst(c, Vector2(p.x, p.y), p.t, 54.0, Color("8dffb0"), int(p.x))
+		var up := Kit.overshoot(Kit.span(p.t, 0, 12))
+		Kit.text(c, "+%d" % p.points, Vector2(p.x, p.y - 34.0 * up), int(24.0 / maxf(s.zoom, 0.6)), Color(0.75, 1.0, 0.8, 1.0 - Kit.span(p.t, 32, 46)))
+	c.draw_set_transform(Vector2.ZERO)
+	for i in 2:
+		_desk(c, i)
+		_person(c, i)
+	if s.bird.st != "away":
+		_pelican(c)
+	_rain(c)
+	c.draw_set_transform(Vector2.ZERO)
+
+func _box(c: CanvasItem, form: Transform2D, col: int, gold: bool, lock: int, flash := 0, tint := Color(0, 0, 0, 0)) -> void:
+	c.draw_set_transform_matrix(_cam() * form)
+	var paint: Color = PAINT[col] if not gold else Color("ffd23f")
+	var half := WIDE * 0.5
+	c.draw_rect(Rect2(-half - 1, -TALL - 1, WIDE + 2, TALL + 2), Kit.INK)
+	c.draw_rect(Rect2(-half + 2, -TALL + 2, WIDE - 4, TALL - 4), paint.darkened(0.12))
+	for j in 11:   # the folds of the steel
+		c.draw_line(Vector2(-half + 9 + j * 5.6, -TALL + 5), Vector2(-half + 9 + j * 5.6, -5), paint.darkened(0.38), 2.2)
+		c.draw_line(Vector2(-half + 11.2 + j * 5.6, -TALL + 5), Vector2(-half + 11.2 + j * 5.6, -5), paint.lightened(0.18), 1.4)
+	c.draw_rect(Rect2(half - 21, -TALL + 4, 16, TALL - 8), paint.darkened(0.05))   # the doors and their bars
+	for j in 3:
+		c.draw_line(Vector2(half - 18 + j * 5, -TALL + 4), Vector2(half - 18 + j * 5, -4), Color("efe6e2") if j != 1 else Kit.INK, 1.6)
+	c.draw_line(Vector2(-half + 2, -TALL + 3), Vector2(half - 2, -TALL + 3), paint.lightened(0.42), 3.0)
+	c.draw_line(Vector2(-half + 2, -3), Vector2(half - 2, -3), paint.darkened(0.42), 3.0)
+	c.draw_line(Vector2(-half + 14, -7), Vector2(-half + 17, -13), Color("7a3a22"), 2.5)
+	for x in [-half + 3.5, half - 3.5]:
+		for y in [-TALL + 3.5, -3.5]:
+			c.draw_rect(Rect2(x - 3.5, y - 3.5, 7, 7), Kit.INK)
+			c.draw_rect(Rect2(x - 2, y - 2, 4, 4), Color("cfc6d2"))
+	if gold:
+		var shine := fmod(s.t * 2.2, 190.0) - 46.0
+		if shine < 34.0:
+			c.draw_line(Vector2(shine, -TALL + 3), Vector2(shine - 8, -3), Color(1, 1, 0.9, 0.85), 6.0)
+	if lock > 0:   # twist locks at the feet
+		var lit := lock > 1
+		for x in [-half + 5, half - 5]:
+			c.draw_rect(Rect2(x - 5, -4, 10, 8), Kit.INK)
+			c.draw_rect(Rect2(x - 3, -2, 6, 4), Color("8dffb0") if lit else Color("3fbf74"))
+		if lit:
+			c.draw_rect(Rect2(-half, -TALL, WIDE, TALL), Color(0.7, 1.0, 0.8, 0.5 * Kit.span(lock, 1, 16)))
+	if tint.a > 0.0:
+		c.draw_rect(Rect2(-half, -TALL, WIDE, TALL), tint)
+	if flash > 0:   # the tick it lands, it flashes white
+		c.draw_rect(Rect2(-half, -TALL, WIDE, TALL), Color(1, 1, 0.95, 0.16 * flash))
+	c.draw_set_transform_matrix(_cam())
+
+func _tower(c: CanvasItem, i: int, jolt: Vector2) -> void:
+	var k: Dictionary = s.cranes[i]
+	_shade(c, Vector2(BASE[i], FLOOR + 1.0), 128.0)
+	c.draw_rect(Rect2(BASE[i] - 56, FLOOR, 112, 6), Kit.INK)
+	c.draw_rect(Rect2(BASE[i] - 54, FLOOR + 1, 108, 3), Color("ffd23f"))
+	var n: int = k.boxes.size()
+	for j in n:
+		var b: Dictionary = k.boxes[j]
+		var turn: float = (_bend(k, j + 1) - _bend(k, j)) / TALL
+		if k.teeter > 0 and j > k.joint:
+			turn += sin(k.teeter * 0.45 + j) * 0.03
+		var at := Vector2(BASE[i] + _side(k, j), FLOOR - TALL * j)
+		if j > 0:
+			at += jolt * (float(j) / n)
+		var tint := Color(0, 0, 0, 0)
+		if s.win == i or s.win == 2:   # the winner's tower lights up in their colour, from the quay to the roof
+			var wave: float = (s.t - PLAY - 74) * 0.45 - j
+			if wave > 0.0:
+				tint = Hero.CLOTH[i].lightened(0.45)
+				tint.a = 0.85 if wave < 2.0 else 0.42 + 0.16 * sin(s.t * 0.25 - j * 0.7)
+		_box(c, Transform2D(turn, Vector2(1.0 + b.squash * 0.35, 1.0 - b.squash), 0.0, at), b.col, b.gold, b.lock, b.flash, tint)
+	if k.teeter > 0:   # it is about to go: rust falls from the bad joint
+		var at := Vector2(BASE[i] + _side(k, k.joint), FLOOR - TALL * (k.joint + 1))
+		for j in 6:
+			var u := fmod(k.teeter * 0.05 + j * 0.17, 1.0)
+			c.draw_circle(at + Vector2(-44 + j * 17, 40 * u * u), 2.8 * (1.0 - u * 0.5), Color("ffb35c"))
+
+func _mast(c: CanvasItem, i: int) -> void:
+	var k: Dictionary = s.cranes[i]
+	var x: float = MAST[i]
+	var top: float = k.jib
+	var col := Color("ef7d2d")
+	_shade(c, Vector2(x, FLOOR + 2.0), 80.0)
+	for side in [-11.0, 11.0]:
+		c.draw_line(Vector2(x + side, FLOOR), Vector2(x + side, top), Kit.INK, 9.0)
+	var y := FLOOR
+	var turn := 1.0
+	while y - 24.0 > top:
+		c.draw_line(Vector2(x - 11 * turn, y), Vector2(x + 11 * turn, y - 24), Kit.INK, 6.0)
+		c.draw_line(Vector2(x - 11 * turn, y), Vector2(x + 11 * turn, y - 24), col.darkened(0.25), 2.8)
+		y -= 24.0
+		turn = -turn
+	for side in [-11.0, 11.0]:
+		c.draw_line(Vector2(x + side, FLOOR), Vector2(x + side, top), col if side < 0 else col.darkened(0.2), 4.5)
+	Kit.box(c, Rect2(x - 26, FLOOR - 8, 52, 14), Color("6b6278"))
+
+func _jib(c: CanvasItem, i: int) -> void:
+	var k: Dictionary = s.cranes[i]
+	var dir := 1.0 if i == 0 else -1.0
+	var x: float = MAST[i]
+	var y: float = k.jib
+	var col := Color("ef7d2d")
+	var tip := x + dir * 212.0
+	for pair in [[Vector2(x - dir * 48, y), Vector2(tip, y)], [Vector2(x, y - 20), Vector2(tip, y - 3)], [Vector2(x - dir * 48, y), Vector2(x, y - 20)]]:
+		c.draw_line(pair[0], pair[1], Kit.INK, 9.0)
+	for j in 9:
+		var u := j / 9.0
+		c.draw_line(Vector2(x + dir * 212 * u, y), Vector2(x + dir * 212 * (u + 0.055), y - 20 + 17 * (u + 0.055)), Kit.INK, 4.5)
+		c.draw_line(Vector2(x + dir * 212 * u, y), Vector2(x + dir * 212 * (u + 0.055), y - 20 + 17 * (u + 0.055)), col.lightened(0.1), 2.0)
+	for pair in [[Vector2(x - dir * 48, y), Vector2(tip, y)], [Vector2(x, y - 20), Vector2(tip, y - 3)], [Vector2(x - dir * 48, y), Vector2(x, y - 20)]]:
+		c.draw_line(pair[0], pair[1], col, 4.5)
+	Kit.box(c, Rect2(x - dir * 48 - 13, y - 2, 26, 20), Color("6b6278"))
+	Kit.shape(c, PackedVector2Array([Vector2(x - 15, y + 2), Vector2(x + 15, y + 2), Vector2(x + 12, y + 28), Vector2(x - 12, y + 28)]), Hero.CLOTH[i], 3.0)
+	c.draw_rect(Rect2(x - 9, y + 8, 18, 10), Color("bff1ff"))
+	# trolley, ropes, spreader and what hangs from it
+	var pivot := Vector2(BASE[i], y + 5.0)
+	Kit.box(c, Rect2(pivot.x - 15, pivot.y - 7, 30, 10), Color("ffd23f"))
+	var held: bool = k.fall.is_empty() and k.wait == 0 and s.t < PLAY
+	var hook := _hook(i)
+	var lean := (hook.x - pivot.x) / 260.0
+	var grip := hook - Vector2(0, TALL + 6.0)
+	if k.open > 0:   # freed of the weight, it springs up
+		grip.y -= 9.0 * Kit.swell(k.open / 18.0)
+	for side in [-1.0, 1.0]:
+		c.draw_line(pivot + Vector2(9 * side, 2), grip + Vector2(28 * side, -2), Kit.INK, 4.5)
+		c.draw_line(pivot + Vector2(9 * side, 2), grip + Vector2(28 * side, -2), Color("cfc6d2"), 1.6)
+	c.draw_set_transform_matrix(_cam() * Transform2D(-lean * 0.6, grip))
+	Kit.box(c, Rect2(-40, -4, 80, 7), Color("ffd23f"), 2.5)
+	for j in 5:
+		c.draw_line(Vector2(-34 + j * 16, 3), Vector2(-28 + j * 16, -4), Kit.INK, 4.0)
+	c.draw_set_transform_matrix(_cam())
+	if held:
+		var grow := Kit.overshoot(Kit.span(k.load, 0, 12))
+		_box(c, Transform2D(-lean * 0.6, Vector2(maxf(grow, 0.1), maxf(grow, 0.1)), 0.0, hook), k.col, k.gold, 0)
+	if not k.fall.is_empty():
+		var f: Dictionary = k.fall
+		var stretch: float = minf(f.vy * 0.012, 0.14)
+		for j in 3:
+			c.draw_line(Vector2(f.x - 30 + j * 30, f.y - TALL - 6), Vector2(f.x - 30 + j * 30, f.y - TALL - 8 - f.vy * 3.5), Color(1, 1, 1, 0.5), 3.0)
+		_box(c, Transform2D(f.vx * 0.03, Vector2(1.0 - stretch * 0.5, 1.0 + stretch), 0.0, Vector2(f.x, f.y)), k.col, k.gold, 0)
+
+func _desk(c: CanvasItem, i: int) -> void:
+	var k: Dictionary = s.cranes[i]
+	var x := 128.0 if i == 0 else 832.0
+	var y := 452.0
+	Kit.shadow(c, Vector2(x, y), 62.0)
+	Kit.shape(c, PackedVector2Array([Vector2(x - 20, y), Vector2(x - 15, y - 72), Vector2(x + 15, y - 72), Vector2(x + 20, y)]), Color("6b6278"), 3.0)
+	for j in 4:
+		c.draw_line(Vector2(x - 14 + j * 9, y - 6), Vector2(x - 8 + j * 9, y - 16), Color("ffd23f"), 5.0)
+	var down := 9.0 * Kit.swell(k.button / 10.0)
+	var ready: bool = k.fall.is_empty() and k.wait == 0 and s.t < PLAY
+	var lamp := Color("ff4a3d") if ready else Color("8f2f3c")
+	Kit.box(c, Rect2(x - 21, y - 80, 42, 9), Color("cfc6d2"))
+	Kit.limb(c, Vector2(x - 9, y - 86 + down), Vector2(x + 9, y - 86 + down), 8.0, 8.0, lamp)
+	if ready and int(s.t) % 40 < 14 and s.t < 240:
+		c.draw_arc(Vector2(x, y - 88), 24.0, PI, TAU, 16, Color("ffe08a"), 4.0)
+
+func _person(c: CanvasItem, i: int) -> void:
+	var h := _hero(i)
+	if s.win >= 0 and s.win < 2 and s.win != i:   # he folds up, hands on his knees, and carries a pelican
+		var sad := h.duplicate()
+		sad.st = "guard"
+		var u := Kit.ease_io(Kit.span(s.t, PLAY + 80, PLAY + 105))
+		sad.z = 0.0
+		c.draw_set_transform(Vector2.ZERO)
+		Hero.draw(c, sad, s.t)
+		for j in 3:   # a drop of sweat now and then
+			var v := fmod(s.t * 0.022 + j * 0.33, 1.0)
+			c.draw_circle(Vector2(h.x + (-26 + j * 26) * (1.0 + v), h.y - 176.0 + 46.0 * v * v), 4.5 * u, Kit.INK)
+			c.draw_circle(Vector2(h.x + (-26 + j * 26) * (1.0 + v), h.y - 176.0 + 46.0 * v * v), 3.0 * u, Color("a8ecff"))
+		return
+	Hero.draw(c, h, s.t)
+
+## The end without words: a rope of light climbs from the quay and stops at the lower roof; then the higher one shines.
+func _line(c: CanvasItem) -> void:
+	if s.t < PLAY + 10:
+		return
+	var roofs := [_roof(s.cranes[0]), _roof(s.cranes[1])]
+	var u := Kit.ease_io(Kit.span(s.t, PLAY + 10, PLAY + 72))
+	for i in 2:
+		var y := maxf(lerpf(FLOOR, minf(roofs[0], roofs[1]), u), roofs[i])
+		var x: float = BASE[i]
+		c.draw_line(Vector2(x - 84, y), Vector2(x + 84, y), Kit.INK, 8.0)
+		for j in 9:
+			c.draw_circle(Vector2(x - 80 + j * 20, y), 5.0, Color("fff1a8") if (j + s.t / 5) % 3 != 0 else Color("ff8a3c"))
+	if s.win < 0:
+		return
+	for i in 2:
+		if s.win == i or s.win == 2:
+			var at := Vector2(BASE[i] + _side(s.cranes[i], s.cranes[i].boxes.size() - 1), roofs[i])
+			for j in 26:
+				var age := fmod(s.t * 0.017 + Kit.noise(j) , 1.0)
+				var p := at + Vector2((Kit.noise(j + 60) - 0.5) * 260.0 * age, -110.0 * Kit.swell(age * 0.75) + 60.0 * age * age)
+				var turn: float = s.t * 0.2 + j
+				var d := Vector2(cos(turn), sin(turn * 0.7)) * 6.0
+				c.draw_line(p - d * 1.3, p + d * 1.3, Kit.INK, 8.0)
+				c.draw_line(p - d, p + d, PAINT[j % 6].lightened(0.15), 5.0)
+
+func _pelican(c: CanvasItem) -> void:
+	var b: Dictionary = s.bird
+	var fly: bool = b.st != "sit" or b.hop > 4   # a container lands under it: it flaps up and sits again
+	var dir := 1.0
+	if b.st == "land":
+		dir = 1.0 if _perch().x > b.fx else -1.0
+	elif b.st == "flee":
+		dir = b.side
+	else:
+		dir = -1.0 if b.who == 0 else 1.0
+		if s.win >= 0:
+			dir = -dir
+	var plop := Kit.swell(Kit.span(b.t, 0, 12)) * 0.22 if not fly else 0.0
+	var base := _cam() if s.win < 0 else Transform2D()   # on a tower it lives in the camera, on a head it does not
+	var lift := 16.0 * Kit.swell(1.0 - b.hop / 16.0) if b.hop > 0 else 0.0
+	c.draw_set_transform_matrix(base * Transform2D(0.0, Vector2(dir * 1.15 * (1.0 + plop), 1.15 * (1.0 - plop)), 0.0, Vector2(b.x, b.y - lift)))
+	var white := Color("fbf3ea")
+	var grey := Color("8d8399")
+	var bill := Color("ffa53a")
+	for x in [-5.0, 5.0]:
+		var foot := Vector2(x, 0) if not fly else Vector2(x - 14, -8)
+		c.draw_line(Vector2(x, -13), foot, Kit.INK, 6.5)
+		c.draw_line(Vector2(x, -13), foot, bill, 3.0)
+		if not fly:
+			c.draw_line(foot + Vector2(-2, -1), foot + Vector2(8, -1), Kit.INK, 6.0)
+			c.draw_line(foot + Vector2(-1, -1), foot + Vector2(7, -1), bill, 3.0)
+	Kit.shape(c, PackedVector2Array([Vector2(-34, -20), Vector2(-26, -31), Vector2(-8, -39), Vector2(11, -36), Vector2(19, -25), Vector2(12, -13), Vector2(-6, -9), Vector2(-22, -13)]), white, 3.0)
+	c.draw_line(Vector2(-22, -14), Vector2(10, -13), Color("d9cbd6"), 4.0)
+	var look := 0.0 if fly else (6.0 if int(b.t) % 90 > 60 else 0.0)
+	var head := Vector2(17 - look * 0.4, -63 + look * 0.4)
+	Kit.limb(c, Vector2(12, -29), Vector2(21, -46), 7.0, 5.0, white)
+	Kit.limb(c, Vector2(21, -46), head, 5.0, 5.0, white)
+	Kit.disc(c, head, 8.5, white)
+	c.draw_line(head + Vector2(-6, -7), head + Vector2(-15, -12 + look), Kit.INK, 4.0)
+	# the great bill and its loose pouch
+	var gape := 4.0 + 7.0 * Kit.swell(Kit.span(int(b.t) % 80, 20, 46))
+	Kit.shape(c, PackedVector2Array([head + Vector2(6, 1), head + Vector2(43, 11), head + Vector2(31, 14 + gape), head + Vector2(15, 14 + gape), head + Vector2(5, 7)]), Color("ffcf6b"), 2.5)
+	Kit.shape(c, PackedVector2Array([head + Vector2(5, -4), head + Vector2(28, 1), head + Vector2(46, 9), head + Vector2(42, 13), head + Vector2(6, 3)]), bill, 2.5)
+	c.draw_circle(head + Vector2(2, -2), 3.0, Kit.INK)
+	c.draw_circle(head + Vector2(3, -3), 1.1, Color.WHITE)
+	if fly:
+		var beat := sin(b.t * 0.42)
+		if absf(beat) < 0.35:
+			beat = 0.35 if beat >= 0.0 else -0.35
+		Kit.shape(c, PackedVector2Array([Vector2(10, -33), Vector2(6, -36 - 34 * beat), Vector2(-18, -36 - 62 * beat), Vector2(-40, -35 - 50 * beat), Vector2(-28, -34 - 22 * beat), Vector2(-20, -33)]), white, 3.0)
+		c.draw_line(Vector2(-18, -36 - 56 * beat), Vector2(-36, -35 - 47 * beat), grey.darkened(0.4), 7.0)
+	else:
+		Kit.shape(c, PackedVector2Array([Vector2(7, -33), Vector2(-10, -35), Vector2(-37, -21), Vector2(-22, -16), Vector2(0, -19)]), grey.lightened(0.45), 2.5)
+		c.draw_line(Vector2(-13, -23), Vector2(-32, -20), grey.darkened(0.3), 4.0)
+	c.draw_set_transform(Vector2.ZERO)
+
+## The wind sock between the towers says it before the wind comes.
+func _sock(c: CanvasItem) -> void:
+	var pole := Vector2(480, 262)
+	c.draw_line(Vector2(480, 440), pole, Kit.INK, 8.0)
+	c.draw_line(Vector2(480, 440), pole, Color("cfc6d2"), 3.5)
+	Kit.shadow(c, Vector2(480, 441), 34.0)
+	var full := absf(s.wind)
+	for at: int in WINDS:
+		full = maxf(full, 0.75 * Kit.span(s.t, at, at + 30) * (1.0 - Kit.span(s.t, at + 130, at + 165)))
+	var dir: float = s.gust
+	var a := pole + Vector2(0, 5)
+	for j in 5:
+		var droop := lerpf(1.45, 0.05, full) + sin(s.t * (0.08 + 0.3 * full) - j * 0.9) * (0.08 + 0.16 * full)
+		var z := a + Vector2(cos(droop) * dir, sin(droop)) * 14.0
+		Kit.limb(c, a, z, 12.0 - j * 1.6, 10.6 - j * 1.6, Color("ff6a3c") if j % 2 == 0 else Color("fff1e0"), 2.5)
+		a = z
+	Kit.disc(c, pole, 4.5, Color("ffd23f"))
+
+func _rain(c: CanvasItem) -> void:
+	var w: float = s.wind
+	if absf(w) < 0.05:
+		return
+	for j in 34:
+		var speed := 13.0 + 9.0 * Kit.noise(j)
+		var x := fposmod(Kit.noise(j + 100) * 1100.0 + s.t * speed * signf(w), 1100.0) - 70.0
+		var y := fposmod(Kit.noise(j + 200) * 520.0 + s.t * 2.4, 520.0)
+		c.draw_line(Vector2(x, y), Vector2(x - signf(w) * (26.0 + 36.0 * Kit.noise(j + 7)), y - 5.0), Color(0.82, 0.9, 1.0, 0.42 * absf(w)), 2.2)
+
+func make_sounds() -> Dictionary:
+	return {
+		"clank": Synth.mix([Synth.tone(900, 760, 0.09, 0.25, "square"), Synth.hiss(0.05, 0.4, 0.1)]),
+		"boom": Synth.mix([Synth.tone(82, 34, 0.5, 0.8), Synth.tone(196, 150, 0.22, 0.22, "square"), Synth.hiss(0.25, 0.3, 0.8)]),
+		"lock": Synth.after(Synth.tone(1175, 1175, 0.12, 0.22, "square"), Synth.mix([Synth.tone(1760, 1760, 0.45, 0.28), Synth.tone(2637, 2637, 0.3, 0.14)]), 0.07),
+		"knock": Synth.mix([Synth.tone(240, 120, 0.15, 0.5, "triangle"), Synth.hiss(0.07, 0.3, 0.3)]),
+		"crash": Synth.mix([Synth.hiss(0.5, 0.5, 0.4), Synth.tone(130, 40, 0.35, 0.6), Synth.tone(523, 480, 0.3, 0.12, "square")]),
+		"groan": Synth.mix([Synth.tone(95, 150, 0.45, 0.28, "saw", 0.12), Synth.tone(143, 118, 0.45, 0.2, "saw", 0.1)]),
+		"whistle": Synth.mix([Synth.tone(620, 1150, 0.8, 0.14, "sine", 0.3), Synth.hiss(0.8, 0.1, 0.3)]),
+		"wind": Synth.mix([Synth.hiss(1.5, 0.4, 0.9), Synth.tone(300, 210, 1.3, 0.08, "sine", 0.3)]),
+		"squawk": Synth.after(Synth.tone(520, 300, 0.16, 0.3, "saw"), Synth.tone(430, 230, 0.24, 0.3, "saw"), 0.15),
+		"plop": Synth.mix([Synth.tone(330, 95, 0.16, 0.45), Synth.hiss(0.06, 0.15, 0.6)]),
+		"horn": Synth.mix([Synth.tone(147, 147, 1.5, 0.3, "saw", 0.05), Synth.tone(185, 185, 1.5, 0.24, "saw", 0.05), Synth.tone(220, 220, 1.5, 0.2, "square", 0.05)]),
+	}
