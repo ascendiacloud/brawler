@@ -59,6 +59,17 @@ Forty-two pull requests arrived. Every line was read, and each piece is tested b
 
 **6. Second pass:** [second_pass](second_pass.md). After the repairs and the new drawings: watch all 28 games, bosses and weathers, give marks, and make the five weakest better. One piece, one pull request.
 
+**7. Six new bonus stages**, for one or two players.
+
+| card | city |
+|---|---|
+| [brick_wall](brick_wall.md): the old wall | Curitiba |
+| [popcorn_cart](popcorn_cart.md): the popcorn cart | Rio |
+| [cane_press](cane_press.md): the sugar cane press | Santos |
+| [sand_castle](sand_castle.md): the castle and the tide | Fortaleza |
+| [book_towers](book_towers.md): the book fair | Porto Alegre |
+| [giant_cake](giant_cake.md): the giant cake | Salvador |
+
 `git fetch kit` before each round.
 
 ---
