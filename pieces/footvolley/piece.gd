@@ -28,6 +28,10 @@ const ENDING := 165
 const DIVE := 54
 const SAND := Color("f2cf94")
 const GOLD := Color("ffd23f")
+const BALL_SIZE := 42.0 / 33.0   # the shared ball drawing, as wide as the round ball of radius 18 with its ink
+const BALL_MID := 17.0   # height of the middle of the ball above the foot of its drawing
+const GOLD_TINT := Color(1.0, 0.8, 0.32)   # the shared ball has no golden one: it is tinted
+const NUT_SIZE := 0.8   # the shared coconut, as wide as the score nuts were
 
 func info() -> Dictionary:
 	return {"kind": "bonus", "title": "Footvolley", "city": "fortaleza", "seconds": 24}
@@ -614,22 +618,12 @@ func _ball_in_play(c: CanvasItem, b: Dictionary) -> void:
 	var way := Vector2(b.vx, -b.vz).angle() if s.mode == "rally" else PI / 2
 	_ball(c, Vector2(b.x, b.y - b.z - 18), b.a, b.sq, way, b.gold)
 
+## The shared `ball` drawing, as wide as the round ball of radius 18 with its ink. It turns by `a` around its middle and is
+## flattened along its way by `sq`; the golden ball is the same drawing tinted gold.
 func _ball(c: CanvasItem, at: Vector2, a: float, sq: float, way: float, gold: bool) -> void:
-	var r := 18.0
 	var frame := Transform2D(way, at) * Transform2D(0.0, Vector2(1.0 - sq, 1.0 + sq * 0.6), 0.0, Vector2.ZERO) * Transform2D(a - way, Vector2.ZERO)
 	c.draw_set_transform_matrix(frame)
-	c.draw_circle(Vector2.ZERO, r + 3, Kit.INK)
-	c.draw_circle(Vector2.ZERO, r, Color("ffdc5e") if gold else Color("fff6e2"))
-	var panel := Color("e2662a") if gold else Color("2f7fd0")
-	for i in 3:
-		var t := TAU * i / 3.0
-		var fan := PackedVector2Array([Vector2.ZERO])
-		for k in 5:
-			fan.append(Vector2.from_angle(t + 0.24 * k) * (r - 1.0))
-		c.draw_colored_polygon(fan, panel)
-		c.draw_arc(Vector2.from_angle(t + 1.6) * 15.0, 11.0, t + 2.6, t + 4.8, 8, Color("7d3b4b"), 2)
-	c.draw_set_transform(at, 0.0, Vector2.ONE)
-	c.draw_circle(Vector2(-6, -7), 4.5, Color(1, 1, 1, 0.75))
+	Kit.Art.put(c, "beach", "ball", Vector2(0, BALL_MID * BALL_SIZE), GOLD_TINT if gold else Color.WHITE, BALL_SIZE)
 	c.draw_set_transform(Vector2.ZERO)
 
 ## Green coconuts lined up behind the court say who is ahead.
@@ -642,14 +636,10 @@ func _nuts(c: CanvasItem, i: int) -> void:
 		if drop <= 0.02:
 			continue
 		Kit.shadow(c, at + Vector2(0, 3), 28)
-		var nut := PackedVector2Array()
-		for k in 12:
-			var a := TAU * k / 12.0
-			nut.append(at + Vector2(cos(a) * 12.5, -13 + sin(a) * 14.0 - (2.5 if k == 9 else 0.0)))
-		Kit.shape(c, nut, Color("5fae3a"), 3.0)
-		c.draw_arc(at + Vector2(-2, -13), 8, 2.4, 4.4, 6, Color("a5de6a"), 3)
-		c.draw_line(at + Vector2(2, -25), at + Vector2(7, -36), Kit.INK, 5)
-		c.draw_line(at + Vector2(2, -25), at + Vector2(7, -36), Hero.CLOTH[i].lightened(0.2), 2.5)
+		Kit.Art.put(c, "beach", "coconut", at + Vector2(0, 1), Color.WHITE, NUT_SIZE)
+		# a ribbon in the colour of the player on the stem, as the coloured stem said before whose nuts these are
+		c.draw_line(at + Vector2(-5, -28), at + Vector2(8, -31), Kit.INK, 7)
+		c.draw_line(at + Vector2(-4, -28.2), at + Vector2(7, -30.8), Hero.CLOTH[i].lightened(0.2), 4)
 
 ## The caramel dog of every Brazilian beach: it watches the ball and gives its opinion.
 func _dog(c: CanvasItem) -> void:
