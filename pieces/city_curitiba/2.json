@@ -51,6 +51,56 @@
     58
    ],
    "what": "a low pine crown without a trunk between the bus stop and the tent; it has a trunk that stands behind the flowers"
+  },
+  {
+   "kind": "seam",
+   "box": [
+    0,
+    14,
+    33,
+    42
+   ],
+   "what": "up close the big tuft of the first pine was cut straight at the seam: it ends now in its own round edge of needles, taken from the outer rim of a tuft on the other side of the same crown, turned round and matched to its colours"
+  },
+  {
+   "kind": "mirrored copy",
+   "box": [
+    0,
+    50,
+    33,
+    62
+   ],
+   "what": "the small tuft at the seam was a mirrored half with a smeared middle, and the lower branch ended in needles cut straight at the seam: now one whole tuft at the end of that branch, taken from the outer tuft of the same pine and turned round, with clean sky around it"
+  },
+  {
+   "kind": "repeated thing",
+   "box": [
+    0,
+    334,
+    24,
+    70
+   ],
+   "what": "the same pink blossoms stood twice side by side across the seam: the bush behind them goes on from further in this panel"
+  },
+  {
+   "kind": "seam",
+   "box": [
+    0,
+    452,
+    23,
+    27
+   ],
+   "what": "a smeared band in the grass at the seam: the grass of this panel runs on into it"
+  },
+  {
+   "kind": "broken outline",
+   "box": [
+    0,
+    468,
+    23,
+    33
+   ],
+   "what": "the little plant on the curb had a dirty edge: one clean plant on clean curb stones"
   }
  ]
 }
