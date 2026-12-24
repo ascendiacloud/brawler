@@ -2,9 +2,9 @@
 
 Made by Claude (AI).
 
-The old witch of the lullaby on the quay of Santos, among the containers. Her look comes from the lullaby alone: a stooped
-old caiman grandmother in a striped nightcap with a moon on its end, a cradle quilt for a shawl and a wooden ladle. Her iron
-pot has three short legs and waddles after her like a dog. She is slow and big, and it is the floor that beats you: her
+The old witch of the lullaby on the quay of Santos, among the containers. Her body and her pot are now the shared drawings
+of `art/bosses/cuca` (an old alligator with yellow hair, a purple shawl, a patched red skirt and a wooden ladle). Her iron
+pot waddles after her like a dog. She is slow and big, and it is the floor that beats you: her
 potions leave sticky puddles that hold the feet, and if you leave her in peace there are more and more of them.
 
 Attacks: claw (two swipes, guard), tail (she folds down and turns round once with the tail on the floor, jump), potion (a
@@ -19,8 +19,34 @@ finishes stirring, she tastes the brew and the next one is stronger.
 Defeat: the pot tips over, she shrinks in the steam, and a small lizard in a very big nightcap looks round and runs away
 from the pot.
 
-`bash kit.sh check cuca`: GREEN. The simple bot wins 13 of 24 alone (54 %) and 14 of 24 in pairs (58 %). Frame time
-about 1.3 ms.
+`bash kit.sh check cuca`: GREEN. The simple bot wins 13 of 24 alone (54 %) and 14 of 24 in pairs (58 %), the same
+numbers before and after the new drawings. Frame time about 0.9 ms.
+
+## The shared drawings (boss_art_cuca)
+
+Only the pictures changed: `moves()`, the strikes and their ticks, life, weakness, states, positions and the bot are as
+before. `_body` and its pose code are gone; `_boss` calls `Kit.Art.boss(canvas, "cuca", move, ticks, ...)`.
+
+- idle `idle`; walking `walk`, its ticks taken from the ground she really covers (208 px per loop), also in the entrance;
+  `stop` for 34 ticks after the last step.
+- claw `swipe` with `_beat(t, 40, 30)`; the drawn second scratch begins on 48 to meet the second paw.
+- tail `tail` with `_beat(t, 47, 42)`; the old spin of the width is gone, `_sweep` keeps only the dust.
+- potion `swipe` with `_beat(t, 40, 26)`; `fx_flask` turns along the old blob path and leaves from the drawn paw
+  (an offset of 82, 84 px that fades as it flies, only in the picture). The puddle is still drawn by code.
+- lullaby `lullaby` for 52 ticks, then `sing`, with the moons.
+- spit `knock` with `_beat(t, 54, 31)`, looking at the pot behind her (only the drawn facing turns). Pot: `fx_pot_swell`
+  until 28, `fx_pot_jump` until 31, `fx_pot_spit` until 46 (its green toward the nearest hero), then `fx_pot`.
+- stir `stir`, turned to the pot; her picture comes 40 px nearer to the pot over 8 ticks so the ladle is in it, and goes
+  back over the first 8 ticks of `done`. Pot `fx_pot`, then `fx_pot_swell`, then `fx_pot_hot` as it heats. Rays kept.
+- done `taste` (`t * 48 / 26`), boil `boil` with `fx_pot_hot`, singed `singed` (125 ticks, with a soot tint and the smoke),
+  phase `hurt` then `idle`, defeat `fall` and lying, then the lizard by code.
+- The pot is drawn at size 1.0, not 1.4: the frames of `fx_pot` are already about 117 px wide in the game (the card says
+  59), so 1.0 matches the old 104 px pot. It keeps its own rock, swell and hop; in the defeat it falls over by rotation
+  and then shows `fx_pot_tipped` without rotation, its mouth on the side of the spill.
+- Hit flash: tint `Color(3, 3, 3)` on her and on the pot. A turn is thin for about 5 ticks only (width = 2 x |face|,
+  at least 0.25).
+- Still by code: steam and shadow of the pot, puddles, drops of the spit, streams and spouts of the boil, moons, smoke,
+  `_scratch`, dust, booms, and the lizard.
 
 ## Against BAR.md, honestly
 
@@ -32,13 +58,20 @@ about 1.3 ms.
 5. Motion: a heavy walk with the tail swinging against each step; the pot trots and lags behind.
 6. Shadows and splashes: she, the pot, the drops and the lizard have shadows; puddles land, wobble and settle.
 7. Late parts: the tail, the moon on the cap and the steam arrive after the body.
-8. Silhouettes: long jaws, the tall cap and the pot read in black. The soot pose loses the quilt colours, on purpose.
+8. Silhouettes: long jaws, the mane of yellow hair, the shawl and the pot read in black (the drawings).
 9. City: the quay with its containers is the stage; she is the only folklore in it. Nothing else of Santos is drawn by the piece.
 10. No plain shapes: the pot has legs and a face, puddles have a wobbling rim and bubbles.
 11. The end is bigger than the beginning: phase 3 floods two lanes at a time; the defeat is a pot tipping and a tiny lizard.
 12. The moment to show a friend: the pot blowing up in her face while she stirs (about 4.3 s in the film).
 
 ## Weak points
+- New drawings: a hit stop during a live claw (the bot often hits her then) pauses her picture but not the live strike,
+  so the second paw can land a few ticks after its red floor is gone. Without hits it lands inside the danger.
+- New drawings: the spitting pot shoots its green toward the hero, so when she stands between it and the hero the green
+  crosses her shoulder.
+- New drawings: the lizard at the end still wears the old nightcap, which the drawn Cuca no longer has (no lizard in the art).
+- New drawings: the soot tint on `singed` is my choice; the art has no sooty version.
+- New drawings: judged from two films and frame-numbered crops, not played by hand.
 
 - She likes to stand close, so in two players the fight bunches up: heroes, her body and the pot overlap.
 - I did not look closely at how well the one dry lane of the boil reads at a glance; it needs its own closeup.
