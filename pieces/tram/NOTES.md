@@ -64,3 +64,10 @@ A drawn edge of the safe pavement, more strain in the piano push, and a stronger
 ## Repairs (nice to have)
 
 - One more wave for the fast ones (`piece.gd` 17 to 19, 47 to 60, 113 to 125, 137): two light things (four with two players) wait on the pavement from the start; if the line is clear before 16 s, a third, small tremor brings them onto the rails, and the tram is only decided after they are off too. A slower line never calls them. Proof, script outside the repository, 30 seeds, the longest time with nothing on the rails before the tram: with everything of the first three waves taken off at 14 s (a player much faster than the bot) 4.8 s before, 1.7 s after, with one and two players; the piece's own bots clear after 16 s and play exactly as before (1.7 s and 3.0 s).
+## Repairs (round 2)
+
+- The freeze of a blow no longer skips a tremor (`piece.gd` 76 to 79): during the hold the clock waits (`s.t -= 1`), and
+  `s.arrive += 1` is gone, so the tram does not get the pause twice. Proof, a freeze beginning 1 to 8 ticks before each of
+  the two tremors (the tick read live from `s.next`), sound and shake counted, 1 and 2 players: with a 9-tick freeze, lost in
+  16 of 16 runs before, 0 of 16 after (each player count); with the piece's own 3-tick freeze, 4 of 16 before (offsets 1 and 2),
+  0 of 16 after. An extra 30-tick freeze delays the tram by exactly 30 steps, not 60. `check` GREEN, 26.4 / 26.7 s.
