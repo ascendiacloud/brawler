@@ -105,8 +105,15 @@ func boss_tick() -> void:
 				go("double")
 		"brake":
 			if b.t < 26:
-				b.x += b.dir * 5.0 * (1.0 - b.t / 26.0)
-			elif s.taken > s.taken_before:
+				var slide: float = b.dir * 5.0 * (1.0 - b.t / 26.0)
+				b.x += slide
+				for k in s.strikes:      # the gallop hurts until she has stopped, so it reaches the corner
+					if k.name in ["charge", "double"]:
+						k.vx = slide
+						k.t = mini(k.t, table()[k.name].warn + table()[k.name].live - 2)
+				return
+			s.strikes = s.strikes.filter(func(k): return not (k.name in ["charge", "double"]))
+			if s.taken > s.taken_before:
 				go("proud")
 			else:
 				b.dir = -b.dir       # comes to rest with the bridle toward the street
@@ -189,12 +196,13 @@ func _gallop(b: Dictionary) -> void:
 		play("hoof")
 	if s.phase >= 2 and run % 20 == 7:
 		strike("trail", b.x - b.dir * 50.0, b.y)
-	if (b.dir > 0 and b.x > Kit.W - NEAR_EDGE - 60.0) or (b.dir < 0 and b.x < NEAR_EDGE + 60.0):
+	var margin: float = NEAR_EDGE + (4.0 if s.legs > 1 else 60.0)    # she spins only once the corner is in reach; a brake skids into it
+	if (b.dir > 0 and b.x > Kit.W - margin) or (b.dir < 0 and b.x < margin):
 		var name: String = b.st
-		s.strikes = s.strikes.filter(func(k): return k.name != name)
 		s.legs -= 1
 		play("skid")
 		if s.legs > 0:
+			s.strikes = s.strikes.filter(func(k): return k.name != name)
 			_turn_back(b)
 		else:
 			go("brake")

@@ -69,3 +69,12 @@ a gallop, sparks from the fire (many when angry, few when calm, since the drawn 
 - **hurt**: leans away, fire blown back, 7 ticks
 - **phase**: rears and stands, the fire doubles, 64 ticks
 - **defeat**: bridle falls, fire goes out in smoke, a real head, she shakes it and walks away, 250 ticks
+
+## Repairs (round 2): the safe corner
+
+- The gallop now hurts until she has stopped: through the 26 ticks of the skid the danger moves with her (`piece.gd`, "brake"),
+  and in the gallop there and back she spins only once the corner is in reach (`_gallop`, margin 122 px instead of 178).
+  Proof, by a script kept outside the repository (36 runs: single gallop and gallop there and back, both corners, three
+  starting places, three lanes): a hero standing still at x 28 or x 932 is hit in 18 of 18 runs (before: 0 of 18, the danger
+  reached only x 69 to 891; now it reaches x 19 or less and x 941 or more), and a hero who changes lane is hit in 0 of 18.
+  `check` stays GREEN: the bot wins 50 % alone and 71 % in pairs.
