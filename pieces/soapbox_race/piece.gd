@@ -28,7 +28,7 @@ func start() -> void:
 	for i in 2:
 		s.carts.append({"d": 0.0, "lane": 0 if i == 0 else 2, "y": LANES[0 if i == 0 else 2], "v": 6.0, "z": 0.0, "hop": 0, "vz": 0.0,
 			"spin": 0, "safe": 0, "hold": 0, "flash": 0, "gone": 0, "loose": 0, "tuck": 0.0, "lean": 0.0, "sq": 0.0, "nod": 0.0,
-			"stand": 0.0, "last": 0, "brake": false, "place": 0, "stop": 0.0, "steer": 0, "end": 0})
+			"stand": 0.0, "last": 0, "brake": false, "place": 0, "stop": 0.0, "steer": 0, "end": 0, "off": -1, "paid": false})
 	s.cam = -330.0
 	s.rival = 0
 	s.things = []   # what lies on the street
@@ -109,7 +109,7 @@ func tick(inputs: Array) -> void:
 	if s.over == 0 and s.carts[0].end > 0 and s.carts[1].end > 0:
 		s.over = s.t
 		play("cheer")
-	if s.over > 0 and s.t == s.over + 46:
+	if s.over > 0 and s.t == s.over + 46 and not (_won(0) and _won(1)):   # no lost wheel to drop after a dead heat
 		play("bonk")
 
 func _points(i: int, n: int, c: Dictionary) -> void:
@@ -122,8 +122,22 @@ func _points(i: int, n: int, c: Dictionary) -> void:
 func _total(i: int) -> int:
 	return s.score[i] if i < s.players else s.rival
 
-func winner() -> int:
-	return 0 if _total(0) >= _total(1) else 1
+## The first cart over the line wins, always; after a dead heat both are first and both cheer.
+func _won(i: int) -> bool:
+	return s.carts[i].place == 1
+
+## The prize at the line settles it: the first over the line ends with more points than the other.
+func _prize(i: int, c: Dictionary) -> int:
+	var o: Dictionary = s.carts[1 - i]
+	var gap: int = _total(1 - i) - _total(i)
+	if c.place == 1:
+		if o.place == 1:
+			return 500
+		var need: int = gap + (0 if o.paid else 200) + 50
+		return maxi(500, ceili(need / 50.0) * 50)
+	if not o.paid:
+		return 200
+	return clampi(floori((gap - 50) / 50.0) * 50, 0, 200)
 
 func _drive(i: int, input: int) -> void:
 	var c: Dictionary = s.carts[i]
@@ -289,7 +303,14 @@ func _climb(d: float) -> float:
 	return 40.0 * Kit.span(d, s.line - 380.0, s.line - 220.0)
 
 func _launch(i: int, c: Dictionary) -> void:
-	c.place = 1 if s.carts[1 - i].place == 0 else 2
+	var o: Dictionary = s.carts[1 - i]
+	c.place = 1 if o.place == 0 else 2
+	c.off = s.t
+	if o.place > 0 and o.off == s.t:   # both left the ramp on this tick: the one further ahead is first
+		c.place = 1 if c.d >= o.d else 2
+		if c.d > o.d:
+			o.place = 2
+			o.stop = s.line + 185.0
 	c.hop = 0
 	c.spin = 0
 	c.tuck = 0.0
@@ -319,7 +340,8 @@ func _arrive(i: int, c: Dictionary) -> void:
 			s.shake = 14
 			_land(c, 0.42)
 			play("crash")
-			_points(i, 500 if c.place == 1 else 200, c)
+			_points(i, _prize(i, c), c)
+			c.paid = true
 			for n in 10:
 				_spark(c, rand_float(-60, 60))
 		return
@@ -969,7 +991,7 @@ func _driver(c: CanvasItem, i: int, k: Dictionary, landed: bool) -> void:
 	var sad := 0.0
 	if s.over > 0:
 		var u := Kit.ease_io(Kit.span(t, s.over, s.over + 22))
-		if winner() == i:
+		if _won(i):
 			var hop := absf(sin((t - s.over) * 0.14)) * u
 			var rise := Vector2(0, -20 * hop)
 			hip = hip.lerp(Vector2(-2, -94), u) + rise   # he stands up straight on his plank
