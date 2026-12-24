@@ -125,19 +125,9 @@ static func barrel(c: CanvasItem, foot: Vector2, k: Vector2, roll: float, lie: f
 			c.draw_line(Vector2(x, -17 + absf(x) * 0.4), Vector2(x, 17 - absf(x) * 0.4), OAK.darkened(0.35), 2)
 		c.draw_circle(Vector2(8, 8), 4, Kit.INK)
 		return
-	_at(c, foot, tilt, k)
-	var col := Color.WHITE if flash else OAK
-	_poly(c, [Vector2(-18, -61), Vector2(18, -61), Vector2(24, -44), Vector2(26, -30), Vector2(24, -15), Vector2(18, 0), Vector2(-18, 0), Vector2(-24, -15), Vector2(-26, -30), Vector2(-24, -44)], col)
-	for i in 4:
-		var x := -12.0 + i * 8.0
-		c.draw_polyline(PackedVector2Array([Vector2(x, -58), Vector2(x * 1.4, -30), Vector2(x, -2)]), col.darkened(0.3), 2)
-	c.draw_colored_polygon(PackedVector2Array([Vector2(10, -58), Vector2(17, -58), Vector2(24, -30), Vector2(17, -2), Vector2(9, -2), Vector2(15, -30)]), Color(0.2, 0.05, 0.15, 0.3))
-	for y: float in [-48.0, -15.0]:
-		c.draw_polyline(PackedVector2Array([Vector2(-24, y), Vector2(0, y + 5), Vector2(24, y)]), Kit.INK, 9)
-		c.draw_polyline(PackedVector2Array([Vector2(-24, y), Vector2(0, y + 5), Vector2(24, y)]), IRON.lightened(0.3), 5)
-	c.draw_set_transform(foot + Vector2(sin(tilt) * 60, -61 * k.y), tilt, Vector2(1, 0.3))
-	c.draw_circle(Vector2.ZERO, 21, Kit.INK)
-	c.draw_circle(Vector2.ZERO, 17, col.lightened(0.3))
+	# standing: the shared drawing, 48 px wide and 62 tall like the rule (half 24, high 62)
+	_at(c, foot, tilt, k * 0.7)
+	Kit.Art.put(c, "south", "barrel", Vector2(0, 1), Color(3, 3, 3) if flash else Color.WHITE)
 
 static func tyre(c: CanvasItem, foot: Vector2, k: Vector2, roll: float, flash: bool) -> void:
 	_at(c, foot + Vector2(0, -27 * k.y), roll, k)
@@ -153,44 +143,22 @@ static func tyre(c: CanvasItem, foot: Vector2, k: Vector2, roll: float, flash: b
 	c.draw_line(Vector2(-6, -24), Vector2(7, -24), Color("f2c14e"), 4)
 
 static func _orange(c: CanvasItem, at: Vector2, r: float, turn: float) -> void:
-	c.draw_circle(at, r + 2, Kit.INK)
-	c.draw_circle(at, r, ORANGE)
-	c.draw_circle(at + Vector2(-0.3, -0.35) * r, r * 0.35, Color("ffd08a"))
-	var d := Vector2(cos(turn), sin(turn)) * r * 0.75
-	c.draw_line(at + d, at + d * 1.5 + d.orthogonal() * 0.4, Color("3f9b3f"), 3)
+	# the shared drawing, turned as it rolls
+	var k := (r + 2.0) * 2.0 / 22.0
+	c.draw_set_transform(at, turn, Vector2(k, k))
+	Kit.Art.put(c, "south", "orange", Vector2(0, 11))
+	c.draw_set_transform(Vector2.ZERO)
 
-static func cart(c: CanvasItem, foot: Vector2, k: Vector2, tilt: float, roll: float, full: int, flash: bool) -> void:
-	var col := Color.WHITE if flash else Color("d8453a")
+static func cart(c: CanvasItem, foot: Vector2, k: Vector2, tilt: float, roll: float, _full: int, flash: bool) -> void:
+	# the shared drawing, its box as wide as the rule (half 54); the big wheel turns by code on top
+	_at(c, foot, tilt * 0.5, k * 0.84)
+	Kit.Art.put(c, "south", "orange_cart", Vector2(0, 0), Color(3, 3, 3) if flash else Color.WHITE)
 	_at(c, foot, tilt * 0.5, k)
-	c.draw_line(Vector2(44, -48), Vector2(80, -62), Kit.INK, 10)
-	c.draw_line(Vector2(44, -48), Vector2(80, -62), OAK.lightened(0.2), 5)
-	# the awning: stripes and a hem that moves late
-	for x: float in [-46.0, 46.0]:
-		c.draw_line(Vector2(x, -50), Vector2(x, -104), Kit.INK, 7)
-		c.draw_line(Vector2(x, -50), Vector2(x, -104), OAK, 3)
-	for i in 9:   # oranges heaped up
-		if i < full:
-			var row := 0 if i < 5 else 1
-			var n := i if row == 0 else i - 5
-			_orange(c, Vector2(-34 + n * 17 + row * 8, -58 - row * 13), 9, i)
-	_poly(c, [Vector2(-54, -54), Vector2(54, -54), Vector2(46, -22), Vector2(-46, -22)], col)
-	c.draw_line(Vector2(-50, -49), Vector2(50, -49), col.lightened(0.45), 4)
-	c.draw_line(Vector2(-44, -28), Vector2(44, -28), col.darkened(0.35), 6)
-	_orange(c, Vector2(0, -38), 8, 5.2)
-	for i in 6:
-		var x := -54.0 + i * 18.0
-		var tone := Color("fff1d6") if i % 2 == 0 else col
-		var hem := sin(tilt * 9.0 + i) * 2.0 + tilt * 16.0
-		_poly(c, [Vector2(x * 0.84, -116), Vector2((x + 18) * 0.84, -116), Vector2(x + 18, -98), Vector2(x + 9 + hem, -89), Vector2(x, -98)], tone, 2)
-	for x: float in [-28.0, 28.0]:
-		var hub := Vector2(x, -14)
-		c.draw_circle(hub, 17, Kit.INK)
-		c.draw_circle(hub, 14, OAK.lightened(0.15))
-		c.draw_circle(hub, 9, Color("3a2438"))
-		for i in 3:
-			var a := roll + PI * i / 3.0
-			c.draw_line(hub + Vector2(cos(a), sin(a)) * 13, hub - Vector2(cos(a), sin(a)) * 13, OAK.lightened(0.35), 3)
-		c.draw_circle(hub, 4, Color("f2c14e"))
+	var hub := Vector2(1, -30)
+	for i in 4:
+		var a := roll + PI * i / 4.0
+		c.draw_line(hub + Vector2(cos(a), sin(a)) * 18, hub - Vector2(cos(a), sin(a)) * 18, Color("5a3420"), 3)
+	c.draw_circle(hub, 5, Color("f2c14e"))
 
 static func fridge(c: CanvasItem, foot: Vector2, k: Vector2, tilt: float, late: float, flash: bool) -> void:
 	_at(c, foot, tilt, k)
@@ -212,27 +180,9 @@ static func fridge(c: CanvasItem, foot: Vector2, k: Vector2, tilt: float, late: 
 	c.draw_line(Vector2(-6, -98), Vector2(6, -94), Color("e8455a"), 6)
 
 static func sofa(c: CanvasItem, foot: Vector2, k: Vector2, tilt: float, wob: float, flash: bool) -> void:
-	_at(c, foot, tilt * 0.45, k)
-	var col := Color.WHITE if flash else Color("8e3f9e")
-	for x: float in [-52.0, 52.0]:
-		c.draw_line(Vector2(x, -12), Vector2(x * 1.03, 0), Kit.INK, 9)
-		c.draw_line(Vector2(x, -12), Vector2(x * 1.03, -1), OAK, 4)
-	var top := -74.0 + wob * 26.0
-	_poly(c, [Vector2(-54, -22), Vector2(-56, top + 12), Vector2(-44, top), Vector2(-4, top + 5), Vector2(4, top + 5), Vector2(44, top), Vector2(56, top + 12), Vector2(54, -22)], col.darkened(0.18))
-	for x: float in [-34.0, -14.0, 14.0, 34.0]:
-		c.draw_circle(Vector2(x, top + 24), 3, Color("f2c14e"))
-		c.draw_line(Vector2(x, top + 24), Vector2(x * 1.1, top + 11), col.darkened(0.4), 2)
-	for x: float in [-49.0, 2.0]:   # two cushions, one with its stuffing out
-		var up := -44.0 - wob * 18.0 * (1.0 if x < 0.0 else -1.0)
-		_poly(c, [Vector2(x, -22), Vector2(x - 1, up + 4), Vector2(x + 6, up), Vector2(x + 41, up), Vector2(x + 48, up + 4), Vector2(x + 47, -22)], col.lightened(0.12))
-		c.draw_line(Vector2(x + 6, up + 4), Vector2(x + 41, up + 4), col.lightened(0.4), 3)
-	for i in 4:
-		c.draw_circle(Vector2(20 + i * 6, -31 + (i % 2) * 4), 5, Color("fff1dc"))
-	_poly(c, [Vector2(-50, -8), Vector2(-50, -24), Vector2(50, -24), Vector2(50, -8)], col.darkened(0.08))
-	for f: float in [-1.0, 1.0]:
-		_poly(c, [Vector2(66 * f, -8), Vector2(68 * f, -44), Vector2(63 * f, -53), Vector2(52 * f, -53), Vector2(47 * f, -44), Vector2(48 * f, -8)], col)
-		c.draw_circle(Vector2(57.5 * f, -43), 6, col.darkened(0.35))
-		c.draw_circle(Vector2(57.5 * f, -43), 3, Color("f2c14e"))
+	# the shared drawing, 132 px wide like the rule (half 66); its back still bounces when it is hit
+	_at(c, foot, tilt * 0.45, Vector2(k.x * 0.733, k.y * 0.68 * (1.0 + wob * 0.25)))
+	Kit.Art.put(c, "south", "sofa", Vector2(0, 0), Color(3, 3, 3) if flash else Color.WHITE)
 
 static func piano(c: CanvasItem, foot: Vector2, k: Vector2, tilt: float, hit: int, t: int, flash: bool) -> void:
 	_at(c, foot, tilt * 0.5, k)
