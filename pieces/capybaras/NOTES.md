@@ -91,3 +91,8 @@ and a finale drawn closer to the middle of the screen.
   their weight: forced punch on a branch, before and after, hold 3, shake 4, flash 7, push 13; when one leaves, hold 4 and
   shake 4. In the film the first goose leaves at 18.85 s: in a closeup cut round it, before, four frames stood still; after,
   it rises in every frame.
+
+## Repairs (nice to have)
+
+- A blow took the first thing of the list (`piece.gd` 333 to 339): now it takes the nearest one it reaches, as in `conveyor`. Proof, two things side by side 50 px apart in reach of one punch (branch and branch, branch and bike, goose and branch): with the far one first in the list the punch took the far one 3 times of 3, now the near one 3 of 3; with the near one first, the near one before and after.
+- A branch could land through the nose of a capybara that walked on under it (`piece.gd` 264): a new branch or goose now keeps 230 px ahead of every capybara (was 185). Proof, every branch landing in 30 seeds with bots: smallest distance from the nose of the nearest capybara behind it to its near edge, 1p -15 px (15 of 168 landed over a nose), now +22 px (0 of 161); 2p -22 px (20 of 181), now +18 px (0 of 178). Geese land in front of the nose in both (+0.6 px).
