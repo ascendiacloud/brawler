@@ -29,6 +29,13 @@ Defeat: the bridle cracks and falls, the fire goes out in one breath, and behind
 - I looked at the film and its contact sheets; I did not play it with a keyboard.
 - `step()` is extended only to add sounds to the entrance and the defeat, because the kit does not call `boss_tick()` there.
 
+## Repairs (round 2): the bridle
+
+- The iron bridle now shines only when she is tired (winded); before the breath it stays grey iron. The breath has a sign of
+  its own: tongues of fire in front of her are sucked into the small flame, and a hot lump swells down the neck (`_swallow`).
+  Proof: the two moments side by side in one picture, before and after (tired on the left, the breath being drawn in on the
+  right; frames of the film at 8.1 s and 17.2 s). Before, both showed the same shining bridle; now nobody would mix them up.
+
 ## Next
 
 A drawn front view for the turn, more light of the fire on the coat, and people of the market who duck when she passes.

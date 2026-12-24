@@ -708,7 +708,9 @@ func _head_of_fire(c: CanvasItem, b: Dictionary, n: Vector2, nd: Vector2, size: 
 	var fwd := Vector2(nd.y * -0.25 + 0.95, 0.42 + nd.y * 0.18 + nd.x * 0.15).normalized()
 	var skull := n + nd * 13.0 * minf(size, 1.3)
 	if low:
-		_bridle(c, n, nd, 1.0)
+		_bridle(c, n, nd, 1.0 if b.st == "winded" else 0.0)     # the bridle shines only when she is tired
+	if b.st == "breath" and b.t < 41:
+		_swallow(c, b.t, n, nd, fwd, top)
 	var list := []
 	if low:
 		list = [[n + nd * 4.0, Vector2(0.1, -1), 95.0 * size, 38.0 * size, 0.0], [n + nd * 3.0 + Vector2(-6, 2), Vector2(-0.5, -1).normalized(), 60.0 * size, 26.0 * size, 2.0]]
@@ -736,6 +738,22 @@ func _head_of_fire(c: CanvasItem, b: Dictionary, n: Vector2, nd: Vector2, size: 
 		for i in 8:                        # the bridle shines: hit now
 			var d := Vector2.from_angle(i * TAU / 8.0 + b.t * 0.02)
 			c.draw_line(n + nd * 26.0 + d * (42 + 6 * beat), n + nd * 26.0 + d * (56 + 14 * beat), Color(PALE, 0.35 + 0.6 * beat), 5)
+
+## Before the breath: tongues of fire in front of her are sucked into the flame, and a hot lump swells down the neck.
+func _swallow(c: CanvasItem, t: float, n: Vector2, nd: Vector2, fwd: Vector2, top: Vector2) -> void:
+	var g := Kit.span(t, 2, 36)
+	for j in 3:
+		var at := n.lerp(top, 0.15 + 0.3 * j * g)
+		c.draw_circle(at, (7.0 + 9.0 * g) * (1.0 - 0.2 * j), Color(RED, 0.5 * g))
+		c.draw_circle(at, (4.0 + 5.0 * g) * (1.0 - 0.2 * j), Color(PALE, 0.7 * g))
+	var mouth := n + nd * 22.0
+	var list := []
+	for i in 7:
+		var u := fmod(t * 0.045 + Kit.noise(i + 20), 1.0)
+		var d := fwd.rotated((Kit.noise(i + 40) - 0.5) * 1.2 - 0.3)
+		var a := minf(u * 4.0, 1.0) * minf(t / 6.0, 1.0) * (1.0 - Kit.span(t, 36, 41))
+		list.append([mouth + d * (150.0 * (1.0 - u) + 18.0), d, (24.0 + 34.0 * (1.0 - u)) * a, 8.0 * a, float(i)])
+	_flames(c, list, 0.12)
 
 ## Iron straps around a head that is not there.
 func _bridle(c: CanvasItem, n: Vector2, nd: Vector2, glow: float) -> void:
