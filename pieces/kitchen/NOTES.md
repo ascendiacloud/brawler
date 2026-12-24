@@ -74,3 +74,18 @@ Seconds are of the last film with two players (`bash kit.sh film kitchen`, about
 A first tray that comes slowly toward a standing hero to teach guard, a shorter wait before the pot (or pans still
 coming while the ring closes in), a squash of the hero's own body under a full stack, and drawn dishes on the table in
 place of the small trays.
+
+## The shared drawings (props_party)
+
+- A tray is `tray`, as wide as the old one; the three dishes stay by code on top of it, floating off and landing as before.
+- The great pot is `big_pot`, standing on its underside like the old one, as wide with its handles, turned when it leans
+  and flashing when it lands on the hands. It has a lid, so the stew can no longer be seen: the food only shows when the stew
+  jumps, leaping above the lid, and the steam rises from the lid. The old pot was a clay pot of stew; the drawing is a metal
+  stock pot.
+- A pan is `pan` only when it has stopped on the floor and fades away; every pan that spins in the air or flies home stays
+  by code, seen from above, as the card asks.
+- Rules untouched: the bot scores 2500, as before the change.
+## Repairs (nice to have)
+
+- The last throws later (`piece.gd` 135, with 167): the stove keeps throwing until half a second before it swells, and the throws of its last two seconds are always pans, so nothing new sits on a head after the stacks are served. Proof, 30 seeds with the bots, script outside the repository: from the last thing coming down to the pot landing, 3.0 to 3.6 s before, 1.7 to 2.1 s after with one player (3.3 to 3.8 s, now 2.0 s, with two); every hero still gets under the pot in time (30 of 30, 60 of 60).
+- The pot that got away (`piece.gd` 390 to 393): when nobody holds it, both make a small shrug (shoulders up, palms out, drawn by `_shrug`) for 46 ticks, then cheer. When it is held, the ending is as before. Proof: two films, the usual one (held) and one with a bot told for this film only to stay away from the pot; I looked at the shrug at full size.
