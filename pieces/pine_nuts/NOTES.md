@@ -58,3 +58,11 @@ from the nuts that happen to fall on the spot.
 
 Make jays come sooner to whoever stands still, give the cone a more pointed shape with open scales after the burst, and a
 short stop with a puff of feathers when a jay is scared.
+
+## Repairs (round 2)
+
+- The freeze of a blow no longer skips an event (`piece.gd` 74 to 77): during the hit-stop the clock of the stage waits too
+  (`s.t -= 1`). A freeze begun on each of the 8 ticks before the event, one run each (1 and 2 players, seeds 1 and 7):
+  the bell with a winner (tick 1440) and the giant cone (tick 1080, hung and burst) now happen in 8 of 8; before, with a
+  freeze long enough to cover the event they failed in 8 of 8, with a freeze of a blow (4 ticks) in 3 of 8. The stage now
+  lasts 27.7 s in `check` (the freezes add about a second). Measured with a probe kept outside the repository.
