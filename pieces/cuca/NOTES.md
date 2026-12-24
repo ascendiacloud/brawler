@@ -69,3 +69,17 @@ keeps more distance from her so the stir and the blow-up are easier to aim at.
 - **phase**: roars with the jaws wide open, cap standing up, 64 ticks
 - **pot**: waddles; swells; jumps; tips over
 - **defeat**: shrinks in steam, a small lizard in the big cap looks round and runs, 220 ticks
+
+## Repairs (round 2)
+
+- Potions after a freeze (`piece.gd` 347 to 349): a strike that lands is marked `landed`, and the test is `k.t >= warn` and not
+  landed yet, so a blow that freezes her just as a potion arrives no longer eats its splash and puddle. Proof (script outside the
+  repository, a real punch on her on each of the 8 ticks before a landing, first two potion throws, one and two players, 1 to 4
+  potions in the air): one puddle for each potion in 8 of 8 runs, never two; before, 6 of 8 (a blow 1 or 2 ticks before the
+  landing left no puddle at all).
+- Pot blown up as she loses a third (`piece.gd` 42, 160 to 168, 292 to 296): if the third is lost while she sits in soot, the roar
+  waits until the 125 dazed ticks are over, then comes in full. Proof (forced blow on the pot and on her body while she stirs, at
+  both thirds, one and two players, 8 cases): before, 0 dazed ticks in all 8 (the roar took over at once); after, her dazed clock
+  runs to 125 in all 8 (130 steps with the 5-tick freeze of the blast), then she roars. Filmed with both moments forced through the
+  kit's stage (script outside the repository): the puddle comes 2 ticks after the frozen blow, and she sits black for the whole
+  time, then roars.
