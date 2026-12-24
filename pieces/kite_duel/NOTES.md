@@ -1,0 +1,58 @@
+# Kite duel (party game for two, Rio)
+
+Made by Claude (AI).
+
+Two friends on two rooftops of the hill below the arches, one paper kite each, with long tails. The pad pulls the line:
+the kite leans first, moves later and never stops at once. Down, or any button, is the dive: the kite rears up for a
+quarter of a second with a whistle (the warning), then falls like a hawk. If it crosses the other line everything stops
+for 7 ticks, the line bends and flashes white and red, then snaps: the loose string whips back to its owner and the lost
+kite swings down like a leaf, with a ring that says "come and take it". A dive that goes too low loses the wind: the
+kite flaps, sinks and comes back with a jerk. Gusts come every few seconds; the tails and the washing on the line stream
+half a second before the kites move.
+
+Points: 100 for each cut, and the lost kite is worth two cuts to whoever touches it before the roofs. From 18 s the sun
+sets, a flock of little kites rises from the whole hill, the wind doubles and so do the points. A lost kite that nobody
+takes lands on its owner's head, or the yellow street dog runs away with it. At the end the winner's kite draws loops and
+the loser's kite comes home nose first onto his head, and he sits down under it. Alone, the other roof is flown by a
+rival of the piece, with its points in `s.rival`.
+
+`bash kit.sh check kite_duel`: GREEN. Frame time about 1.0 ms.
+In 40 bot matches of my own (bot on both sides): 20 to 18 with 2 draws. A sharper version of the bot beats a player who
+presses buttons at random 23 to 11; the bot used for the film is softer and loses about as often as it wins against
+random buttons.
+
+## What I changed in this pass
+
+- The haze over the arches was thick enough to hide the city; it is lighter now, and the kites still stand out.
+- The bot's hesitations depended only on the clock, so every match played out almost alike and the right-hand player won
+  21 of 30. They now also depend on the match, and the two sides win about equally.
+
+## Against BAR.md, honestly
+
+1. Readable: yes, from the first second: two people, two kites, two lines. That a dive across the other line cuts it is
+   learnt from the first cut (3.3 s in the film).
+2. Announced: every dive rears up and whistles for 16 ticks first; the gust shows in the tails and the washing first.
+3. One thing at a time: mostly. When both kites fly low near the people, lines, tails and bodies tangle on screen.
+4. Weight: the cut stops the game 7 ticks, bends and flashes the line, then it snaps with a twang. Yes.
+5. Motion: kites lean, overshoot and settle; a stall flaps and recovers with a jerk. Yes.
+6. Shadows: people and the dog have them; kites high in the sky have none, which is right.
+7. Late parts: the tails follow with delay and the cut string whips back after the snap. Yes.
+8. Silhouettes: kites with tails and the people read. The kites have faces, which makes them characters.
+9. City: it plays on the kit's Rio background (the arches and the tram); the piece adds the rooftops of the hill, the
+   blue water tanks, the washing lines and the sunset flock of kites.
+10. No plain shapes: kites have paper panels and frames; the roofs are close to boxes with windows.
+11. The end is bigger than the beginning: the sunset, the flock, the double wind and points, then the loop and the kite on
+    the head.
+12. The moment to show a friend: 21.3 s, the line flashes white and red under the dive and the other kite falls loose.
+
+## Weak points
+
+- The film bot is soft: random button presses do about as well as it does, because a kite that stalls low near the roofs
+  is hard to cut. A player who aims wins most of the time.
+- When kites dive low the lines cross in front of the people and the picture gets busy.
+- The rooftops in front are simple blocks; the background does most of the work for the city.
+- I looked at two films (two players, before and after this pass) and the contact sheets; I did not play it with a keyboard.
+
+## Next
+
+Keep the kites higher by default so the people stay clear, and a sharper bot for the film.
