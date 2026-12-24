@@ -540,49 +540,33 @@ func _capybara(c: CanvasItem, k: Dictionary) -> void:
 	var crouch := Kit.swell(Kit.span(k.t, 0, 12)) * 0.2 if k.st == "leap" else 0.0
 	var base := _at(x, y - up, turn, size * (1.0 + crouch * 0.5), size * (1.0 - crouch))
 	c.draw_set_transform_matrix(base)
-	var bob := absf(sin(step)) * 3.0 * go
-	var sway := sin(step * 2.0) * 0.022 * go
-	# four short legs: far pair first
-	var hips := [Vector2(-34, -34), Vector2(30, -34), Vector2(-42, -34), Vector2(22, -34)]
-	var phases := [PI, 0.4, 0.0, PI + 0.4]
-	var body_turn := -0.36 * sit
-	for n in 2:
-		_leg(c, hips[n], step + phases[n], go, sit if n == 0 else 0.0, dark, up > 0.0)
-	c.draw_set_transform_matrix(base * _at(0, -bob + 15.0 * sit, sway + body_turn, 1.0, 1.0))
-	var body := PackedVector2Array(_round(BODY))
-	Kit.shape(c, body, fur, 4.0)
-	c.draw_colored_polygon(_round([Vector2(-50, -32), Vector2(-20, -37), Vector2(16, -36), Vector2(38, -44), Vector2(34, -31), Vector2(4, -23), Vector2(-28, -23)], 3), dark)
-	c.draw_polyline(PackedVector2Array([Vector2(-46, -72), Vector2(-16, -81), Vector2(20, -78)]), fur.lightened(0.28), 5.0)
-	for n in 13:   # coarse hair
-		var a := Vector2(-48 + 86 * Kit.noise(i * 50 + n), -72 + 32 * Kit.noise(i * 50 + n + 20))
-		c.draw_line(a, a + Vector2(-9, 3), dark if n % 3 > 0 else fur.lightened(0.22), 2.0)
-	c.draw_set_transform_matrix(base)
-	for n in [2, 3]:
-		_leg(c, hips[n], step + phases[n], go, sit if n == 2 else 0.0, fur.darkened(0.1), up > 0.0)
-	# the head follows the body a little late
-	var nod := sin(step * 2.0 - 0.9) * 2.6 * go
-	var head_at := Vector2(50, -82 + nod - bob * 0.5 - 10.0 * sit)
+	# the shared drawings: it walks with a small step up and down and a rock, it sits as capybara_sitting,
+	# the little one is capybara_pup; the orange, the tuft and the face it turns to you when blocked stay by code
+	var bob := absf(sin(step)) * 4.0 * go
+	var sway := sin(step * 2.0) * 0.03 * go
+	var seated := sit > 0.5 and i < 4
+	c.draw_set_transform_matrix(base * _at(0, -bob, sway, 1.0, 1.0))
+	var head := Vector2(48, -56)
+	var top := Vector2(40, -74)
+	if i == 4:
+		Kit.Art.put(c, "south", "capybara_pup", Vector2(2, 0), Color.WHITE, 130.0 / 66.0)
+		head = Vector2(42, -52)
+		top = Vector2(38, -78)
+	elif seated:
+		Kit.Art.put(c, "south", "capybara_sitting", Vector2(4, 0))
+		head = Vector2(24, -58)
+		top = Vector2(20, -78)
+	else:
+		Kit.Art.put(c, "south", "capybara", Vector2(0, 0))
 	var look: float = k.look
-	if i == 4 and s.dawdle > 0 and s.t < DAWDLE and k.st == "walk":
-		head_at.y -= 5.0
-		nod = -9.0
-	if look > 0.5:
+	if look > 0.5:   # blocked: it turns its face to you and waits
 		var wide := Kit.ease_out(Kit.span(look, 0.5, 1.0))
-		c.draw_set_transform_matrix(base * _at(head_at.x + 8.0, head_at.y - 1.0, sin(s.t * 0.05 + i) * 0.05, 0.55 + 0.45 * wide, 1.0))
+		c.draw_set_transform_matrix(base * _at(0, -bob, sway, 1.0, 1.0) * _at(head.x - 4.0, head.y + 4.0, sin(s.t * 0.05 + i) * 0.05, 0.8 * (0.55 + 0.45 * wide), 0.8))
 		_face(c, i, fur, dark)
 	else:
-		c.draw_set_transform_matrix(base * _at(head_at.x, head_at.y, 0.05 + nod * 0.018, 1.0 - 0.45 * Kit.ease_in(Kit.span(look, 0.0, 0.5)), 1.0))
-		_profile(c, i, fur, dark)
+		c.draw_set_transform_matrix(base * _at(0, -bob, sway, 1.0, 1.0))
+		_hat(c, i, top)
 	c.draw_set_transform(Vector2.ZERO)
-
-func _leg(c: CanvasItem, hip: Vector2, phase: float, go: float, sit: float, col: Color, fly: bool) -> void:
-	var foot := Vector2(hip.x + cos(phase) * 12.0 * go, -5.0 - maxf(-sin(phase), 0.0) * 9.0 * go)
-	if fly:
-		foot = Vector2(hip.x * 1.45, -14.0)
-	foot.x += 24.0 * sit
-	hip.y += 16.0 * sit
-	Kit.limb(c, hip, foot, 13.0, 7.0, col)
-	Kit.limb(c, foot, foot + Vector2(9, 1), 5.0, 4.0, col.darkened(0.35), 2.5)
 
 func _profile(c: CanvasItem, i: int, fur: Color, dark: Color) -> void:
 	Kit.disc(c, Vector2(-9, -23), 7.0, dark)
@@ -758,65 +742,27 @@ func _bike(c: CanvasItem, form: Transform2D, fall: float, spin: float, flash: bo
 	var lie := Kit.ease_in(fall)
 	var wobble := sin(fall * 22.0) * 0.12 * (1.0 - fall) if fall > 0.0 else 0.0
 	c.draw_set_transform_matrix(form * _at(0, 0, wobble, 1.0, lerpf(1.0, 0.48, lie)))
-	var red := Color("e8413c") if not flash else Color.WHITE
-	var back := Vector2(33, -25)
-	var front := Vector2(-35, -25)
-	for w in [back, front]:
-		c.draw_arc(w, 22.0, 0, TAU, 28, Kit.INK, 9.0)
-		c.draw_arc(w, 22.0, 0, TAU, 28, Color("5a5364"), 3.5)
+	# the shared drawing looks right and the bikes roll to the left: turned round; the spokes turn on top of its wheels
+	c.draw_set_transform_matrix(form * _at(0, 0, wobble, -0.72, 0.72 * lerpf(1.0, 0.48, lie)))
+	Kit.Art.put(c, "south", "bicycle", Vector2.ZERO, Color(3, 3, 3) if flash else Color.WHITE)
+	c.draw_set_transform_matrix(form * _at(0, 0, wobble, 1.0, lerpf(1.0, 0.48, lie)))
+	for w in [Vector2(37, -23), Vector2(-39, -23)]:
 		for j in 5:
 			var a := -spin + TAU * j / 5.0
-			c.draw_line(w, w + Vector2(cos(a), sin(a)) * 19.0, Color("e6e0ee"), 1.5)
-	var crank := Vector2(3, -24)
-	var seat := Vector2(14, -58)
-	var neck := Vector2(-24, -58)
-	for line in [[back, crank], [back, seat], [crank, seat], [crank, neck], [seat, neck], [front, neck]]:
-		c.draw_line(line[0], line[1], Kit.INK, 10.0)
-	for line in [[back, crank], [back, seat], [crank, seat], [crank, neck], [seat, neck], [front, neck]]:
-		c.draw_line(line[0], line[1], red, 5.0)
-	c.draw_polyline(PackedVector2Array([neck, Vector2(-21, -74), Vector2(-34, -78), Vector2(-39, -71)]), Kit.INK, 7.0)
-	c.draw_polyline(PackedVector2Array([neck, Vector2(-21, -74), Vector2(-34, -78), Vector2(-39, -71)]), Color("e6e0ee"), 3.0)
-	c.draw_line(seat, seat + Vector2(2, -9), Kit.INK, 6.0)
-	Kit.limb(c, Vector2(7, -69), Vector2(24, -70), 3.5, 5.0, Color("4a3340"))
-	Kit.disc(c, crank, 6.0, Color("ffd34d"))
-	# a basket with bread, on its way to somebody's breakfast
-	Kit.shape(c, PackedVector2Array([Vector2(-56, -72), Vector2(-34, -72), Vector2(-37, -54), Vector2(-53, -54)]), Color("d9a25a"), 3.0)
-	for n in 3:
-		c.draw_line(Vector2(-52 + n * 6, -71), Vector2(-50 + n * 5, -55), Color("9c6a30"), 1.5)
-	Kit.limb(c, Vector2(-50, -74), Vector2(-41, -84), 4.0, 4.0, Color("f0c27a"), 2.5)
+			c.draw_line(w, w + Vector2(cos(a), sin(a)) * 17.0, Color("2b2533"), 2.5)
+		Kit.disc(c, w, 3.5, Color("e6e0ee"))
 
 func _goose(c: CanvasItem, form: Transform2D, t: int, fly: bool, flash: bool, right: bool) -> void:
-	c.draw_set_transform_matrix(form * _at(0, 0, 0, 1.0 if right else -1.0, 1.0))
-	var white := Color("f6f1ea")
-	var grey := Color("c5b9cc") if not flash else Color.WHITE
-	var orange := Color("ff9a2e")
+	# goose_angry on the same ticks as the old hiss (head down, wings up), and in the air; goose when it only stands
 	var hiss := maxf(sin(t * 0.13), 0.0) if not fly else 0.0
-	for side in [-1.0, 1.0]:
-		var foot := Vector2(-3 + side * 7, -3) if not fly else Vector2(-22 + side * 4, -14)
-		c.draw_line(Vector2(-3 + side * 5, -20), foot, Kit.INK, 7.0)
-		c.draw_line(Vector2(-3 + side * 5, -20), foot, orange, 3.5)
-		if not fly:
-			Kit.shape(c, PackedVector2Array([foot + Vector2(-3, -2), foot + Vector2(11, 1), foot + Vector2(8, 5), foot + Vector2(-4, 4)]), orange, 2.0)
-	Kit.shape(c, _round([Vector2(-42, -44), Vector2(-26, -44), Vector2(2, -47), Vector2(20, -37), Vector2(18, -22), Vector2(0, -14), Vector2(-20, -18)], 3), white, 3.5)
-	var head := Vector2(25 + 14 * hiss, -82 + 22 * hiss) if not fly else Vector2(47, -48)
-	var mid := Vector2(24, -58) if not fly else Vector2(30, -42)
-	Kit.limb(c, Vector2(13, -36), mid, 8.0, 6.0, white)
-	Kit.limb(c, mid, head, 6.0, 5.5, white)
-	Kit.disc(c, head, 8.5, white)
-	var open := 5.0 * hiss + (3.0 if fly else 0.0)
-	Kit.shape(c, PackedVector2Array([head + Vector2(6, -4), head + Vector2(21, -1 - open * 0.4), head + Vector2(7, 1)]), orange, 2.0)
-	Kit.shape(c, PackedVector2Array([head + Vector2(6, 1), head + Vector2(18, 3 + open), head + Vector2(6, 5)]), orange.darkened(0.15), 2.0)
-	c.draw_circle(head + Vector2(3, -2), 2.4, Kit.INK)
-	c.draw_line(head + Vector2(-2, -7), head + Vector2(7, -4), Kit.INK, 2.0)
-	var beat := sin(t * 0.55)
-	if absf(beat) < 0.4:   # a wing is never a line
-		beat = 0.4 if beat >= 0.0 else -0.4
-	if fly:
-		Kit.shape(c, PackedVector2Array([Vector2(10, -41), Vector2(4, -42 - 34 * beat), Vector2(-24, -43 - 66 * beat), Vector2(-33, -43 - 52 * beat),
-			Vector2(-31, -42 - 26 * beat), Vector2(-20, -41)]), grey, 3.0)
+	var angry := fly or hiss > 0.2
+	var beat := sin(t * 0.55) * 0.08 if fly else 0.0
+	c.draw_set_transform_matrix(form * _at(0, 0, 0, (1.0 if right else -1.0) * (1.0 - beat * 0.5), 1.0 + beat))
+	var tint := Color(3, 3, 3) if flash else Color.WHITE
+	if angry:
+		Kit.Art.put(c, "south", "goose_angry", Vector2(-6, 0), tint, 0.8)
 	else:
-		var lift := 12.0 * hiss
-		Kit.shape(c, _round([Vector2(8, -38), Vector2(-12, -42 - lift), Vector2(-38, -40 - lift * 1.6), Vector2(-22, -26 - lift * 0.4), Vector2(0, -23)], 3), grey, 2.5)
+		Kit.Art.put(c, "south", "goose", Vector2(-2, 0), tint)
 
 func _draw_bit(c: CanvasItem, b: Dictionary) -> void:
 	var fade := 1.0 - Kit.span(b.t, 55, 75)
