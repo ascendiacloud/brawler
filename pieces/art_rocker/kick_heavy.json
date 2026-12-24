@@ -1,0 +1,10 @@
+{
+"character": "rocker",
+"move": "kick_heavy",
+"defects": [
+{"frame": 7, "kind": "jumping limb", "box": [134, 33, 94, 87], "what": "locks of hair came out in front of the face for this single frame; the forehead lock is the one of frame 8"},
+{"frame": 12, "kind": "missing part", "box": [67, 105, 3, 7], "what": "see-through spot inside the body: the background showed through; it is closed now"}
+],
+"added": [],
+"play": [[0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [5, 2], [6, 2], [7, 2], [8, 2], [9, 1], [10, 1], [11, 2], [12, 2], [13, 3], [14, 3]]
+}

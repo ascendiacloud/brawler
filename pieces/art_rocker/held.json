@@ -1,0 +1,9 @@
+{
+"character": "rocker",
+"move": "held",
+"defects": [
+{"frame": 0, "kind": "missing part", "box": [24, 94, 7, 5], "what": "see-through spot inside the body: the background showed through; it is closed now"}
+],
+"added": [],
+"play": [[0, 3]]
+}
