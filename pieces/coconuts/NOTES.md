@@ -52,3 +52,13 @@ Kept by code, because the drawing says less:
 ## Next
 
 Bigger bunches, a second kind of split for the jump kick, and a small ending for a mother nut that stays closed.
+
+## Repairs (round 2)
+
+- With two players, one nut in each group of five now falls from the other palm (`piece.gd` 106), as the comment says. No crossing is planned
+  later than 270 ticks before the rain, so nobody walks across while it rains, and the rain falls on each player's own palm again.
+  Proof (script outside the repository, `start()` only): seed 7 (the film) lists player 1 with 7 nuts on palm 0 and 1 on palm 1, player 2 with
+  1 on palm 0 and 9 on palm 1; over seeds 1 to 60 both players have nuts on both palms in 60 of 60 (before: 0 of 60). The longest crossing
+  walk is 192.5 ticks and every walk of more than 84 px still has at least 29 ticks of room before its nut lands (the same as before).
+  The two long walks cost each player about 4 nuts: 18.7 per player on average instead of 22.5. In the film the two pass through each
+  other for a moment, around second 10.4.

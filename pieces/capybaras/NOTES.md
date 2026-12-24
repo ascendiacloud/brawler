@@ -70,3 +70,14 @@ little one was always in the water between 23.7 and 24.9 s.
 Dust under the capybaras' feet, a slower ease on the kerb and in the water, a reason for the heroes to step out of the way
 of the family, something small to do in the mid-round lull (a goose landing ahead of the lead group, a bike from the left),
 and a finale drawn closer to the middle of the screen.
+
+## The shared drawings (props_south)
+
+- The capybaras are `capybara`, with a step up and down and a small rock on the beat of the old legs (they walk 1.45 px a
+  tick, so the step reads); `capybara_sitting` once a touched one has sat down; the little one is `capybara_pup`. The orange
+  of the mother, the tuft of the little one, and the face that a blocked capybara turns to you stay by code, on the head of
+  the drawing. The swimmers stay by code: there is no swimming drawing.
+- The bicycle is `bicycle`, turned round because the bikes roll to the left; the spokes turn by code on top of its wheels, and
+  it still lies down when it brakes.
+- The goose is `goose` when it stands, and `goose_angry` on the same ticks as the old hiss (head down, wings up) and in the air.
+- Rules untouched: the bot scores 1780, as before the change.

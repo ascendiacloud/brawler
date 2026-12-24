@@ -108,11 +108,13 @@ func _plan(k: int) -> void:
 			if s.players == 1 and run > 3:
 				run = 0
 				palm = 1 - palm
-			elif s.players == 2 and run > 4:   # now and then one crosses over to the other palm
+			elif s.players == 2 and run > 4 and land < G3 - 270:   # now and then one crosses over to the other palm, never into the rain
 				run = 0
-				palm = k
+				palm = 1 - k
 			elif s.players == 2:
 				palm = k
+		elif s.players == 2:   # the rain falls on his own palm
+			palm = k
 		var to: float = clampf(TOP[palm].x + _gust(land + gap - fall) * 112.0 + rand_float(-46, 46), 64, 896)
 		if land > G3:
 			to = clampf(TOP[palm].x + (40.0 if palm == 0 else -40.0) + rand_float(-62, 62), 64, 896)
