@@ -522,22 +522,13 @@ func _cone(c: CanvasItem, k: Dictionary, jolt: Vector2) -> void:
 	c.draw_line(Vector2(k.x, k.top - 30.0 if not k.giant else -4.0), at, BARK, 5)
 	for i in 3:
 		c.draw_circle(at, r * (1.25 + 0.28 * i) * (0.8 + 0.3 * u), Color(GLOW, 0.17 * u))
-	c.draw_circle(at, r + 4.0, Kit.INK)
-	c.draw_circle(at, r, GLOW.lerp(Color.WHITE, maxf(u - 0.75, 0.0) * 2.4))
-	# scales in rows, from the bottom up: they move apart and let the light out
-	var gap := lerpf(0.96, 0.6, u)
-	for row in 5:
-		var v := 0.74 - row * 0.37
-		var wide := sqrt(1.0 - v * v)
-		var count := 5 if absf(v) < 0.5 else 3
-		for i in count:
-			var h := (i + (0.5 if count == 5 else 0.5)) / count * 2.0 - 1.0
-			var m := at + Vector2(h * wide * r, v * r) * lerpf(0.94, 1.1, u)
-			var w := r * 0.3 * gap * (1.0 - 0.4 * absf(h))
-			var t := r * 0.27 * gap
-			var col := CONE.lerp(Color("a4632e"), u * 0.8).darkened(0.1 + 0.26 * maxf(v, 0.0) + 0.12 * maxf(h, 0.0))
-			Kit.shape(c, PackedVector2Array([m + Vector2(-w, -t * 0.4), m + Vector2(0, -t), m + Vector2(w, -t * 0.4), m + Vector2(w * 0.3 + h * w, t * 1.2)]), col, 2.0)
-			c.draw_line(m + Vector2(-w * 0.5, -t * 0.45), m + Vector2(0, -t * 0.7), col.lightened(0.45), 2.0)
+	# the shared drawing of the cone: closed, swollen, then bursting, on the ticks where the old scales opened and the heart went white
+	var name := "cone" if u < 0.5 else ("cone_swollen" if u < 0.75 else "cone_bursting")
+	var white := maxf(u - 0.75, 0.0) * 2.4
+	var big := (2.0 * r + 8.0) / 70.0
+	c.draw_set_transform(at, 0.0, Vector2(big, big))
+	Kit.Art.put(c, "south", name, Vector2(0, 43), Color(1.0 + white, 1.0 + white * 0.9, 1.0 + white * 0.6))
+	c.draw_set_transform(Vector2.ZERO)
 
 func _firework(c: CanvasItem, p: Dictionary) -> void:
 	var at := Vector2(p.x, p.y)
@@ -556,12 +547,9 @@ func _firework(c: CanvasItem, p: Dictionary) -> void:
 		c.draw_line(at + out * near + drop * 0.6, at + out * far + drop, Color(GLOW if i % 2 == 0 else Color("fff3c0"), 1.0 - u * u), 5.0 * (1.0 - u) + 1.0)
 
 func _seed(c: CanvasItem, at: Vector2, a: float, k := 1.0) -> void:
-	var d := Vector2(cos(a), sin(a))
-	var n := d.orthogonal()
-	c.draw_colored_polygon(PackedVector2Array([at - d * 13 * k, at - d * 4 * k + n * 7.5 * k, at + d * 7 * k + n * 8 * k, at + d * 13 * k, at + d * 7 * k - n * 8 * k, at - d * 4 * k - n * 7.5 * k]), Kit.INK)
-	c.draw_colored_polygon(PackedVector2Array([at - d * 9.5 * k, at - d * 3 * k + n * 4.6 * k, at + d * 6 * k + n * 5.2 * k, at + d * 10 * k, at + d * 6 * k - n * 5.2 * k, at - d * 3 * k - n * 4.6 * k]), NUT)
-	c.draw_line(at + d * 5 * k, at + d * 10 * k, NUT_TIP, 6.0 * k)
-	c.draw_line(at - d * 5 * k - Vector2(0, 2), at + d * 3 * k - Vector2(0, 2), NUT.lightened(0.4), 2.0)
+	c.draw_set_transform(at, a + PI * 0.5, Vector2(k, k))
+	Kit.Art.put(c, "south", "pine_nut", Vector2(0, 13))
+	c.draw_set_transform(Vector2.ZERO)
 
 func _draw_nut(c: CanvasItem, n: Dictionary) -> void:
 	Kit.shadow(c, Vector2(n.x, n.y), 24, n.z)
@@ -572,32 +560,21 @@ func _draw_nut(c: CanvasItem, n: Dictionary) -> void:
 	_seed(c, at, n.a, 1.0)
 
 func _heap(c: CanvasItem, at: Vector2, n: int, wobble: float) -> void:
-	# nuts in rows that get shorter; drawn from the bottom up
-	var high := _pile(n)
-	var rows := int(ceil(high / 13.0))
+	# heaps of the shared drawing, one on the other, smaller as they go up: the pile is as high as before
 	if n <= 0:
 		return
-	Kit.shape(c, PackedVector2Array([at + Vector2(-31, 4), at + Vector2(-22 + wobble * 0.4, -high * 0.62), at + Vector2(wobble, -high), at + Vector2(22 + wobble * 0.4, -high * 0.62), at + Vector2(31, 4)]), NUT.darkened(0.45))
+	var high := _pile(n)
+	var rows := maxi(int(ceil(high / 18.0)), 1)
 	for row in rows:
-		var u := float(row) / maxf(rows, 1.0)
-		var wide := 27.0 * sqrt(maxf(1.0 - u * u, 0.0))
-		var many := maxi(int(wide / 8.0) + 1, 1)
-		for i in many:
-			var x := 0.0 if many == 1 else lerpf(-wide, wide, float(i) / (many - 1))
-			_seed(c, at + Vector2(x + wobble * u + (row % 2) * 3.0, -row * 13.0 - 2.0), Kit.noise(row * 9 + i) * 2.4 - 1.2 + PI * 0.5, 0.86)
+		var u := float(row) / rows
+		var k := lerpf(0.95, 0.5, u)
+		var y := minf(row * 18.0, high - 14.0)
+		Kit.Art.put(c, "south", "pine_nut_heap", at + Vector2(wobble * u + (row % 2) * 3.0 - 1.5, 4.0 - y), Color.WHITE, k)
 
-func _basket(c: CanvasItem, at: Vector2, squash: float, turn := 0.0) -> void:
+func _basket(c: CanvasItem, at: Vector2, squash: float, turn := 0.0, full := false) -> void:
+	# the point is the rim: the shared drawing stands on its bottom, so it goes down by the height of the basket
 	c.draw_set_transform(at, turn, Vector2(1.0 + squash * 0.1, 1.0 - squash * 0.14))
-	Kit.shape(c, PackedVector2Array([Vector2(-36, 0), Vector2(36, 0), Vector2(27, 34), Vector2(-27, 34)]), STRAW.darkened(0.2))
-	for row in 3:
-		for i in 6 - row % 2:
-			var x := -29.0 + i * 11.5 + (row % 2) * 6.0
-			c.draw_line(Vector2(x - 3.5, 9 + row * 9), Vector2(x + 3.5, 9 + row * 9), STRAW.lightened(0.18), 6.0)
-			c.draw_line(Vector2(x + 5.5, 6 + row * 9), Vector2(x + 5.5, 13 + row * 9), STRAW.darkened(0.45), 2.0)
-	c.draw_line(Vector2(-39, 0), Vector2(39, 0), Kit.INK, 13)
-	c.draw_line(Vector2(-37, 0), Vector2(37, 0), STRAW.lightened(0.12), 7)
-	for i in 7:
-		c.draw_line(Vector2(-33 + i * 11, -3), Vector2(-28 + i * 11, 3), STRAW.darkened(0.35), 2.0)
+	Kit.Art.put(c, "south", "basket_full" if full else "basket", Vector2(0, 40))
 	c.draw_set_transform(Vector2.ZERO)
 
 func _person(c: CanvasItem, h: Dictionary, i: int) -> void:
@@ -608,7 +585,7 @@ func _person(c: CanvasItem, h: Dictionary, i: int) -> void:
 			var spot := Vector2(h.x + h.dir * 74.0, h.y + 4.0)
 			Kit.shadow(c, spot, 84)
 			_heap(c, spot + Vector2(0, -36), n, 0.0)
-			_basket(c, spot + Vector2(0, -36), 0.0)
+			_basket(c, spot + Vector2(0, -36), 0.0, 0.0, n > 0)
 		else:   # the empty basket falls on the head, and a jay takes the seat
 			var fall := Kit.span(s.t, PLAY + 4, PLAY + 22)
 			var top := Vector2(h.x + h.dir * 8.0, h.y - 192.0 - 190.0 * (1.0 - Kit.ease_in(fall)) + sin(s.t * 0.09) * 1.5)
@@ -635,7 +612,7 @@ func _person(c: CanvasItem, h: Dictionary, i: int) -> void:
 		tilt = 0.25 * face
 	var wobble: float = sin(s.t * 0.17 + i) * (2.0 + n * 0.2) - s.dip[i] * 3.0
 	_heap(c, at, n, clampf(wobble, -9.0, 9.0))
-	_basket(c, at, s.dip[i], tilt)
+	_basket(c, at, s.dip[i], tilt, n > 0)
 	# the arm in front holds the rim
 	var skin := Color("d9a074")
 	var shoulder := Vector2(h.x + face * 8.0, h.y - h.z - 134.0 - step)
@@ -652,47 +629,20 @@ func _person(c: CanvasItem, h: Dictionary, i: int) -> void:
 			c.draw_line(d, d + Vector2(-face * 6.0, -8.0), Color("9be8ff"), 4)
 
 func _jay(c: CanvasItem, at: Vector2, dir: int, st: String, t: int, loot: int, k: float) -> void:
+	# the shared drawings: sitting, or the one with open wings; a small squash keeps the beat of the wings
 	var fly := st != "peck"
 	var flap := sin(t * (0.95 if st == "scared" else 0.5))
 	var nod := maxf(sin(t * 0.42), 0.0) if st == "peck" else 0.0
-	var tilt := -0.25 if fly else 0.0
+	var tilt := -0.25 if fly else 0.22 * nod
 	if st == "scared":
 		tilt = sin(t * 0.7) * 0.35
-	c.draw_set_transform(at + Vector2(0, -20 - (flap * 3.0 if fly else 0.0)), tilt * dir, Vector2(dir * k, k))
-	if not fly:
-		for x in [-3.0, 7.0]:
-			c.draw_line(Vector2(x, 8), Vector2(x + 2, 20), Kit.INK, 4)
-			c.draw_line(Vector2(x + 2, 20), Vector2(x + 9, 20), Kit.INK, 4)
-	if fly:   # far wing
-		Kit.limb(c, Vector2(2, -6), Vector2(-8, -8 - 36 * flap), 9, 5, BLUE.darkened(0.45), 2.5)
-	Kit.shape(c, PackedVector2Array([Vector2(-16, -4), Vector2(-52, -2 + flap * 3), Vector2(-54, 9 + flap * 3), Vector2(-14, 8)]), BLUE.darkened(0.2))
-	c.draw_line(Vector2(-18, 2), Vector2(-49, 3 + flap * 3), BLUE.lightened(0.3), 3)
-	Kit.shape(c, PackedVector2Array([Vector2(-22, -2), Vector2(-8, -13), Vector2(12, -12), Vector2(20, 0), Vector2(12, 12), Vector2(-8, 13)]), BLUE)
-	c.draw_line(Vector2(-14, -6), Vector2(4, -9), BLUE.lightened(0.4), 4)
-	var head := Vector2(20 + nod * 6, -12 + nod * 22)
-	Kit.shape(c, PackedVector2Array([Vector2(4, -8), head + Vector2(-10, -7), head + Vector2(6, 10), Vector2(16, 9)]), NIGHT, 2.0)
-	# the crest stands up when it is angry
-	var up := 12.0 if st == "scared" else 5.0
-	Kit.shape(c, PackedVector2Array([head + Vector2(-11, 0), head + Vector2(-15, -10 - up), head + Vector2(-5, -9), head + Vector2(-4, -13 - up), head + Vector2(6, -8), head + Vector2(8, 4)]), NIGHT, 2.0)
-	c.draw_circle(head, 12, Kit.INK)
-	c.draw_circle(head, 10.5, NIGHT.lightened(0.1))
-	var open := 7.0 if st == "scared" and t % 24 < 14 else 1.0
-	Kit.shape(c, PackedVector2Array([head + Vector2(8, -6), head + Vector2(25, -2 - open), head + Vector2(8, 0)]), Color("4b4e63"), 2.0)
-	Kit.shape(c, PackedVector2Array([head + Vector2(8, 1), head + Vector2(23, 0 + open), head + Vector2(7, 6)]), Color("383a4d"), 2.0)
-	c.draw_circle(head + Vector2(2, -2), 5.0, Color("fff3a0"))
-	c.draw_circle(head + Vector2(3.5, -1.5), 2.4, Kit.INK)
-	if st == "scared":
-		c.draw_line(head + Vector2(-5, -9), head + Vector2(8, -5), Kit.INK, 4)
+	var squash := Vector2(1.0 - 0.06 * flap, 1.0 + 0.14 * flap) if fly else Vector2.ONE
+	var angry := Color(1.25, 1.1, 1.1) if st == "scared" and t % 24 < 14 else Color.WHITE
+	c.draw_set_transform(at + Vector2(0, -20 - (flap * 3.0 if fly else 0.0)), tilt * dir, Vector2(dir * k * squash.x, k * squash.y))
 	if fly:
-		var tip := Vector2(-15, -6 - 42 * flap)
-		for i in 4:   # the long feathers trail behind the arm of the wing
-			var root := Vector2(0, -5).lerp(tip, 0.25 + i * 0.25)
-			var end := root + Vector2(-17 - i * 2, 5 - flap * 5.0)
-			c.draw_line(root, end, Kit.INK, 11)
-			c.draw_line(root, end, BLUE.darkened(0.1 * (i % 2)), 6)
-		Kit.limb(c, Vector2(0, -5), tip, 9, 5, BLUE.lightened(0.14), 2.5)
+		Kit.Art.put(c, "south", "jay_flying", Vector2(0, 30), angry)
 	else:
-		Kit.shape(c, PackedVector2Array([Vector2(8, -7), Vector2(-10, -8), Vector2(-27, 3), Vector2(-4, 7)]), BLUE.darkened(0.12), 2.5)
+		Kit.Art.put(c, "south", "jay", Vector2(0, 21), angry)
 	c.draw_set_transform(Vector2.ZERO)
 	for i in mini(loot, 3):
 		_seed(c, at + Vector2((-8 + i * 10) * dir, 4 + (i % 2) * 5), 1.2 + i * 0.4, 0.9)
