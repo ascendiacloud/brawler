@@ -82,3 +82,11 @@ fight with it runs from 9.3 to 18.9 s, it splits from 18.9 to 19.4 s and the che
 Make the macaw react to where it is hit (a hop on the claws, the head thrown back on the crest), let it fall earlier
 for a pair, give it a proud flap when time runs out, keep the score numbers clear of its head, and put a little
 something on the bare deck at the end (streamers, a broken crown).
+
+## Repairs (round 2)
+
+- Wings after a freeze (`piece.gd` 264, 270 to 273): the macaw now remembers the last drum it tried (`b.tried`) and lifts its
+  wings on the first tick of a fourth drum it has not tried yet, instead of only when `s.beat == 0`. A late start begins at
+  `s.beat`, so the flap still falls on the drums. Proof (script outside the repository, no buttons, a 5-tick freeze begun on each
+  of the 5 ticks before the drum, drums 28, 32 and 36, one and two players): wings opened 0 of 5 before, 5 of 5 after, at every drum.
+  In the two-player film the bot lands drum blows right before drums 16 and 24 (11.3 s and 16.3 s): the wings open both times.
