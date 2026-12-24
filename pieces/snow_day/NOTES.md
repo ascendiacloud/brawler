@@ -73,3 +73,7 @@ side (12 to 17 in the film); alone, over six seeds the bot player won four, the 
 
 A real throwing pose instead of the kit's punch, a short slide when someone is hit in the face, the bench boards as
 drawn planks with snow on each, and a bot that sometimes charges a full ball on purpose.
+
+## Repairs (nice to have)
+
+- Start closer (`piece.gd` 50 to 53): the two now start 500 px apart, under `FAR` (520), so a ball thrown from where you stand is never worth 3. Proof, 40 matches with a script outside the repository: two players who never walk and only throw, first hit worth 3 in 58 of 80 before, 0 of 80 after (all hits worth 3: 96 % before, 62 % after; the rest comes from being pushed back by each hit). Two bots: 13.7 % before, 13.9 % after.
