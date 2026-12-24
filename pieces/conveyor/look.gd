@@ -1,0 +1,404 @@
+extends "res://kit/piece.gd"
+## Everything the conveyor stage paints. Nothing here changes the state.
+const BELT_Y := 384.0
+const TOP := 50.0
+const MID := 480.0
+const ENDS := 122.0
+const WOOD := Color("e3b069")
+const RED := Color("e8263f")
+const CLOTH := Color("c9a877")
+const BEAN := Color("6b3320")
+const RUST := Color("d2562c")
+const STEEL := Color("7d86a8")
+const YELLOW := Color("ffc02e")
+
+static func _at(c: CanvasItem, p: Vector2, a := 0.0, k := Vector2.ONE) -> void:
+	c.draw_set_transform(p, a, k)
+
+static func _home(c: CanvasItem) -> void:
+	c.draw_set_transform(Vector2.ZERO)
+
+## The lamps of the sheds shine on the wet quay.
+static func wet_light(c: CanvasItem, s: Dictionary) -> void:
+	for side in 2:
+		var l: Dictionary = s.lamp[side]
+		if l.t > 0 and l.kind != "":
+			var col := Color("59f58a") if l.kind == "sack" else Color("ff4058")
+			var x := 40.0 if side == 0 else 920.0
+			for i in 3:
+				_at(c, Vector2(x, 412), 0.0, Vector2(1.0, 0.24))
+				c.draw_circle(Vector2.ZERO, 60.0 + i * 32.0, Color(col, 0.13))
+	_home(c)
+
+static func belt(c: CanvasItem, s: Dictionary, side: int, jolt: Vector2) -> void:
+	var a := 10.0 if side == 0 else MID + ENDS
+	var b := MID - ENDS if side == 0 else 950.0
+	var way := 1.0 if side == 0 else -1.0
+	var top := BELT_Y - TOP + jolt.y * 0.4
+	c.draw_rect(Rect2(a, BELT_Y + 2, b - a, 13), Color(0.08, 0.03, 0.12, 0.36))
+	for i in 4:   # trestles
+		var x := lerpf(a + 24, b - 24, i / 3.0)
+		for k: float in [-9.0, 9.0]:
+			c.draw_line(Vector2(x + k * 0.4, top + 20), Vector2(x + k, BELT_Y + 10), Kit.INK, 10)
+			c.draw_line(Vector2(x + k * 0.4, top + 20), Vector2(x + k, BELT_Y + 9), RUST.darkened(0.25), 5)
+	# the far rail, the rubber seen from above, the near edge
+	c.draw_rect(Rect2(a - 4, top - 11, b - a + 8, 38), Kit.INK)
+	c.draw_rect(Rect2(a, top - 8, b - a, 15), Color("3b3850"))
+	var run := fposmod(float(s.roll) * way, 26.0)
+	var x := a + run
+	while x < b - 3:
+		c.draw_line(Vector2(x, top - 8), Vector2(minf(x + 5.0, b), top + 7), Color("6d698c"), 3)
+		x += 26.0
+	c.draw_line(Vector2(a, top - 7), Vector2(b, top - 7), Color("77729b"), 2)
+	# side of the rubber with its cleats, then rollers under it
+	c.draw_rect(Rect2(a, top + 7, b - a, 5), Color("25222f"))
+	x = a + run
+	while x < b - 6:
+		c.draw_rect(Rect2(x, top + 7, 8, 5), Color("8b86ad"))
+		x += 26.0
+	c.draw_rect(Rect2(a, top + 12, b - a, 13), RUST.darkened(0.12))
+	c.draw_line(Vector2(a, top + 13), Vector2(b, top + 13), RUST.lightened(0.35), 2)
+	x = a + 19.0
+	while x < b - 4:
+		roller(c, Vector2(x, top + 18), 8.0, float(s.roll) * way / 8.0)
+		x += 38.0
+	var tip := Vector2(b if side == 0 else a, top + 8)
+	c.draw_circle(tip, 19, Kit.INK)
+	c.draw_circle(tip, 16, Color("3b3850"))
+	for i in 5:   # cleats go round the drum
+		var q := (float(s.roll) * way / 16.0) + TAU * i / 5.0
+		c.draw_line(tip + Vector2(cos(q), sin(q)) * 12, tip + Vector2(cos(q), sin(q)) * 17, Color("8b86ad"), 4)
+	roller(c, tip, 10.0, float(s.roll) * way / 16.0)
+
+static func roller(c: CanvasItem, at: Vector2, r: float, turn: float) -> void:
+	c.draw_circle(at, r + 2, Kit.INK)
+	c.draw_circle(at, r, STEEL)
+	var d := Vector2(cos(turn), sin(turn)) * r
+	c.draw_line(at - d, at + d, Color("3f4566"), 3)
+	c.draw_line(at - d.orthogonal(), at + d.orthogonal(), Color("3f4566"), 3)
+	c.draw_circle(at + Vector2(-0.3, -0.4) * r, r * 0.28, Color("d8def2"))
+
+## The loading shed: things come out through rubber strips, the lamp says what.
+static func shed(c: CanvasItem, s: Dictionary, side: int, jolt: Vector2) -> void:
+	var f := 1.0 if side == 0 else -1.0
+	_at(c, Vector2(0.0 if side == 0 else 960.0, 0.0) + jolt * 0.3, 0.0, Vector2(f, 1))
+	var body := PackedVector2Array([Vector2(-20, 236), Vector2(62, 236), Vector2(62, 398), Vector2(-20, 398)])
+	Kit.shape(c, body, Color("2f7f86"))
+	for i in 5:
+		c.draw_line(Vector2(6 + i * 11, 242), Vector2(6 + i * 11, 392), Color("226069"), 4)
+		c.draw_line(Vector2(3 + i * 11, 242), Vector2(3 + i * 11, 392), Color("4fa7a6"), 1.5)
+	Kit.shape(c, PackedVector2Array([Vector2(-20, 214), Vector2(48, 214), Vector2(76, 238), Vector2(-20, 238)]), RUST)
+	c.draw_line(Vector2(-10, 218), Vector2(46, 218), RUST.lightened(0.4), 3)
+	c.draw_rect(Rect2(38, 256, 27, 82), Color("120c1c"))
+	var push := 0.0
+	for k in s.things:
+		var d: float = k.x if side == 0 else 960.0 - k.x
+		if k.side == side and d < 110.0:
+			push = maxf(push, Kit.swell(Kit.span(d, 28, 110)))
+	for i in 4:
+		var y0 := 258.0
+		var sway := push * (17.0 - i * 2.0) + sin(s.t * 0.11 + i) * 1.2
+		c.draw_polyline(PackedVector2Array([Vector2(42 + i * 7, y0), Vector2(43 + i * 7 + sway * 0.5, y0 + 34), Vector2(43 + i * 7 + sway, y0 + 66 - push * 10)]), Color("d9a13a") if i % 2 == 0 else Color("a8752a"), 7)
+	c.draw_rect(Rect2(36, 250, 31, 8), Kit.INK)
+	# lamp
+	var l: Dictionary = s.lamp[side]
+	var on: bool = l.t > 0 and (l.t / 5) % 3 != 0
+	var col := Color("463f58")
+	if on:
+		col = Color("59f58a") if l.kind == "sack" else Color("ff4058")
+	if s.siren > 0 and (s.siren / 6) % 2 == 0:
+		col = YELLOW
+	if col != Color("463f58"):
+		for i in 3:
+			c.draw_circle(Vector2(50, 200), 26.0 + i * 13.0, Color(col, 0.17))
+	c.draw_rect(Rect2(38, 208, 24, 8), Kit.INK)
+	Kit.disc(c, Vector2(50, 198), 13, col)
+	_home(c)
+
+static func thing(c: CanvasItem, k: Dictionary, foot: Vector2, turn: float, t: int) -> void:
+	if k.kind == "sack":
+		sack(c, foot, turn, float(k.wob), int(k.grain), int(k.torn), int(k.hit) > 3)
+	else:
+		crate(c, foot, turn, 62.0, int(k.grain), k.kind == "strap", int(k.hit) > 3, 1 if k.kind == "strap" and k.hp < 2 else 0, t)
+
+static func crate(c: CanvasItem, foot: Vector2, turn: float, size: float, grain: int, strap: bool, flash: bool, cracks: int, _t: int, squash := 0.0) -> void:
+	_at(c, foot, turn, Vector2(size / 62.0 * (1.0 + squash), size / 62.0 * (1.0 - squash)))
+	var col := WOOD.darkened(0.1 * Kit.noise(grain))
+	# lid seen a little from above, then the front
+	Kit.shape(c, PackedVector2Array([Vector2(-25, -66), Vector2(25, -66), Vector2(31, -57), Vector2(-31, -57)]), col.lightened(0.3))
+	Kit.box(c, Rect2(-31, -58, 62, 57), col.darkened(0.42))
+	for i in 4:
+		var x := -29.0 + i * 14.7
+		var tone := col.darkened(0.13 * Kit.noise(grain + i * 7))
+		c.draw_rect(Rect2(x, -56, 13.4, 53), tone)
+		c.draw_line(Vector2(x + 4 + 5 * Kit.noise(grain + i), -53), Vector2(x + 3 + 6 * Kit.noise(grain + i + 3), -8), tone.darkened(0.2), 1.5)
+	for y: float in [-57.0, -11.0]:
+		c.draw_rect(Rect2(-31, y, 62, 10), col.lightened(0.14))
+		c.draw_line(Vector2(-31, y + 10), Vector2(31, y + 10), Kit.INK, 2)
+		for x: float in [-26.0, 26.0]:
+			c.draw_circle(Vector2(x, y + 5), 1.8, Kit.INK)
+	# the mark: thick, brushed, on every crate that must break
+	for q in [[Vector2(-19, -47), Vector2(18, -12)], [Vector2(19, -48), Vector2(-18, -11)]]:
+		c.draw_line(q[0], q[1], Color("5a0c22"), 15)
+	for q in [[Vector2(-19, -47), Vector2(18, -12)], [Vector2(19, -48), Vector2(-18, -11)]]:
+		c.draw_line(q[0], q[1], RED, 10)
+	c.draw_line(Vector2(-16, -46), Vector2(-3, -34), Color("ff8a8f"), 2.5)
+	c.draw_line(Vector2(-10, -19), Vector2(-10, -7), RED, 3)
+	if strap:
+		for x: float in [-23.0, 23.0]:
+			c.draw_rect(Rect2(x - 5, -61, 10, 61), Kit.INK)
+			c.draw_rect(Rect2(x - 3, -61, 6, 60), Color("9fb0d8"))
+			c.draw_rect(Rect2(x - 3, -40, 6, 8), Color("e9f0ff"))
+	for i in cracks * 2:
+		var a := Vector2(-16 + 28 * Kit.noise(grain + i * 3), -54 + 24 * Kit.noise(grain + i * 5))
+		c.draw_polyline(PackedVector2Array([a, a + Vector2(8, 8), a + Vector2(2, 15), a + Vector2(12, 25)]), Kit.INK, 3)
+	if flash:
+		c.draw_rect(Rect2(-31, -61, 62, 61), Color(1, 1, 1, 0.8))
+	_home(c)
+
+## Burlap full of beans: it sags at the sides, the top arrives after the bottom.
+static func sack(c: CanvasItem, foot: Vector2, turn: float, wob: float, grain: int, torn: int, flash: bool) -> void:
+	var empty := Kit.ease_io(Kit.span(torn, 4, 60))
+	var h := 47.0 * (1.0 - 0.68 * empty) * (1.0 - wob * 0.8)
+	var w := 34.0 * (1.0 + wob * 0.7) * (1.0 + 0.08 * empty)
+	var lean := wob * 34.0
+	_at(c, foot, turn)
+	var pts := PackedVector2Array([Vector2(-w * 0.86, -1), Vector2(-w * 1.04, -h * 0.28), Vector2(-w * 0.94 + lean * 0.4, -h * 0.66),
+		Vector2(-w * 0.86 + lean, -h * 1.06), Vector2(-w * 0.62 + lean, -h * 0.93), Vector2(lean * 0.8, -h * 0.98 + 3.0 * empty), Vector2(w * 0.62 + lean, -h * 0.93),
+		Vector2(w * 0.88 + lean, -h * 1.07), Vector2(w * 0.95 + lean * 0.4, -h * 0.64), Vector2(w * 1.05, -h * 0.27), Vector2(w * 0.86, -1)])
+	var col := CLOTH.lightened(0.12 * Kit.noise(grain))
+	c.draw_colored_polygon(pts, col)
+	c.draw_colored_polygon(PackedVector2Array([pts[0], pts[1], Vector2(-w * 0.6, -h * 0.22), Vector2(w * 0.55, -h * 0.2), pts[9], pts[10]]), col.darkened(0.24))
+	c.draw_colored_polygon(PackedVector2Array([pts[3], pts[4], pts[5], pts[6], Vector2(w * 0.5 + lean * 0.7, -h * 0.72), Vector2(-w * 0.55 + lean * 0.7, -h * 0.7)]), col.lightened(0.25))
+	for i in 4:   # weave
+		var y := -h * (0.2 + 0.18 * i)
+		c.draw_line(Vector2(-w * 0.86 + lean * 0.2 * i, y), Vector2(w * 0.86 + lean * 0.2 * i, y + 1.5), Color(0.35, 0.2, 0.1, 0.2), 1.5)
+	c.draw_line(Vector2(-w * 0.64 + lean * 0.8, -h * 0.8), Vector2(w * 0.64 + lean * 0.8, -h * 0.8), Color("7a4c2a"), 2)
+	for i in 6:
+		var x := lerpf(-w * 0.58, w * 0.58, i / 5.0) + lean * 0.8
+		c.draw_line(Vector2(x - 2, -h * 0.87), Vector2(x + 2, -h * 0.74), Color("7a4c2a"), 2)
+	if empty < 0.5:   # a green stencil: one big bean
+		bean(c, Vector2(lean * 0.45, -h * 0.42), 10.5, 0.5, Color("2f7a4a"), Color("c9e6a8"))
+	pts.append(pts[0])
+	c.draw_polyline(pts, Kit.INK, 3)
+	if torn > 0:
+		var u := 1.0 - Kit.span(torn, 40, 75)
+		c.draw_colored_polygon(PackedVector2Array([Vector2(-15, -h * 0.55), Vector2(-4, -h * 0.36), Vector2(13, -h * 0.52), Vector2(9, -h * 0.12), Vector2(-9, -h * 0.1)]), BEAN.darkened(0.35))
+		for i in 6:
+			if u > 0.0:
+				c.draw_circle(Vector2(-10 + i * 4, -h * 0.16 + (i % 2) * 5), 4.0 * u + 0.5, BEAN.lightened(0.12 * (i % 3)))
+	if flash:
+		c.draw_colored_polygon(pts.slice(0, 11), Color(1, 1, 1, 0.75))
+	_home(c)
+
+static func bean(c: CanvasItem, at: Vector2, r: float, turn: float, col: Color, line: Color) -> void:
+	var pts := PackedVector2Array()
+	for i in 10:
+		var a := TAU * i / 10.0
+		pts.append(at + Vector2(cos(a) * r, sin(a) * r * 0.68).rotated(turn))
+	c.draw_colored_polygon(pts, col)
+	var d := Vector2(r * 0.8, 0).rotated(turn)
+	var n := d.orthogonal() * 0.22
+	c.draw_polyline(PackedVector2Array([at - d, at - d * 0.3 + n, at + d * 0.3 - n, at + d]), line, maxf(r * 0.2, 1.2))
+
+static func _slats(c: CanvasItem, at: Vector2) -> void:
+	for i in 3:
+		Kit.box(c, Rect2(at.x - 92 + i * 76, at.y - 9, 32, 9), WOOD.darkened(0.45), 2)
+	Kit.box(c, Rect2(at.x - 97, at.y - 15, 194, 7), WOOD.darkened(0.16), 2)
+	c.draw_line(Vector2(at.x - 95, at.y - 14), Vector2(at.x + 95, at.y - 14), WOOD.lightened(0.25), 2)
+
+const SLOTS := [[-66, 0], [-22, 0], [22, 0], [66, 0], [-44, 1], [0, 1], [44, 1], [0, 2]]
+
+static func pallet(c: CanvasItem, s: Dictionary, jolt: Vector2) -> void:
+	Kit.shadow(c, Vector2(MID, BELT_Y + 5), 226)
+	var at := Vector2(MID, BELT_Y + 8) + jolt * 0.4
+	_slats(c, at)
+	for i in s.pile.size():
+		_piled(c, at + Vector2(SLOTS[i][0], -16 - SLOTS[i][1] * 30), float(s.pile[i]), i)
+	var t: float = s.lift.t
+	if t < 110.0:   # the crane takes the full pallet: slings tighten, a jerk, then up it goes
+		var go := Kit.span(t, 22, 100)
+		var up := 5.0 * Kit.swell(Kit.span(t, 14, 26)) + 560.0 * go * go
+		var base := at + Vector2(sin(t * 0.09) * 9.0 * go, -up)
+		var hook := base + Vector2(0, lerpf(-480.0, -196.0, Kit.ease_out(Kit.span(t, 0, 14))))
+		for x: float in [-94.0, 94.0]:
+			c.draw_line(hook, base + Vector2(x, -6), Kit.INK, 7)
+			c.draw_line(hook, base + Vector2(x, -6), Color("efe3b0"), 3)
+		c.draw_line(hook, Vector2(hook.x * 0.5 + MID * 0.5, -10), Kit.INK, 6)
+		_slats(c, base)
+		for i in s.lift.n:
+			_piled(c, base + Vector2(SLOTS[i][0], -16 - SLOTS[i][1] * 30), 0.05 * sin(t * 0.4 + i), i)
+		Kit.box(c, Rect2(hook.x - 15, hook.y - 26, 30, 24), YELLOW)
+		c.draw_arc(hook + Vector2(0, 8), 9, -0.6, PI, 10, Kit.INK, 8)
+		c.draw_arc(hook + Vector2(0, 8), 9, -0.6, PI, 10, STEEL.lightened(0.4), 4)
+
+static func _piled(c: CanvasItem, foot: Vector2, squash: float, i: int) -> void:
+	_at(c, foot)
+	var w := 25.0 * (1.0 + squash * 0.35)
+	var h := 32.0 * (1.0 - squash)
+	var col := CLOTH.lightened(0.1 * Kit.noise(i * 7 + 2))
+	var pts := PackedVector2Array([Vector2(-w * 0.85, 0), Vector2(-w * 1.08, -h * 0.4), Vector2(-w * 0.92, -h * 0.98), Vector2(-w * 0.5, -h * 0.92), Vector2(w * 0.5, -h * 0.94),
+		Vector2(w * 0.95, -h), Vector2(w * 1.08, -h * 0.4), Vector2(w * 0.85, 0)])
+	c.draw_colored_polygon(pts, col)
+	c.draw_colored_polygon(PackedVector2Array([pts[0], pts[1], Vector2(0, -h * 0.25), pts[6], pts[7]]), col.darkened(0.22))
+	c.draw_line(Vector2(-w * 0.7, -h * 0.8), Vector2(w * 0.7, -h * 0.8), Color("7a4c2a"), 2)
+	bean(c, Vector2(0, -h * 0.44), 7, 0.5, Color("2f7a4a"), Color("c9e6a8"))
+	pts.append(pts[0])
+	c.draw_polyline(pts, Kit.INK, 2.5)
+	_home(c)
+
+## Ten clean ones in a row: ten beans that light up.
+static func streak(c: CanvasItem, s: Dictionary) -> void:
+	var full: bool = s.ten > 0
+	for i in 10:
+		var at := Vector2(MID - 99 + i * 22, 66)
+		var lit: bool = i < s.streak or full and (int(s.ten) / 4 + i) % 3 != 0
+		if full:
+			at.y -= 7.0 * absf(sin(s.ten * 0.2 + i * 0.5))
+		var r := 9.5 if lit else 7.5
+		bean(c, at, r + 2.5, -0.9, Kit.INK, Kit.INK)
+		bean(c, at, r, -0.9, YELLOW if lit else Color("4b3a55"), Color("8a4a12") if lit else Color("2c2036"))
+
+static func double(c: CanvasItem, s: Dictionary, foot: Vector2, jolt: Vector2) -> void:
+	var l: Dictionary = s.load
+	var t: float = s.t - s.over
+	if l.hp.is_empty():
+		cup(c, foot, t, s.t)
+		return
+	Kit.shadow(c, Vector2(foot.x, 430), 150)
+	var full: Array = [5, 7] if s.players == 1 else [8, 11]
+	var push := Vector2(l.push, 0)
+	var q: float = l.squash
+	var flash: bool = l.hit > 3
+	var low_hp: int = l.hp[l.hp.size() - 1]
+	var both: bool = l.hp.size() == 2
+	crate(c, foot + (Vector2.ZERO if both else push + jolt * 0.5), 0.0 if both else push.x * 0.004, 106.0, 31, true, flash and not both, int(3.4 * (1.0 - float(low_hp) / full[1])), s.t, q)
+	if both:
+		crate(c, foot + Vector2(0, -106.0 * (1.0 - q)) + push + jolt * 0.5, push.x * 0.007, 96.0, 77, true, flash, int(3.4 * (1.0 - float(l.hp[0]) / full[0])), s.t, q)
+
+## The prize: a cup of coffee as tall as a door.
+static func cup(c: CanvasItem, foot: Vector2, t: float, clock: int) -> void:
+	var u := Kit.overshoot(Kit.span(t, 0, 20))
+	if u <= 0.02:
+		return
+	Kit.shadow(c, foot, 190)
+	for i in 12:   # rays
+		var a := TAU * i / 12.0 + clock * 0.012
+		var from := foot + Vector2(0, -70)
+		var side := Vector2(cos(a), sin(a)).orthogonal() * 15
+		var far := from + Vector2(cos(a), sin(a)) * 210.0 * u
+		c.draw_colored_polygon(PackedVector2Array([from, far + side, far - side]), Color(1.0, 0.85, 0.35, 0.3 * (1.0 - Kit.span(t, 120, 165) * 0.6)))
+	_at(c, foot, 0.0, Vector2(2.0 - u if u > 1.0 else 1.0, u))
+	c.draw_set_transform(foot + Vector2(0, -7), 0.0, Vector2(1.0, 0.24))
+	c.draw_circle(Vector2.ZERO, 90, Kit.INK)
+	c.draw_circle(Vector2(0, -8), 85, Color("fff3dc"))
+	c.draw_circle(Vector2(0, -8), 60, Color("d9bfa6"))
+	_at(c, foot, 0.0, Vector2(1.0, u))
+	c.draw_arc(Vector2(66, -76), 25, -PI * 0.55, PI * 0.6, 16, Kit.INK, 19)
+	c.draw_arc(Vector2(66, -76), 25, -PI * 0.55, PI * 0.6, 16, Color("ffe9c6"), 12)
+	Kit.shape(c, PackedVector2Array([Vector2(-72, -124), Vector2(72, -124), Vector2(66, -72), Vector2(48, -32), Vector2(30, -14), Vector2(-30, -14), Vector2(-48, -32), Vector2(-66, -72)]), Color("fff3dc"), 4)
+	c.draw_colored_polygon(PackedVector2Array([Vector2(36, -122), Vector2(70, -122), Vector2(64, -72), Vector2(46, -33), Vector2(29, -16), Vector2(8, -16), Vector2(34, -60)]), Color("e3c4a4"))
+	bean(c, Vector2(-8, -68), 27, 0.5, Color("b8432f"), Color("fff3dc"))
+	c.draw_set_transform(foot + Vector2(0, -124 * u), 0.0, Vector2(1.0, 0.24))
+	c.draw_circle(Vector2.ZERO, 76, Kit.INK)
+	c.draw_circle(Vector2.ZERO, 71, Color("fff9ec"))
+	c.draw_circle(Vector2(0, 8), 62, Color("4a2114"))
+	c.draw_circle(Vector2(-12, 14), 38, Color("8a4a26"))
+	_home(c)
+	for i in 3:
+		var line := PackedVector2Array()
+		var thin := Kit.span(t, 14 + i * 5, 44 + i * 5)
+		for k in 9:
+			var v := k / 8.0
+			line.append(foot + Vector2((i - 1) * 32 + sin(v * 6.0 - clock * 0.09 + i * 2.0) * (4.0 + 12.0 * v), -132 - v * (74.0 + 16.0 * (i % 2)) * thin))
+		if thin > 0.05:
+			c.draw_polyline(line, Color(1, 0.97, 0.9, 0.3), 15)
+			c.draw_polyline(line, Color(1, 1, 1, 0.75), 6)
+
+static func forklift(c: CanvasItem, foot: Vector2, up: float, t: int) -> void:
+	var f := foot
+	var hum := Vector2(0, sin(t * 1.3) * 1.2)
+	Kit.shadow(c, f + Vector2(28, 0), 210)
+	# mast and forks (it looks left)
+	c.draw_line(f + Vector2(-64, -8), f + Vector2(-60, -178), Kit.INK, 17)
+	c.draw_line(f + Vector2(-64, -8), f + Vector2(-60, -178), STEEL.darkened(0.2), 10)
+	c.draw_line(f + Vector2(-66, -20), f + Vector2(-63, -172), STEEL.lightened(0.35), 3)
+	Kit.box(c, Rect2(f.x - 82, f.y - 52 - up, 16, 48), STEEL.darkened(0.35))
+	Kit.box(c, Rect2(f.x - 184, f.y - 7 - up, 104, 5), STEEL.lightened(0.2), 2)
+	var o := f + hum
+	# driver: cap, arms on the wheel
+	Kit.limb(c, o + Vector2(28, -78), o + Vector2(22, -112), 15, 17, Color("3f63b8"))
+	Kit.disc(c, o + Vector2(17, -138), 14, Color("a86d49"))
+	Kit.shape(c, PackedVector2Array([o + Vector2(-6, -143), o + Vector2(2, -154), o + Vector2(14, -160), o + Vector2(28, -156), o + Vector2(33, -143)]), YELLOW)
+	c.draw_line(o + Vector2(12, -90), o + Vector2(-20, -104), Kit.INK, 7)
+	Kit.limb(c, o + Vector2(20, -112), o + Vector2(-14, -101), 7, 6, Color("3f63b8"))
+	# body with its heavy tail
+	Kit.shape(c, PackedVector2Array([o + Vector2(-54, -20), o + Vector2(-54, -62), o + Vector2(-28, -70), o + Vector2(2, -52), o + Vector2(20, -52), o + Vector2(28, -88), o + Vector2(94, -84), o + Vector2(110, -62), o + Vector2(110, -20)]), YELLOW)
+	c.draw_colored_polygon(PackedVector2Array([o + Vector2(-52, -22), o + Vector2(-52, -36), o + Vector2(108, -40), o + Vector2(108, -22)]), Color("d9851f"))
+	c.draw_line(o + Vector2(34, -83), o + Vector2(90, -79), Color("fff0a8"), 4)
+	for i in 5:
+		c.draw_line(o + Vector2(60 + i * 10, -36), o + Vector2(68 + i * 10, -62), Kit.INK, 5)
+	# cage and turning light
+	for q in [[Vector2(-34, -66), Vector2(-22, -180)], [Vector2(74, -86), Vector2(62, -180)], [Vector2(-28, -180), Vector2(68, -180)]]:
+		c.draw_line(o + q[0], o + q[1], Kit.INK, 11)
+		c.draw_line(o + q[0], o + q[1], Color("4a4560"), 5)
+	var blink := (t / 8) % 2 == 0
+	if blink:
+		c.draw_circle(o + Vector2(20, -192), 34, Color(1.0, 0.6, 0.15, 0.3))
+	Kit.disc(c, o + Vector2(20, -191), 9, Color("ff9a2e") if blink else Color("8a4420"))
+	for x: float in [-30.0, 78.0]:
+		var r := 23.0 if x < 0.0 else 19.0
+		var hub := f + Vector2(x, -r + 2)
+		c.draw_circle(hub, r + 3, Kit.INK)
+		c.draw_circle(hub, r, Color("3a3548"))
+		roller(c, hub, r * 0.5, f.x / r)
+
+static func bit(c: CanvasItem, b: Dictionary) -> void:
+	var fade := 1.0 - Kit.span(b.t, 72, 95)
+	var at := Vector2(b.x, b.y - b.z)
+	match b.kind:
+		"bean":
+			if b.z < 40.0:
+				c.draw_line(Vector2(b.x - 4, b.y + 1), Vector2(b.x + 4, b.y + 1), Color(0.08, 0.03, 0.12, 0.35 * fade), 3)
+			c.draw_circle(at, b.size + 1.5, Color(Kit.INK, fade))
+			c.draw_circle(at, b.size, Color("8a4a2a", fade))
+			var d := Vector2(b.size * 0.9, 0).rotated(b.a)
+			c.draw_line(at - d, at + d, Color("3d1a12", fade), 1.5)
+		"plank":
+			Kit.shadow(c, Vector2(b.x, b.y), b.size, b.z + 200.0 * (1.0 - fade))
+			_at(c, at, b.a)
+			var half: float = b.size * 0.5
+			var pts := PackedVector2Array([Vector2(-half, -4), Vector2(half - 5, -5), Vector2(half, -1), Vector2(half - 4, 1), Vector2(half + 1, 4), Vector2(-half + 3, 5), Vector2(-half - 2, 1)])
+			c.draw_colored_polygon(pts, Color(WOOD, fade))
+			if b.red:
+				c.draw_rect(Rect2(-half * 0.4, -4.5, half * 0.9, 8.5), Color(RED, fade))
+			pts.append(pts[0])
+			c.draw_polyline(pts, Color(Kit.INK, fade), 2.5)
+			_home(c)
+		"straw":
+			var d := Vector2(b.size * 0.5, 0).rotated(b.a)
+			c.draw_line(at - d, at + d, Color("8a5a1c", fade), 4)
+			c.draw_line(at - d, at + d, Color("ffe38a", fade), 2)
+		"cloth":
+			_at(c, at, sin(b.t * 0.1) * 0.2)
+			Kit.shape(c, PackedVector2Array([Vector2(-26, 0), Vector2(-18, -9), Vector2(2, -5), Vector2(19, -10), Vector2(27, 0)]), Color(CLOTH.darkened(0.15), 1.0), 2.5)
+			_home(c)
+		"dust":
+			var u := Kit.span(b.t, 0, 30)
+			c.draw_circle(at, b.size * (0.6 + 0.8 * u), Color(0.85, 0.78, 0.86, 0.5 * (1.0 - u)))
+
+static func pop(c: CanvasItem, p: Dictionary) -> void:
+	var at := Vector2(p.x, p.y)
+	if p.size > 0.0:
+		Kit.burst(c, at, p.t, p.size, Color("ffcf4a") if not p.bad else Color("b56a3c"), int(p.x))
+	if p.bad:   # a puff of breath instead of a number
+		var u := Kit.span(p.t, 4, 40)
+		if u < 1.0:
+			var q := at + Vector2(0, -34 - 26 * Kit.ease_out(u))
+			for k in [[Vector2(-10, -10), Vector2(10, 10)], [Vector2(10, -10), Vector2(-10, 10)]]:
+				c.draw_line(q + k[0], q + k[1], Kit.INK, 11)
+			for k in [[Vector2(-10, -10), Vector2(10, 10)], [Vector2(10, -10), Vector2(-10, 10)]]:
+				c.draw_line(q + k[0], q + k[1], Color("a99bc4"), 5)
+	if p.n > 0:
+		var up := Kit.ease_out(Kit.span(p.t, 0, 16))
+		Kit.text(c, str(p.n), at + Vector2(0, -26 - 32 * up), 20 if p.n < 100 else 24 if p.n < 300 else 38, Color(1, 1, 1, 1.0 - Kit.span(p.t, 38, 50)))
