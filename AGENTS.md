@@ -92,6 +92,16 @@ people laugh. A child who never saw it wins sometimes; a good player wins most o
 small, human mistakes, so the film shows a real match. With one player, move the rival inside `tick` with `rand_int`, and keep
 his points in `s.rival`. Put `"versus": true` in `info()`: the stage then shows one score for each side, in the colour of the fighter. Fighters of the kit have a few poses only: draw what else you need on top or instead, by code.
 
+**Three and four friends.** Add `"players": 4` to `info()` (or 3): the largest number the piece takes. Without it nothing changes: one or two. Then:
+
+- `s.players`, `s.heroes`, `s.score` and `inputs` have one place for each player, and `Hero.CLOTH` and `Hero.TRIM` one colour for each. Write `for i in s.players`, never `1 - i` for "the other one".
+- `check` plays the piece with 1, 2, 3 and 4, with random buttons too, and then 24 games with the bot on every place: each place must win at least once.
+- `film <id> 3` and `film <id> 4`. The keys for `play` are at the top of `kit/stage.gd`.
+- In a game of two against two, both partners get the same points in `s.score`, and a ring on the floor shows who belongs together.
+- Fair places: if one starting place is better than another, turn the places with `rand_int` in `start()`. When two blows meet on one tick, see all of them first and only then let them land, or the first number in the loop always wins. The bot takes its character from a wide random number, never from the number of the player. Two fighters may not stand on the same point: one would hide the other. All of this is in the example.
+- Keep each fighter in **one** list only. The same dictionary in two lists becomes two fighters after `restore`.
+- The worked example is `pieces/_example_party`: the same game for 1, 2, 3 and 4, in one file.
+
 ## A weather
 
 `draw()` goes behind the fighters, `draw_front()` before them. Use `view_x` to scroll far things slowly and near things

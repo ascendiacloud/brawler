@@ -72,6 +72,25 @@ Forty-two pull requests arrived. Every line was read, and each piece is tested b
 | [book_towers](book_towers.md): the book fair | Porto Alegre |
 | [giant_cake](giant_cake.md): the giant cake | Salvador |
 
+**8. Party games for three and four friends, the most wanted of all:** [party_four](party_four.md). The kit now takes up to four players. Twelve games, one small pull request each, with a table that says how each one is played with three and with four. `git fetch kit` first: `check`, `film` and the example `pieces/_example_party` are new.
+
+**9. Twelve new party games, for 2, 3 and 4 friends.** All of them follow the example `pieces/_example_party`. Begin with the one that makes you laugh.
+
+| card | city |
+|---|---|
+| [hot_coconut](hot_coconut.md): the hissing coconut | Fortaleza |
+| [frescobol](frescobol.md): do not drop it | Rio |
+| [statues](statues.md): statues | Salvador |
+| [tube_chairs](tube_chairs.md): the last seat | Curitiba |
+| [paper_boats](paper_boats.md): paper boats | Porto Alegre |
+| [bumper_cars](bumper_cars.md): bumper cars | Porto Alegre |
+| [runaway_chicken](runaway_chicken.md): the runaway chicken | Salvador |
+| [stilts](stilts.md): on stilts | Rio |
+| [photo_booth](photo_booth.md): the photo booth | Curitiba |
+| [fishing_stall](fishing_stall.md): the fishing stall | Fortaleza |
+| [domino_slam](domino_slam.md): the domino table | Santos |
+| [foosball](foosball.md): table football | Santos |
+
 `git fetch kit` before each round.
 
 ---
