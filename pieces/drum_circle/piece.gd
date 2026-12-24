@@ -5,8 +5,8 @@ extends "res://kit/piece.gd"
 ## It says when, never what: what to play was heard, and seen on the other body, a moment ago.
 ##
 ## Storyboard
-##  0 s    the pandeiro is thrown to the left drummer. He invents two beats: the drum he strikes flares in its colour.
-##  2 s    it flies to the right drummer: the same two beats, and one of his own. Then left again, with four; up to seven.
+##  0 s    the pandeiro is thrown to one drummer, chosen by lot. He invents two beats: the drum he strikes flares in its colour.
+##  2 s    it flies to the other drummer: the same two beats, and one of his own. Then back again, with four; up to seven.
 ##         Right beat: the skin sinks and springs back, sparks, a clap from the crowd. Whole phrase right: the crowd leaps
 ##         and new people walk in. Wrong beat: the drum breaks wind, a green puff; the drummer looks away and whistles,
 ##         the other one bends over laughing.
@@ -34,6 +34,7 @@ func info() -> Dictionary:
 
 func start() -> void:
 	s.turn = 0
+	s.first = rand_int(0, 1)   # who opens: the second drummer copies more (3, 5, 7 against 2, 4, 6), so the lot decides
 	s.tt = 0
 	s.phrase = []
 	s.rival = 0
@@ -73,7 +74,7 @@ func _when(j: int) -> int:
 	return at
 
 func _plays(i: int) -> bool:
-	return s.over < 0 and (s.turn == LAST or s.turn % 2 == i)
+	return s.over < 0 and (s.turn == LAST or (s.turn + s.first) % 2 == i)
 
 func _open(j: int) -> bool:     # a beat that may be anything
 	return j >= s.phrase.size()
