@@ -1,21 +1,20 @@
 extends "res://kit/boss.gd"
 ## CURUPIRA, in the park of Curitiba. STORYBOARD
-## My own look for the red-haired guardian: small, wiry, green as moss, a forest thing and no man: a collar of araucaria needles, a kilt of bark,
-## a spear cut from a branch. His hair is a fire that is alive. His feet are big and point BACKWARD, in every pose.
+## The body is the kit's shared drawing (art/bosses/curupira): hair of fire, clothes of leaves, feet turned backward, a clean face,
+## no spear. The code still draws the footprints, the roots' timing, the nuts, the jays' flight, the dust and the leaves.
 ## 0.0-2.5 s  An empty street. Footprints walk in from the right, one by one, their toes pointing the wrong way. Leaves spin up,
-##            he is standing there, and his hair catches fire with a thump.
-## Fight      He never walks: he hops, leaves prints, and vaults over your head on the spear.
-##   spear    leans far back with the spear drawn, then one long thrust (guard)
-##   root     lifts one heel high, stamps; a line of roots runs along the street (jump)
+##            and he is standing there.
+## Fight      He never walks: he hops, leaves prints, and vaults over your head.
+##   spear    (the old name) winds back, then one long open-hand blow; a gust of leaves shows how far it reaches (guard)
+##   root     both hands on the ground, a push; a line of roots runs along the street (jump)
 ##   ambush   the false trail. He turns to leaves; prints march one way; a bush shakes at that end. He comes from the HEELS' end:
-##            a second bush grows there with two eyes in it, then he shoots out low (step to another lane)
-##   nuts     from phase 2: winds up like a pitcher, pine nuts fall and sprout (guard)
+##            a second bush grows there with two eyes in it, then he slides out low, the leg along the floor (step to another lane)
+##   nuts     from phase 2: winds up and throws, pine nuts and a cone fall and sprout (guard)
 ##   birds    from phase 2: two fingers in the mouth, a whistle; blue jays dive on the marked spots (step away)
-##   wake     phase 3: spear planted, the forest answers: great roots break the street in turns, first here, then there, then jays
-## Weakness   The prints tell the truth read from heel to toe. Hit him in the bush or while he flies out: he turns over in the air,
-##            lands on his back with the backward feet kicking, his fire down to a few embers, and takes double.
-## Defeat     He laughs, bows, turns to leaves, and an araucaria grows where he stood. A blue jay comes to sit on it.
-const SKIN := Color("8fbf74")
+##   wake     phase 3: arms thrown open, the forest answers: great roots break the street in turns, first here, then there, then jays
+## Weakness   The prints tell the truth read from heel to toe. Hit him in the bush or while he slides out: he falls on his back,
+##            rocks there with a few embers rising from his hair, and takes double until he gets up.
+## Defeat     He falls, turns to leaves, and an araucaria grows where he stood. A blue jay comes to sit on it.
 const LEAF := Color("2f8a4e")
 const PINE := Color("1f6447")
 const YOUNG := Color("8fd14f")
@@ -24,7 +23,6 @@ const ROOT := Color("a8703f")
 const FIRE := [Color("d9281e"), Color("ff7a1a"), Color("ffd84a")]
 const EMBER := Color("ffb347")
 const JAY := Color("2f6fe0")
-const NUT := Color("a8432a")
 const CREAM := Color("f6e6c2")
 
 func info() -> Dictionary:
@@ -45,8 +43,6 @@ func start() -> void:
 	s.prints = []
 	s.plants = []             # roots, sprouts, bushes: they grow with a push, settle, and go back
 	s.fx = []
-	s.last = {}
-	s.from = {}
 
 func moves() -> Dictionary:
 	return {
@@ -192,10 +188,8 @@ func boss_tick() -> void:
 		s.face = move_toward(s.face, float(b.dir), 0.2)
 	var wind := Vector2(clampf((x0 - b.x) * 4.5, -44.0, 44.0), 0.0) if absf(x0 - b.x) < 60.0 else Vector2.ZERO
 	s.drag = s.drag.lerp(wind, 0.16)
-	s.last = _pose(b)
 
 func _to(state: String) -> void:
-	s.from = s.last
 	go(state)
 
 func _rest() -> void:
@@ -358,6 +352,7 @@ func _arrivals() -> void:
 		var m: Dictionary = table()[k.name]
 		if k.name == "root" and k.t >= m.warn and (k.t - m.warn) % 5 == 0:
 			_plant("root", k.x, k.y - 1.0, 34)
+			s.plants[-1].way = signf(k.vx)                    # only for the picture: the root looks where the attack goes
 			if (k.t - m.warn) % 15 == 0:
 				heard["dig"] = true
 		if k.t != m.warn:
@@ -397,188 +392,68 @@ func make_sounds() -> Dictionary:
 		"flame": Synth.mix([Synth.hiss(0.7, 0.55, 0.86), Synth.tone(90, 210, 0.4, 0.4)]),
 	}
 
-# ---------------------------------------------------------------- the poses. x forward, y up is negative, feet at 0
+# ---------------------------------------------------------------- the drawn body
 
-func _pose(b: Dictionary) -> Dictionary:
-	var t: float = b.t
-	var br := sin(s.t * 0.09)
-	var p := {"hip": Vector2(-2, -50 + br * 1.5), "chest": Vector2(7, -90 + br * 2.5), "head": Vector2(17, -124 + br * 3.0), "a": Vector2(36, -72 + br * 2),
-		"b": Vector2(-26, -64 - br * 2), "fa": Vector2(26, 0), "fb": Vector2(-20, 0), "spear": -1.15, "hold": 0.0, "rot": 0.0, "low": 0.0,
-		"fire": 1.0, "grin": 0.3, "gone": 0.0}
+const ART := "curupira"
+
+## Plays a drawing faster or slower up to the end of the warning, so that its blow lands on the first dangerous tick.
+func _beat(t: int, hit: int, warn: int) -> int:
+	return hit * t / warn if t < warn else hit + t - warn
+
+## Which drawing paints him now: [move, tick, slide forward, alpha, angle]. Empty when only the bush shows.
+## The state decides everything; the drawing only follows it.
+func _frame(b: Dictionary) -> Array:
+	var t: int = b.t
+	var moving: bool = absf(s.to_x - s.from_x) > 1.0
 	match b.st:
 		"idle":
-			var n := fposmod(t - 1.0, 24.0)
-			var air := Kit.swell(Kit.span(n, 5, 18))
-			var sink := Kit.swell(Kit.span(n, 0, 6)) + 1.2 * Kit.swell(Kit.span(n, 17, 24))
-			for key in ["hip", "chest", "head"]:
-				p[key].y += 8.0 * sink
-			p.fa += Vector2(-7, -10) * air
-			p.fb += Vector2(9, -16) * air
-			p.a.y -= 14.0 * air - 6.0 * sink
-			p.b += Vector2(-12, -20) * air
+			var n: int = posmod(t - 1, 24)
+			if t >= 1 and moving and n >= 5 and n < 18:
+				return ["walk", _stride(b), 0.0, 1.0, 0.0]
+			if t >= 1 and moving and n >= 18:
+				return ["stop", (n - 18) * 16 / 6, 0.0, 1.0, 0.0]
+			return ["idle", s.t, 0.0, 1.0, 0.0]
 		"vault":
-			var u := Kit.span(t, 8, 34)
-			var on := Kit.span(t, 0, 8) * (1.0 - Kit.span(t, 33, 40))
-			p.rot = TAU * Kit.ease_io(u) if u < 1.0 else 0.0
-			p.hip.y += 12.0 * Kit.swell(Kit.span(t, 0, 10)) + 12.0 * Kit.swell(Kit.span(t, 33, 40))
-			p.fa = p.fa.lerp(Vector2(22, -30), on)
-			p.fb = p.fb.lerp(Vector2(-14, -26), on)
-			p.a = p.a.lerp(Vector2(34, -96), on)
-			p.b = p.b.lerp(Vector2(20, -80), on)
-			p.grin = 0.8
+			if t < 8:
+				return ["idle", s.t, 0.0, 1.0, 0.0]
+			if t < 34:
+				return ["walk", _stride(b), 0.0, 1.0, 0.0]
+			return ["stop", mini((t - 34) * 16 / 6, 15), 0.0, 1.0, 0.0]
 		"spear":
-			var back := Kit.ease_io(Kit.span(t, 0, 24))
-			var hit := Kit.ease_out(Kit.span(t, 29, 34))
-			var home := Kit.ease_io(Kit.span(t, 44, 68))
-			var on := back * (1.0 - home)
-			p.hip += Vector2(-16, 8).lerp(Vector2(26, 12), hit) * on
-			p.chest += Vector2(-34, 6).lerp(Vector2(48, 14), hit) * on
-			p.head += Vector2(-36, 8).lerp(Vector2(54, 18), hit) * on
-			p.a = p.a.lerp(Vector2(-34, -96), back).lerp(Vector2(122, -80), hit).lerp(Vector2(36, -72), home)
-			p.b = p.b.lerp(Vector2(36, -98), back).lerp(Vector2(-34, -92), hit).lerp(Vector2(-26, -64), home)
-			p.fa = p.fa.lerp(Vector2(20, -12), back * (1.0 - hit)).lerp(Vector2(66, 0), hit * (1.0 - home))
-			p.fb = p.fb.lerp(Vector2(-42, 0), on)
-			p.spear = lerpf(lerpf(-1.15, -0.03, back), -1.15, home)
-			p.hold = -26.0 * on
-			p.grin = on
+			var slide := 42.0 * Kit.ease_out(Kit.span(t, 28, 34)) * (1.0 - Kit.ease_io(Kit.span(t, 44, 66)))
+			return ["swipe", _beat(t, 34, 32), slide, 1.0, 0.0]
 		"root":
-			var up := Kit.ease_io(Kit.span(t, 0, 24))
-			var hit := Kit.ease_in(Kit.span(t, 30, 37))
-			var home := Kit.ease_io(Kit.span(t, 50, 72))
-			p.fa = p.fa.lerp(Vector2(46, -78), up).lerp(Vector2(38, 0), hit).lerp(Vector2(26, 0), home)
-			var dip := hit * (1.0 - home)
-			p.hip += Vector2(-10, -8) * up * (1.0 - hit) + Vector2(8, 16) * dip
-			p.chest += Vector2(-20, -6) * up * (1.0 - hit) + Vector2(18, 20) * dip
-			p.head += Vector2(-24, -4) * up * (1.0 - hit) + Vector2(26, 26) * dip
-			p.a = p.a.lerp(Vector2(20, -140), up).lerp(Vector2(52, -40), hit).lerp(Vector2(36, -72), home)
-			p.b = p.b.lerp(Vector2(-46, -118), up).lerp(Vector2(20, -34), hit).lerp(Vector2(-26, -64), home)
-			p.grin = up * (1.0 - home)
-		"nuts":
-			var wind := Kit.ease_io(Kit.span(t, 0, 16))
-			var thr := Kit.ease_out(Kit.span(t, 20, 27))
-			var home := Kit.ease_io(Kit.span(t, 36, 60))
-			var on := wind * (1.0 - home)
-			p.b = p.b.lerp(Vector2(-54, -56), wind).lerp(Vector2(52, -174), thr).lerp(Vector2(-26, -64), home)
-			p.chest += Vector2(-20, 4).lerp(Vector2(24, -4), thr) * on
-			p.head += Vector2(-22, 2).lerp(Vector2(26, -8), thr) * on
-			p.fa = p.fa.lerp(Vector2(34, -44), wind * (1.0 - thr))
-			p.fb = p.fb.lerp(Vector2(-40, -10), thr * (1.0 - home))
-			p.grin = on
-		"birds", "wake":
-			var wake: bool = b.st == "wake"
-			var end := 128.0 if wake else 52.0
-			var from := 92.0 if wake else 0.0
-			var on := Kit.ease_out(Kit.span(t, from, from + 12.0)) * (1.0 - Kit.ease_io(Kit.span(t, end, end + 18.0)))
-			if wake:
-				var up := Kit.ease_out(Kit.span(t, 0, 12))
-				var hit := Kit.ease_in(Kit.span(t, 12, 17))
-				var home := Kit.ease_io(Kit.span(t, 84, 98))
-				var hum := sin(t * 1.1) * 1.8 * hit * (1.0 - home)
-				p.a = p.a.lerp(Vector2(34, -158), up).lerp(Vector2(40, -88 + hum), hit).lerp(Vector2(36, -72), home)
-				p.b = p.b.lerp(Vector2(20, -146), up).lerp(Vector2(38, -70 + hum), hit).lerp(Vector2(-26, -64), home)
-				p.spear = lerpf(lerpf(-1.15, -PI * 0.5, up), -1.15, home)
-				p.chest += Vector2(-8, 4) * hit * (1.0 - home)
-				p.head += Vector2(-20 + hum, -4) * hit * (1.0 - home)
-				p.fire = 1.0 + 0.75 * hit * (1.0 - home)
-				p.grin = up * (1.0 - home)
-			p.b = p.b.lerp(p.head + Vector2(19, 9), on)
-			p.a = p.a.lerp(Vector2(60, -128 + 14 * sin(t * 0.35)), on)
-			p.chest += Vector2(-7, -4) * on
-			p.head += Vector2(-9, -8) * on
-			p.fire += 0.25 * on
-			p.grin *= 1.0 - on
-		"vanish":
-			var on := Kit.ease_io(Kit.span(t, 0, 8))
-			p.a = p.a.lerp(Vector2(-8, -96), on)
-			p.b = p.b.lerp(Vector2(24, -92), on)
-			p.hip.y += 10.0 * on
-			p.chest.y += 14.0 * on
-			p.head.y += 18.0 * on
-			p.gone = Kit.ease_in(Kit.span(t, 8, 26))
-			p.grin = 1.0
+			return ["root", _beat(t, 39, 38) if t < 48 else 84 + t - 48, 0.0, 1.0, 0.0]
 		"ambush":
-			var go_ := Kit.ease_out(Kit.span(t, 43, 50)) * (1.0 - Kit.ease_io(Kit.span(t, 120, 138)))
-			var peek := Kit.overshoot(Kit.span(t, 10, 22))
-			p.low = 44.0 * (1.0 - peek) + 12.0 * Kit.swell(Kit.span(t, 32, 46))
-			var duck := 1.0 - go_ if t < 100.0 else 0.0
-			p.hip += Vector2(-4, 16) * duck
-			p.chest += Vector2(-4, 22) * duck
-			p.head += Vector2(-2, 26) * duck
-			p.hip = p.hip.lerp(Vector2(-22, -42), go_)
-			p.chest = p.chest.lerp(Vector2(22, -58), go_)
-			p.head = p.head.lerp(Vector2(52, -72), go_)
-			p.a = p.a.lerp(Vector2(70, -48), go_)
-			p.b = p.b.lerp(Vector2(28, -38), go_)
-			p.fa = p.fa.lerp(Vector2(-44 + 16 * cos(t * 0.8), -8 - 10 * sin(t * 0.8)), go_)
-			p.fb = p.fb.lerp(Vector2(-44 - 16 * cos(t * 0.8), -8 + 10 * sin(t * 0.8)), go_)
-			p.spear = lerpf(-1.15, 0.0, maxf(go_, Kit.span(t, 20, 40) if t < 100.0 else 0.0))
-			p.fire = 1.0 + 0.4 * go_
-			p.grin = 1.0
+			if t < 46:
+				return []
+			return ["low_sweep", 41 if t < 124 else 41 + t - 124, 0.0, 1.0, 0.0]
+		"nuts":
+			return ["swipe", _beat(t, 34, 24), 0.0, 1.0, 0.0]
+		"birds":
+			return ["whistle", t, 0.0, 1.0, 0.0]
+		"wake":
+			return ["wake", t, 0.0, 1.0, 0.0] if t < 84 else ["whistle", t - 84, 0.0, 1.0, 0.0]
+		"vanish":
+			return ["walk", t, 0.0, 1.0 - Kit.ease_in(Kit.span(t, 8, 26)), 0.0]
 		"flat":
-			var fall := Kit.ease_out(Kit.span(t, 0, 20))
-			var up := Kit.ease_io(Kit.span(t, 110, 130))
-			var on := fall * (1.0 - up)
-			var kick := sin(t * 0.33)
-			p.rot = (-PI * 0.5 - TAU * (1.0 - Kit.span(t, 0, 22))) * (1.0 - up)
-			p.low = 34.0 * on
-			p.chest = p.chest.lerp(Vector2(2, -92), on)
-			p.head = p.head.lerp(Vector2(10, -122 + 2 * sin(t * 0.15)), on)
-			p.fa = p.fa.lerp(Vector2(58 + 9 * kick, -40 + 7 * kick), on)
-			p.fb = p.fb.lerp(Vector2(56 - 9 * kick, -62 - 7 * kick), on)
-			p.a = p.a.lerp(Vector2(0, -142), on)
-			p.b = p.b.lerp(Vector2(-6, -40), on)
-			p.fire = lerpf(1.0, 0.3, on)
-			p.hold = 30.0 * on
-			p.spear = lerpf(-1.15, -2.0, on)
-			p.grin = 0.0
+			if t >= 110:                                       # three ticks of the drawing for each of his; it ends 33 px behind, so it slides home
+				var g: int = mini((t - 110) * 3, 61)
+				return ["get_up", g, 33.0 * g / 61.0, 1.0, 0.0]
+			var rock := deg_to_rad(3.0) * sin((t - 46) * 0.07) * Kit.span(t, 46, 60)
+			return ["fall", _beat(t, 40, 22), 0.0, 1.0, rock]
 		"phase":
-			var on := Kit.ease_out(Kit.span(t, 0, 10)) * (1.0 - Kit.ease_io(Kit.span(t, 44, 60)))
-			var beat := absf(sin(t * PI / 10.0))
-			p.a = p.a.lerp(Vector2(44 - 26 * beat, -108), on)
-			p.b = p.b.lerp(Vector2(-34 + 34 * beat, -104), on)
-			p.chest += Vector2(-6, -8 + 4 * beat) * on
-			p.head += Vector2(-12, -12 + 3 * beat) * on
-			p.fire = 1.0 + 1.0 * on
-			p.grin = 1.0
+			return ["hurt", t, 0.0, 1.0, 0.0] if t < 36 else ["idle", s.t, 0.0, 1.0, 0.0]
 		"defeat":
-			var laugh := Kit.ease_out(Kit.span(t, 0, 12)) * (1.0 - Kit.span(t, 54, 64))
-			var ha := absf(sin(t * 0.36))
-			var bow := Kit.ease_io(Kit.span(t, 60, 82))
-			p.hip += Vector2(0, 5 * ha) * laugh
-			p.chest += Vector2(-10, -4 + 7 * ha) * laugh
-			p.head += Vector2(-20, -5 + 10 * ha) * laugh
-			p.a = p.a.lerp(Vector2(24, -58 + 4 * ha), laugh)
-			p.b = p.b.lerp(Vector2(20, -52 + 4 * ha), laugh)
-			p.grin = maxf(laugh * (0.6 + 0.4 * ha), 0.5)
-			p.hip += Vector2(-14, 2) * bow
-			p.chest = p.chest.lerp(Vector2(26, -72), bow)
-			p.head = p.head.lerp(Vector2(52, -62), bow)
-			p.a = p.a.lerp(Vector2(-52, -104), bow)
-			p.b = p.b.lerp(Vector2(20, -56), bow)
-			p.fb = p.fb.lerp(Vector2(-34, 0), bow)
-			p.spear = lerpf(-1.15, -2.7, bow)
-			p.fire = 1.0 - 0.6 * bow
-			p.gone = Kit.ease_in(Kit.span(t, 104, 126))
+			return ["fall", t, 0.0, 1.0 - Kit.ease_in(Kit.span(t, 104, 126)), 0.0]
 		"intro":
-			var on := Kit.overshoot(Kit.span(t, 84, 98))
-			p.gone = 1.0 - clampf(on, 0.0, 1.0)
-			p.hip.y += 14.0 * (1.0 - on)
-			var lit := Kit.overshoot(Kit.span(t, 106, 118))
-			p.fire = 0.12 + 0.88 * lit + 0.8 * Kit.swell(Kit.span(t, 106, 136))
-			p.head += Vector2(10, 14) * (1.0 - lit) * on + Vector2(-10, -6) * Kit.swell(Kit.span(t, 106, 146))
-			p.a = p.a.lerp(Vector2(46, -138), Kit.swell(Kit.span(t, 104, 148)))
-			p.grin = Kit.span(t, 106, 116)
-	return p
+			return ["idle", s.t, 0.0, clampf(Kit.overshoot(Kit.span(t, 84, 98)), 0.0, 1.0), 0.0]
+	return ["idle", s.t, 0.0, 1.0, 0.0]
 
-func _now(b: Dictionary) -> Dictionary:
-	var p := _pose(b)
-	var old: Dictionary = s.last if b.st == "defeat" else s.from
-	var u := Kit.ease_io(Kit.span(b.t, 0, 7))
-	if u < 1.0 and not old.is_empty():
-		for key in p:
-			if key != "rot" or b.st != "flat":
-				p[key] = lerp(old[key], p[key], u)
-	return p
+## The walk follows the ground he covers in this hop, 156 px per turn of the loop, so the feet do not slide.
+func _stride(b: Dictionary) -> int:
+	var way := 1.0 if s.face >= 0.0 else -1.0
+	return posmod(int((b.x - s.from_x) * way * 64.0 / 156.0), 64)
 
 # ---------------------------------------------------------------- drawing
 
@@ -643,14 +518,18 @@ func _leaf(c: CanvasItem, at: Vector2, ang: float, long: float, col: Color, outl
 	var n := d.orthogonal() * long * 0.24
 	Kit.shape(c, PackedVector2Array([at, at + d * long * 0.4 + n, at + d * long, at + d * long * 0.4 - n]), col, outline)
 
+## One shared drawing, turned to his side, squashed to the width of the turn, the white flash of a hit as a tint.
+func _art(c: CanvasItem, move: String, tick: int, at: Vector2, face: float, tint: Color, ang := 0.0, size := 1.0) -> void:
+	c.draw_set_transform(at, ang, Vector2(absf(face) * size, size))
+	Kit.Art.boss(c, ART, move, tick, Vector2.ZERO, 1 if face > 0.0 else -1, tint)
+	c.draw_set_transform(Vector2.ZERO)
+
 func _boss(c: CanvasItem, b: Dictionary) -> void:
 	var t: float = b.t
 	if b.st == "trail":
 		return
 	if b.st == "defeat" and t > 104:
 		_tree(c, Vector2(b.x, b.y), t - 108.0)
-	var p := _now(b)
-	var gone: float = p.gone
 	if b.st in ["intro", "vanish", "defeat"]:
 		var u := 0.0
 		if b.st == "intro":
@@ -661,201 +540,65 @@ func _boss(c: CanvasItem, b: Dictionary) -> void:
 			u = Kit.span(t, 100, 146)
 		if u > 0.0 and u < 1.0:
 			_whirl(c, Vector2(b.x, b.y), u, t)
-	if gone > 0.96:
+	var f := _frame(b)
+	if f.is_empty():                                          # in the bush: the bush and its eyes are all there is
+		return
+	var alpha: float = f[3]
+	if alpha < 0.04:
 		return
 	var face: float = b.dir if s.over != "" else s.face
-	face *= 1.0 if gone == 0.0 else cos(t * 0.7)
+	if b.st == "vanish" and alpha < 1.0:
+		face *= cos(t * 0.7)                                  # he spins into the leaves
 	if absf(face) < 0.25:
 		face = 0.25 if face >= 0.0 else -0.25
-	var z: float = b.z
-	Kit.shadow(c, Vector2(b.x, b.y), (118.0 if b.st != "flat" else 160.0) * (1.0 - gone), z)
+	var side := 1.0 if face > 0.0 else -1.0
+	var down: bool = b.st == "flat" or b.st == "defeat"
+	var z: float = 0.0 if down else b.z                      # the fall is inside the drawing
+	var lying := Kit.span(t, 26, 40) if down else 0.0
+	Kit.shadow(c, Vector2(b.x - side * 58.0 * lying, b.y), lerpf(118.0, 190.0, lying) * alpha, z)
 	var recoil: float = maxf(b.flash - 2, 0.0) * 2.4
-	if b.st != "flat":
-		p.chest.x -= recoil
-		p.head.x -= recoil * 1.5
-	var hip: Vector2 = p.hip
-	var body := Transform2D(0.0, Vector2(face * (1.0 - gone * 0.7), 1.0 - gone * 0.5), 0.0, Vector2(b.x, b.y - z + p.low))
-	body = body * Transform2D(p.rot, hip) * Transform2D(0.0, -hip)
-	c.draw_set_transform_matrix(body)
-	if b.st == "ambush" and t < 44.0:                            # in the bush: only the tips of the fire and the spear
-		var up := Kit.overshoot(Kit.span(t, 10, 22))
-		if up > 0.05:
-			_fire(c, Vector2(6, -34 - 14 * up), 0.35 + 0.35 * up, Vector2.ZERO)
-			_spear(c, Vector2(26, -44), p.spear, -10.0)
-	else:
-		_body(c, b, p)
-	c.draw_set_transform_matrix(Transform2D())
-	if b.st == "flat" and t > 24.0 and t < 112.0:
+	var at := Vector2(b.x + side * (float(f[2]) - recoil), b.y - z)
+	var tint := Color(3, 3, 3) if b.flash > 4 else Color(1, 1, 1, alpha)
+	_art(c, f[0], f[1], at, face, tint, f[4])
+	if b.st == "flat" and t > 24.0 and t < 112.0:            # embers of his fire, and leaves turning over his head
+		var head := Vector2(b.x - side * 132.0, b.y - 34.0)
+		for i in 5:
+			var u := fposmod(s.t * 0.024 + Kit.noise(i), 1.0)
+			c.draw_circle(head + Vector2((Kit.noise(i + 5) - 0.5) * 50 + sin(u * 9 + i) * 6, -10 - u * 60), 4.0 * (1.0 - u), FIRE[2] if i % 2 == 0 else FIRE[1])
 		for i in 4:
 			var a: float = t * 0.12 + i * TAU / 4
-			_leaf(c, Vector2(b.x - b.dir * 74 + cos(a) * 34, b.y - 66 + sin(a) * 10), a + 1.0, 17, YOUNG)
+			_leaf(c, head + Vector2(cos(a) * 34, -40 + sin(a) * 10), a + 1.0, 17, YOUNG)
 	if b.st in ["birds", "wake"]:
 		var from := 10.0 if b.st == "birds" else 100.0
-		var mouth := Vector2(b.x + b.dir * 34, b.y - 124)
+		var mouth := Vector2(b.x + side * 26.0, b.y - 146.0)
 		for i in 3:
 			var u := Kit.span(t, from + i * 7, from + 26 + i * 7)
 			if u > 0.0 and u < 1.0:
 				var arc := PackedVector2Array()
 				for j in 9:
-					arc.append(mouth + Vector2(b.dir * cos(-0.8 + j * 0.16), sin(-0.8 + j * 0.16)) * (14 + 74 * Kit.ease_out(u)))
+					arc.append(mouth + Vector2(side * cos(-0.8 + j * 0.16), sin(-0.8 + j * 0.16)) * (14 + 74 * Kit.ease_out(u)))
 				c.draw_polyline(arc, Color(Kit.INK, 1.0 - u), 9)
 				c.draw_polyline(arc, Color(CREAM, 1.0 - u), 5)
-	if b.st == "spear" and t > 29.0 and t < 42.0:
-		var u := Kit.span(t, 29, 42)
-		for i in 3:
-			var y: float = b.y - 80 + (i - 1) * 15
-			c.draw_line(Vector2(b.x + b.dir * (60 + 70 * u), y), Vector2(b.x + b.dir * (190 + 60 * u - absf(i - 1) * 40), y), Color(CREAM, 0.9 * (1.0 - u)), 6.0 * (1.0 - u) + 1)
+	if b.st == "spear" and t > 29.0 and t < 46.0:
+		_gust(c, b, at, side, t)
 	if b.st == "ambush" and t > 46.0 and t < 126.0:
 		for i in 5:
 			var y: float = b.y - 20 - i * 16
 			var long: float = 40.0 + 50.0 * Kit.noise(i + int(t) / 3)
 			c.draw_line(Vector2(b.x - b.dir * 70, y), Vector2(b.x - b.dir * (70 + long), y), Color(CREAM, 0.5), 4)
 
-func _tint(col: Color) -> Color:
-	return Color.WHITE if s.boss.flash > 4 else col
-
-## The living fire. Tongues of three colours; the tips are late, and the wind of his moves bends them.
-func _fire(c: CanvasItem, at: Vector2, size: float, drag: Vector2) -> void:
-	for layer in 4:                                              # 0 is the ink behind them all
-		var n: int = [9, 9, 7, 5][layer]
-		var k: float = [1.0, 1.0, 0.72, 0.42][layer] * size
-		var col: Color = Kit.INK if layer == 0 else _tint(FIRE[layer - 1])
-		for i in n:
-			var u := float(i) / (n - 1)
-			var a := lerpf(-3.5, -0.55, u)
-			var root := at + Vector2(cos(a) * 17, sin(a) * 15 - 3)
-			var flick := 0.78 + 0.22 * sin(s.t * 0.31 + i * 2.3 + layer) + 0.12 * sin(s.t * 0.53 + i * 4.1)
-			var long := (34.0 + 34.0 * sin(u * PI) + (10.0 if i % 2 == 0 else 0.0)) * k * flick
-			var up := Vector2(cos(a) * 0.62 - 0.28, sin(a) * 0.8 - 0.5).normalized()
-			var side := up.orthogonal()
-			var wave := sin(s.t * 0.22 + i * 1.7) * 7.0 * k
-			var mid := root + up * long * 0.55 + side * wave * 0.6 + drag * 0.35 * k
-			var tip := root + up * long + side * -wave + drag * k
-			var fat := (12.0 - layer) * (0.45 + 0.55 * k)
-			if layer == 0:
-				fat += 4.0
-				tip += (tip - mid).normalized() * 7.0
-			c.draw_circle(root, fat, col)
-			c.draw_line(root, mid, col, fat * 1.9)
-			c.draw_circle(mid, fat * 0.78, col)
-			var d := (tip - mid).normalized().orthogonal() * fat * 0.78
-			if mid.distance_squared_to(tip) > 9.0:
-				c.draw_colored_polygon(PackedVector2Array([mid + d, tip, mid - d]), col)
-	for i in 5:
-		var u := fposmod(s.t * 0.021 + Kit.noise(i), 1.0)
-		var q := at + Vector2((Kit.noise(i + 5) - 0.6) * 50 + sin(u * 9 + i) * 7, -34 - u * 66 * size) + drag * (0.7 + u)
-		c.draw_circle(q, 3.6 * (1.0 - u) * minf(size, 1.4), FIRE[2] if i % 2 == 0 else FIRE[1])
-
-func _body(c: CanvasItem, b: Dictionary, p: Dictionary) -> void:
-	var skin := _tint(SKIN)
-	var far := _tint(SKIN.darkened(0.3))
-	var hip: Vector2 = p.hip
-	var chest: Vector2 = p.chest
-	var head: Vector2 = p.head
-	var fire: float = p.fire * [0.92, 1.06, 1.22][s.phase - 1]
-	var drag := Vector2(s.drag.x * signf(s.face), 0.0) if s.over == "" and b.st != "intro" else Vector2.ZERO
-	var reach_a: Vector2 = p.a
-	var reach_b: Vector2 = p.b
-	var hand_a := chest + (reach_a - chest).limit_length(76.0)
-	var hand_b := chest + (reach_b - chest).limit_length(76.0)
-	_arm(c, chest + Vector2(-9, 4), hand_b, far)
-	_leg(c, hip + Vector2(-7, 4), p.fb, far)
-	if b.st == "nuts" and b.t < 22:
-		for i in 3:
-			_nut(c, hand_b + Vector2(-6 + i * 8, -10 - (i % 2) * 8), -1.2 + i * 0.5, 0.8)
-	Kit.limb(c, hip, chest, 15, 19, skin, 3.5)
-	for i in 3:                                                  # rings of bark on the chest
-		c.draw_arc(chest.lerp(hip, 0.25 + i * 0.24) + Vector2(3, -9), 11, 0.5, 2.4, 6, skin.darkened(0.3), 2.5)
-	_leg(c, hip + Vector2(6, 5), p.fa, skin)
-	for i in 8:                                                  # kilt of bark, swinging
-		var a := lerpf(2.75, 0.35, i / 7.0) + sin(s.t * 0.11 + i * 0.6) * 0.08 + drag.x * 0.006
-		_leaf(c, hip + Vector2(-15 + i * 4.3, 1), a, 33 + (i % 2) * 7, _tint(WOOD if i % 2 == 0 else Color("d79a3c")))
-	c.draw_line(hip + Vector2(-16, 0), hip + Vector2(17, -1), Kit.INK, 9)
-	c.draw_line(hip + Vector2(-15, 0), hip + Vector2(16, -1), _tint(ROOT), 5)
-	_fire(c, head, fire, drag)
-	Kit.limb(c, chest + Vector2(3, -12), head + Vector2(-2, 8), 8, 8, skin, 3)
-	for i in 9:                                                  # collar of araucaria needles
-		var a := lerpf(3.35, -0.2, i / 8.0) + sin(s.t * 0.13 + i) * 0.05
-		_leaf(c, chest + Vector2(-9 + i * 2.6, -11), a, 30 + (i % 3) * 5, _tint(LEAF if i % 2 == 0 else PINE))
-	_face(c, b, head, p.grin, skin)
-	_spear(c, hand_a, p.spear, p.hold)
-	_arm(c, chest + Vector2(8, 3), hand_a, skin)
-
-func _arm(c: CanvasItem, from: Vector2, hand: Vector2, col: Color) -> void:
-	var elbow := Kit.joint(from, hand, 40, 40, -1)
-	Kit.limb(c, from, elbow, 9, 7, col, 3)
-	Kit.limb(c, elbow, hand, 7.5, 6, col, 3)
-	var cuff := elbow.lerp(hand, 0.72)
-	var d := (hand - elbow).normalized().orthogonal() * 8
-	c.draw_line(cuff - d, cuff + d, _tint(YOUNG), 6)
-	Kit.disc(c, hand, 8.5, col, 3)
-
-## The foot is the character: heel in front, long toes behind.
-func _leg(c: CanvasItem, from: Vector2, foot: Vector2, col: Color) -> void:
-	var ankle := foot + Vector2(4, -13)
-	var knee := Kit.joint(from, ankle, 29, 29, 1)
-	Kit.limb(c, from, knee, 11, 9, col, 3)
-	Kit.limb(c, knee, ankle, 9, 6.5, col, 3)
-	var sole := PackedVector2Array([foot + Vector2(15, -2), foot + Vector2(13, -13), foot + Vector2(0, -16), foot + Vector2(-20, -11), foot + Vector2(-29, -2)])
-	Kit.shape(c, sole, col, 3.5)
-	for i in 4:
-		Kit.disc(c, foot + Vector2(-36 + i * 5.5, -4 - i * 2.6), 6.2 - i * 0.6, col.lightened(0.14), 2.5)
-		c.draw_circle(foot + Vector2(-39 + i * 5.5, -5 - i * 2.6), 2.2, _tint(CREAM))
-	var d := (ankle - knee).normalized().orthogonal() * 8.5
-	c.draw_line(ankle - d - Vector2(0, 3), ankle + d - Vector2(0, 3), Kit.INK, 9)
-	c.draw_line(ankle - d - Vector2(0, 3), ankle + d - Vector2(0, 3), _tint(YOUNG), 5)
-
-func _spear(c: CanvasItem, hand: Vector2, ang: float, hold: float) -> void:
-	var d := Vector2.from_angle(ang)
-	var n := d.orthogonal()
-	var butt := hand - d * (70 + hold)
-	var tip := hand + d * (92 - hold)
-	Kit.limb(c, butt, tip, 4.5, 4, _tint(WOOD), 3)
-	for i in 4:
-		var q := butt.lerp(tip, 0.18 + i * 0.2)
-		c.draw_line(q - n * 4 - d * 3, q + n * 4 + d * 3, _tint(WOOD.darkened(0.4)), 2.5)
-	_leaf(c, tip - d * 14, ang + 2.4, 17, _tint(YOUNG))
-	_leaf(c, tip - d * 20, ang - 2.3, 15, _tint(LEAF))
-	Kit.shape(c, PackedVector2Array([tip - d * 3, tip + d * 8 + n * 10, tip + d * 38, tip + d * 8 - n * 10]), _tint(CREAM), 3.5)
-	c.draw_line(tip + d * 2, tip + d * 28, _tint(ROOT), 2.5)
-
-func _face(c: CanvasItem, b: Dictionary, at: Vector2, grin: float, skin: Color) -> void:
-	_leaf(c, at + Vector2(-10, 0), 2.75, 32, skin, 3)             # pointed ear
-	Kit.disc(c, at, 22, skin, 3.5)
-	Kit.shape(c, PackedVector2Array([at + Vector2(16, -7), at + Vector2(31, 3), at + Vector2(18, 7)]), skin, 3)
-	c.draw_circle(at + Vector2(14, 0), 8, skin)
-	var dazed: bool = b.st == "flat"
-	var glow: Color = [Color("ffe36b"), Color("ffc02e"), Color("ff6a3a")][s.phase - 1]
-	for x: float in [2.0, 15.0]:
-		var e := at + Vector2(x, -5)
-		if dazed or b.st == "defeat" and b.t < 60:
-			c.draw_arc(e, 5, PI + 0.3, TAU - 0.3, 7, Kit.INK, 3.5)
-		else:
-			c.draw_circle(e, 7.4, Kit.INK)
-			c.draw_circle(e, 5.6, glow)
-			c.draw_line(e + Vector2(2, -4), e + Vector2(2, 4), Kit.INK, 2.6)
-			c.draw_line(e + Vector2(-7, -8), e + Vector2(6, -5 if x < 9 else -8), Kit.INK, 4)
-	c.draw_line(at + Vector2(-13, 4), at + Vector2(-5, 7), _tint(CREAM), 3)     # two marks of white clay
-	c.draw_line(at + Vector2(-14, 9), at + Vector2(-6, 12), _tint(CREAM), 3)
-	if b.st == "birds" and b.t > 8 and b.t < 54:
-		c.draw_circle(at + Vector2(16, 11), 4, Kit.INK)
-	elif grin > 0.15:
-		var open := clampf(grin * 1.6 - 0.8, 0.0, 1.0) if b.st in ["phase", "defeat", "flat"] else 0.0
-		var top := PackedVector2Array()
-		var low := PackedVector2Array()
-		for i in 8:                                              # a sly crooked smile; the mouth opens only to laugh and to shout
-			var u := i / 7.0
-			var q := at + Vector2(-3 + u * 23, 8 + 4.5 * sin(u * PI) - 5.0 * u)
-			top.append(q)
-			low.append(q + Vector2(0, 1.0 + 10.0 * open * sin(u * PI)))
-		if open > 0.1:
-			low.reverse()
-			c.draw_colored_polygon(top + low, Color("7a2436"))
-			c.draw_polyline(low, Kit.INK, 3)
-		c.draw_polyline(top, Kit.INK, 3.5)
-		Kit.shape(c, PackedVector2Array([at + Vector2(12, 9), at + Vector2(17, 7), at + Vector2(15, 14)]), _tint(CREAM), 1.8)
-	else:
-		c.draw_arc(at + Vector2(10, 15), 5, PI, TAU, 7, Kit.INK, 3)
+## The open hand reaches about 114 px; the danger reaches 247. A gust of leaves fills the rest, so the eye sees how far it goes.
+func _gust(c: CanvasItem, b: Dictionary, at: Vector2, side: float, t: float) -> void:
+	var hand := at + Vector2(side * 104.0, -132.0)
+	var end := Vector2(b.x + b.dir * 247.0, b.y - 70.0)
+	var u := Kit.span(t, 29, 46)
+	for i in 3:
+		var y := (i - 1) * 16.0
+		c.draw_line(hand + Vector2(0, y * 0.5), end + Vector2(0, y), Color(CREAM, 0.7 * (1.0 - u)), 6.0 * (1.0 - u) + 1)
+	for i in 11:
+		var v := fposmod(Kit.ease_out(Kit.span(t, 29, 38)) + Kit.noise(i) * 0.9, 1.0) * minf(1.0, Kit.span(t, 29, 34) * 3.0)
+		var q := hand.lerp(end, v) + Vector2(0, (Kit.noise(i + 20) - 0.5) * 44 * v)
+		_leaf(c, q, t * 0.4 + i * 1.7, (20 - 7 * v) * (1.0 - Kit.span(t, 38, 46)), [YOUNG, LEAF, PINE][i % 3])
 
 func _whirl(c: CanvasItem, at: Vector2, u: float, t: float) -> void:
 	for i in 26:
@@ -867,12 +610,11 @@ func _whirl(c: CanvasItem, at: Vector2, u: float, t: float) -> void:
 
 # ---------------------------------------------------------------- the forest
 
-func _nut(c: CanvasItem, at: Vector2, ang: float, k: float) -> void:
-	var d := Vector2.from_angle(ang)
-	var n := d.orthogonal()
-	Kit.shape(c, PackedVector2Array([at + d * 19 * k, at + (d * 8 + n * 8) * k, at + (n * 9 - d * 6) * k, at - d * 15 * k + n * 3 * k, at - d * 15 * k - n * 3 * k, at + (-n * 9 - d * 6) * k, at + (d * 8 - n * 8) * k]), NUT, 3)
-	c.draw_line(at + n * 3 * k - d * 7 * k, at + n * 2 * k + d * 9 * k, NUT.lightened(0.45), 3.5 * k)
-	c.draw_circle(at - d * 13 * k, 4 * k, CREAM)
+## A pine nut or a cone in flight; the point is its middle, so it turns with the transform.
+func _nut(c: CanvasItem, at: Vector2, ang: float, cone: bool) -> void:
+	c.draw_set_transform(at, ang, Vector2.ONE)
+	Kit.Art.boss(c, ART, "fx_cone" if cone else "fx_nut", 0, Vector2.ZERO)
+	c.draw_set_transform(Vector2.ZERO)
 
 ## A root out of the ground: a thick hook, 0 to 1 grown.
 func _root(c: CanvasItem, at: Vector2, high: float, bend: float, fat: float, n: int) -> void:
@@ -899,21 +641,34 @@ func _clods(c: CanvasItem, at: Vector2, k: float, wide: float, n: int) -> void:
 		var x := (i - 2.5) / 2.5
 		Kit.disc(c, at + Vector2(x * wide * 0.5, 3 + 3 * Kit.noise(n + i)), (5 + 6 * Kit.noise(n + i * 3)) * k + 1.0, Color("6b3a4a"), 2.5)
 
+## A drawn root, standing on its point, looking along the attack; sink takes it back into the street.
+func _drawn_root(c: CanvasItem, move: String, tick: int, at: Vector2, way: float, size: float, sink: float) -> void:
+	if sink <= 0.03 or tick < 0:
+		return
+	c.draw_set_transform(at, 0.0, Vector2(size, size * sink))
+	Kit.Art.boss(c, ART, move, tick, Vector2.ZERO, 1 if way > 0.0 else -1)
+	c.draw_set_transform(Vector2.ZERO)
+
 func _grown(c: CanvasItem, p: Dictionary) -> void:
 	var t: float = p.t
 	var n: int = p.n
 	var at := Vector2(p.x, p.y)
 	var up := Kit.overshoot(Kit.span(t, 0, 10 if p.kind != "sprout" else 26)) * (1.0 - Kit.ease_in(Kit.span(t, p.life - 14, p.life)))
+	var gone := 1.0 - Kit.ease_in(Kit.span(s.boss.t, 0, 40)) if s.boss.st == "defeat" else 1.0   # at his end the forest goes back to sleep
+	up *= gone
 	match p.kind:
-		"root":
+		"root":                                                   # the drawn root grows by itself; it sinks back with the code
+			var way: float = p.get("way", 1.0)
+			var sink := (1.0 - Kit.ease_in(Kit.span(t, p.life - 14, p.life))) * gone
 			_clods(c, at, up, 52, n)
-			_root(c, at + Vector2(-9, 0), 58 * up, 22 if n % 2 == 0 else -22, 8, n)
-			_root(c, at + Vector2(12, 3), 38 * up, -16 if n % 2 == 0 else 16, 6, n + 1)
+			_drawn_root(c, "fx_root_small", 0, at - Vector2(way * 21.0, 0), way, 0.9, sink)
+			_drawn_root(c, "fx_root", int(t), at, way, 0.62, sink)
 		"wake":
 			_clods(c, at, up, 96, n + int(at.y))
 			var side := 1.0 if int(at.x) % 2 == 0 else -1.0
-			_root(c, at + Vector2(-side * 28, 2), 84 * up, -side * 34, 10, n + 2)
-			_root(c, at, 148 * up, side * (46 + 5 * sin(t * 0.3)), 17, n)
+			var sink := (1.0 - Kit.ease_in(Kit.span(t, p.life - 14, p.life))) * gone
+			_drawn_root(c, "fx_root", int(t) - 3, at + Vector2(-side * 30, 2), -side, 0.58, sink)
+			_drawn_root(c, "fx_root", int(t), at, side, 1.0, sink)
 		"sprout":
 			_clods(c, at, minf(up, 1.0) * 0.6, 30, n)
 			if up > 0.1:
@@ -923,15 +678,18 @@ func _grown(c: CanvasItem, p: Dictionary) -> void:
 					_leaf(c, top, -PI * 0.5 + (i - 2) * 0.62, 20 * up, YOUNG if i % 2 == 0 else LEAF)
 		"bush":
 			var shake := sin(t * 1.4) * 4.0 * Kit.swell(Kit.span(fposmod(t, 24.0), 2, 18))
-			for i in 9:
-				var u := (i - 4) / 4.0
-				var q := at + Vector2(u * 50 * up + shake * (1.0 - absf(u) * 0.4), -20 * up)
-				for j in 3:
-					_leaf(c, q + Vector2(0, 14 - j * 9), -PI * 0.5 + u * 0.95 + (j - 1) * 0.55 + sin(s.t * 0.12 + i) * 0.06, (50 - 16 * absf(u) + 9 * Kit.noise(i * 3 + j)) * up + 1.0, [PINE, LEAF, LEAF.lightened(0.12)][(i + j) % 3])
-			if s.boss.st == "ambush" and absf(s.boss.x - at.x) < 4.0 and t > 12.0 and t < 47.0:
-				var open := 1.0 if fposmod(t, 21.0) > 3.0 else 0.2          # the eyes over the leaves
-				for x: float in [6.0, 27.0]:
-					c.draw_set_transform(at + Vector2(s.boss.dir * x + shake, -50), 0.0, Vector2(1, open))
+			var his: bool = s.boss.st == "ambush" and absf(s.boss.x - at.x) < 4.0
+			if his and s.boss.t < 46:                             # he is inside: it trembles a little more each tick
+				shake = sin(t * 1.9) * (1.5 + 7.0 * Kit.span(s.boss.t, 0, 46))
+			if up > 0.02:
+				var lean := shake * 0.006
+				c.draw_set_transform(at + Vector2(shake * 0.4, 0), lean, Vector2(up, up))
+				Kit.Art.boss(c, ART, "fx_bush", 0, Vector2.ZERO)
+				c.draw_set_transform(Vector2.ZERO)
+			if his and t > 12.0 and t < 47.0:
+				var open := 1.0 if fposmod(t, 21.0) > 3.0 else 0.2          # the eyes in the leaves
+				for x: float in [-6.0, 18.0]:
+					c.draw_set_transform(at + Vector2(s.boss.dir * x + shake, -92), 0.0, Vector2(1, open))
 					c.draw_circle(Vector2.ZERO, 11, Kit.INK)
 					c.draw_circle(Vector2.ZERO, 8, FIRE[2])
 					c.draw_line(Vector2(2, -6), Vector2(2, 6), Kit.INK, 3)
@@ -954,19 +712,10 @@ func _cracks(c: CanvasItem, k: Dictionary) -> void:
 		var hop := absf(sin(k.t * 0.5 + i)) * 12 * u
 		Kit.disc(c, Vector2(k.x + (Kit.noise(i + 60) - 0.5) * 120, k.y + (Kit.noise(i + 70) - 0.5) * 100 - hop), 5, Color("6b3a4a"), 2)
 
-func _bird(c: CanvasItem, at: Vector2, way: float, flap: float, ang: float, k := 1.0) -> void:
-	c.draw_set_transform(at, ang * way, Vector2(way * k, k))
-	var wing := lerpf(-34, 22, flap)
-	if absf(wing) < 9.0:                                                     # a wing seen edge on has no area
-		wing = 9.0 if wing > 0.0 else -9.0
-	Kit.shape(c, PackedVector2Array([Vector2(-2, -4), Vector2(-20, wing * 0.8), Vector2(-34, wing), Vector2(-18, 3)]), JAY.darkened(0.3), 3)
-	Kit.shape(c, PackedVector2Array([Vector2(-16, -5), Vector2(-46, -8), Vector2(-50, 2), Vector2(-16, 6)]), JAY.darkened(0.15), 3)
-	Kit.limb(c, Vector2(-13, 0), Vector2(6, -1), 9, 11, JAY, 3)
-	Kit.disc(c, Vector2(15, -5), 9, Color("23233a"), 3)
-	c.draw_line(Vector2(8, -13), Vector2(1, -18), Color("23233a"), 5)
-	Kit.shape(c, PackedVector2Array([Vector2(22, -8), Vector2(38, -2), Vector2(22, 0)]), Color("3a3a4c"), 2.5)
-	c.draw_circle(Vector2(17, -7), 2.4, FIRE[2])
-	Kit.shape(c, PackedVector2Array([Vector2(7, -6), Vector2(-7, wing), Vector2(-26, wing * 1.25), Vector2(-9, 3)]), JAY.lightened(0.12), 3)
+## A blue jay: "fx_jay" flying, "fx_jay_dive", "fx_jay_landed". Flying and diving, the point is its middle.
+func _jay(c: CanvasItem, at: Vector2, way: float, move: String, tick: int, ang := 0.0, k := 1.0) -> void:
+	c.draw_set_transform(at, ang * way, Vector2(k, k))
+	Kit.Art.boss(c, ART, move, tick, Vector2.ZERO, 1 if way > 0.0 else -1)
 	c.draw_set_transform(Vector2.ZERO)
 
 func _strike(c: CanvasItem, k: Dictionary) -> void:
@@ -978,10 +727,10 @@ func _strike(c: CanvasItem, k: Dictionary) -> void:
 			var u := Kit.span(k.t, 25, m.warn)
 			if u <= 0.0 or live:
 				return
-			var from := Vector2(s.boss.x + s.boss.dir * 50, s.boss.y - 178)
+			var from := Vector2(s.boss.x + s.boss.dir * 104, s.boss.y - 134)      # the open hand of the throw
 			var q := from.lerp(at + Vector2(0, -8), u) - Vector2(0, 170 * Kit.swell(u))
 			Kit.shadow(c, at, 26 + 40 * u, 60 * (1.0 - u))
-			_nut(c, q, k.t * 0.42 + k.id, 1.25)
+			_nut(c, q, k.t * 0.42 + k.id, k.id % 4 == 0)
 		"birds":
 			var way := 1.0 if k.id % 2 == 0 else -1.0
 			var far := Vector2(at.x - way * 210, 70 + 20 * (k.id % 3))
@@ -989,7 +738,7 @@ func _strike(c: CanvasItem, k: Dictionary) -> void:
 			if k.t < m.warn - 14:
 				var a: float = k.t * 0.13 + k.id
 				var enter := Kit.ease_out(Kit.span(k.t, 4, 30))
-				_bird(c, far + Vector2(cos(a) * 26, sin(a) * 12 - 170 * (1.0 - enter)), way, 0.5 + 0.5 * sin(k.t * 0.6 + k.id), 0.0, 1.1)
+				_jay(c, far + Vector2(cos(a) * 26, sin(a) * 12 - 170 * (1.0 - enter)), way, "fx_jay", k.t + k.id * 5, 0.0, 1.0)
 			else:
 				var u := Kit.ease_in(Kit.span(k.t, m.warn - 14, m.warn + 1))
 				var q := far.lerp(at - Vector2(0, 40), u)
@@ -998,7 +747,10 @@ func _strike(c: CanvasItem, k: Dictionary) -> void:
 					q = at + Vector2(way * 90 * v, -40 - 60 * v * v)
 				for i in 3:
 					c.draw_line(q - Vector2(way * (40 + i * 16), 52 - i * 12), q - Vector2(way * (90 + i * 16), 120 - i * 12), Color(CREAM, 0.6), 4)
-				_bird(c, q, way, 0.08, 0.95 if not live else -0.2, 1.3)
+				if live:
+					_jay(c, q, way, "fx_jay", k.t, -0.2, 1.15)
+				else:
+					_jay(c, q, way, "fx_jay_dive", 0, 0.25, 1.15)
 		"root":
 			if live:
 				for i in 5:
@@ -1082,4 +834,7 @@ func _tree(c: CanvasItem, at: Vector2, t: float) -> void:
 		var u := Kit.ease_out(Kit.span(t, 62, 102))
 		var perch := top + Vector2(-92, 6)
 		var q := Vector2(perch.x - 330 * (1.0 - u), perch.y - 60 * Kit.swell(u) - 30 * (1.0 - u))
-		_bird(c, q, 1.0, 0.5 + 0.5 * sin(t * 0.7) if u < 0.98 else 0.62, 0.0, 1.05)
+		if u < 0.98:
+			_jay(c, q, 1.0, "fx_jay", int(t), 0.0, 0.95)
+		else:
+			_jay(c, perch + Vector2(0, 16), 1.0, "fx_jay_landed", 0, 0.0, 0.95)
