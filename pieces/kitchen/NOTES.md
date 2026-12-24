@@ -74,3 +74,14 @@ Seconds are of the last film with two players (`bash kit.sh film kitchen`, about
 A first tray that comes slowly toward a standing hero to teach guard, a shorter wait before the pot (or pans still
 coming while the ring closes in), a squash of the hero's own body under a full stack, and drawn dishes on the table in
 place of the small trays.
+
+## The shared drawings (props_party)
+
+- A tray is `tray`, as wide as the old one; the three dishes stay by code on top of it, floating off and landing as before.
+- The great pot is `big_pot`, standing on its underside like the old one, as wide with its handles, turned when it leans
+  and flashing when it lands on the hands. It has a lid, so the stew can no longer be seen: the food only shows when the stew
+  jumps, leaping above the lid, and the steam rises from the lid. The old pot was a clay pot of stew; the drawing is a metal
+  stock pot.
+- A pan is `pan` only when it has stopped on the floor and fades away; every pan that spins in the air or flies home stays
+  by code, seen from above, as the card asks.
+- Rules untouched: the bot scores 2500, as before the change.
