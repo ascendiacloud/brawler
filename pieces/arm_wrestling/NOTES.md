@@ -40,10 +40,17 @@ Alone, the other docker is a rival of the piece, with its points in `s.rival`.
 - The faces are small at this size, so the effort reads more from the shaking bodies than from the faces.
 - The three rounds look alike until the third slam; only the cracks in the barrel grow between them.
 - The colour of the arm is the only strength bar. It is clear at the ends (red and purple) and harder to read in between.
-- Because every round is played, a player who wins the first two can still be caught on points by the 800 of the third.
 - I looked at the films and contact sheets; I did not play it with a keyboard and did not listen to the sounds.
 
 ## Next
 
 Bigger faces in a closer camera at the slam, sweat and a vein on the arm in the last seconds of a round, and a crowd of dock
 workers that leans with the arm.
+
+## Repairs (round 2)
+
+- `champion()` reads `s.wins`: two falls out of three win. A last fall won by the one who has already lost the match pays at most 100 less
+  than the champion has, so the points on the screen agree. Proof (script outside the repository): that exact match forced, 500 + 500 against
+  800 + 300 from the edge: before, 1000 to 1100 and the one with one fall flexed; after, 1000 to 900, the one with two falls flexes and the
+  other sits with the hoop. 60 bot matches with two players and 60 alone: champion by falls has more points in 60 of 60 (before also 60, the
+  case is rare). Filmed the forced match with a temporary copy of the piece, not committed.
