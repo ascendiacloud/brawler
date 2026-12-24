@@ -39,3 +39,7 @@ Three films (2 players), with contact sheets and single frames.
 ## Next
 
 Water running along the kerb, and a fighter's step that splashes when it lands in a puddle.
+
+## Repairs (round 2)
+
+- Puddles (`piece.gd` 13 and 14): the seven wide puddles under the feet (58 to 118 px wide in radius, y 372 to 492) are gone. Now three wide ones (radius 80 to 100) lie only along the far edge under the quay (y 360 to 363), and seven small thin films (radius 22 to 30, flatter, 70 % as opaque, no dark rim, one orange glint) are spread where people fight. The rings of the drops stay, a little smaller in a small puddle. Proof: one full picture with two fighters at 4 s and at 9 s of the film, before and after: the floor between and under them reads as wet stone, nothing to walk around. preview.jpg is new (276,277 bytes).
