@@ -1,0 +1,658 @@
+extends "res://kit/piece.gd"
+## SNOW DAY: it snowed in Curitiba and everybody lost their minds. A snowball fight for two.
+## One button: hold it (punch or kick) to crouch in the snow and roll a ball, bigger and farther the longer you hold; let go to throw.
+## Storyboard
+##  0-1 s    The park is white. Two friends face each other, breath in the cold air, a bench and a snowman between them.
+##  1-22 s   Balls in high arcs. A hit: 3 ticks still, the ball breaks into lumps that roll, the friend goes white, shivers and laughs.
+##           One point, two in the face, three from the far end. The snowman loses his head, then everything; the bench its back, then all.
+##           A high ball that meets the pine branches brings their snow down on whoever stands below.
+##  20.5 s   The ground shakes, small stones of snow jump: something is coming.
+##  22 s     A giant ball rolls in, takes the first friend, then the second: arms and boots go round and round.
+##  25 s     It stops and settles. The winner comes out on top, arms up. The loser's laughing face and boots stick out in front.
+const PLAY := 22 * 60
+const CATCH := PLAY + 190
+const ENDING := PLAY + 390
+const FULL := 45
+const GRAVITY := 0.22
+const LIFT := 7.0
+const FAR := 500.0
+const SNOW := Color("f4f7ff")
+const SHADE := Color("b9c4ec")
+const DEEP := Color("8d95cf")
+const WOOD := Color("b5633a")
+const PINES := [[205.0, 176.0], [765.0, 170.0]]
+
+func info() -> Dictionary:
+	return {"kind": "bonus", "title": "Snow day", "city": "curitiba", "seconds": 28}
+
+func start() -> void:
+	s.rival = 0
+	s.balls = []
+	s.lumps = []
+	s.steps = []     # footprints: [x, y, dir]
+	s.pops = []
+	s.hold = 0
+	s.shake = 0
+	s.charge = [0, 0]
+	s.ready = [0.0, 0.0]   # the ball that leaves the hand a few ticks after the button
+	s.white = [0, 0]
+	s.walked = [0.0, 0.0]
+	s.points = [0, 0]
+	s.mess = [0, 0]        # how long each one has been without a new plan (bots)
+	s.cover = [{"kind": "bench", "x": 372.0, "y": 398.0, "hp": 4, "hit": 0}, {"kind": "man", "x": 590.0, "y": 446.0, "hp": 5, "hit": 0}]
+	s.pine = [0, 0]        # ticks until the branch is white again
+	s.giant = {"x": -190.0, "a": 0.0, "r": 78.0, "in": [0, 0]}
+	s.wait = 0
+	s.foe = {}
+	if s.players == 1:
+		s.foe = Hero.make(1, 790.0, 440.0, -1)
+	else:
+		s.heroes[1].x = 790.0
+	s.heroes[0].x = 170.0
+
+func _folk() -> Array:
+	return s.heroes if s.players > 1 else [s.heroes[0], s.foe]
+
+# ---------------------------------------------------------------- one tick
+
+func tick(inputs: Array) -> void:
+	for p in s.pops:
+		p.t += 1
+	s.pops = s.pops.filter(func(p): return p.t < 46)
+	s.shake = maxi(s.shake - 1, 0)
+	if s.hold > 0:
+		s.hold -= 1
+		return
+	var folk := _folk()
+	if s.t < PLAY:
+		for i in 2:
+			var hand: int = inputs[i] if i < s.players else _rival_hand()
+			_person_tick(folk[i], i, hand)
+	else:
+		_roll(folk)
+	_balls_tick(folk)
+	_lumps_tick()
+	for i in 2:
+		s.white[i] = maxi(s.white[i] - 1, 0)
+		s.pine[i] = maxi(s.pine[i] - 1, 0)
+	for k in s.cover:
+		k.hit = maxi(k.hit - 1, 0)
+	if s.t > PLAY - 90 and s.t < PLAY and s.t % 9 == 0:   # the ground knows first
+		s.shake = 3
+		if s.t % 18 == 0:
+			play("rumble")
+		_lump(rand_float(30, 300), rand_float(370, 480), 2.0, rand_float(-1, 1), rand_float(2, 4), rand_float(4, 7))
+	s.score[0] = s.points[0]
+	if s.players > 1:
+		s.score[1] = s.points[1]
+	else:
+		s.rival = s.points[1]
+
+func _rival_hand() -> int:
+	if s.wait == 0 and rand_int(1, 130) == 1:   # now and then the rival looks at the snow and forgets the war
+		s.wait = rand_int(30, 70)
+	s.wait = maxi(s.wait - 1, 0)
+	return 0 if s.wait > 0 else _brain(1)
+
+func _person_tick(h: Dictionary, i: int, hand: int) -> void:
+	var button := hand & (Kit.PUNCH | Kit.KICK) != 0
+	var able: bool = h.st in ["idle", "walk", "guard"]
+	var walk := hand & ~(Kit.PUNCH | Kit.KICK | Kit.GUARD)
+	var x0: float = h.x
+	var y0: float = h.y
+	if h.st == "hurt":
+		s.charge[i] = 0
+		s.ready[i] = 0.0
+	if button and able:
+		s.charge[i] += 1
+		if s.charge[i] in [1, 15, 30]:
+			play("squeak")
+		if s.charge[i] == FULL:
+			play("full")
+		if hand & Kit.LEFT:
+			h.dir = -1
+		elif hand & Kit.RIGHT:
+			h.dir = 1
+		walk = Kit.GUARD | (hand & (Kit.UP | Kit.DOWN))
+		h.y = clampf(h.y + (float(hand & Kit.DOWN != 0) - float(hand & Kit.UP != 0)) * 1.0, Kit.Y_BACK, Kit.Y_FRONT)
+	elif s.charge[i] > 0:
+		s.ready[i] = clampf(float(s.charge[i]) / FULL, 0.12, 1.0)
+		s.charge[i] = 0
+		walk = Kit.PUNCH
+	Hero.step(h, walk)
+	if s.ready[i] > 0.0 and h.st == "punch" and h.t >= 5:
+		var u: float = s.ready[i]
+		s.balls.append({"x": h.x + h.dir * 50.0, "y": h.y, "z": 142.0, "vx": h.dir * (3.0 + 7.5 * u), "vz": LIFT, "r": 9.0 + 15.0 * u,
+			"by": i, "from": h.x, "a": 0.0, "n": rand_int(0, 900)})
+		s.ready[i] = 0.0
+		play("throw")
+	if h.z < 1.0:
+		s.walked[i] += absf(h.x - x0) + absf(h.y - y0)
+		if s.walked[i] > 24.0:
+			s.walked[i] = 0.0
+			s.steps.append([h.x, h.y + (3.0 if s.steps.size() % 2 == 0 else -4.0), h.dir])
+			if s.steps.size() > 70:
+				s.steps.pop_front()
+
+func _lump(x: float, y: float, z: float, vx: float, vz: float, r: float) -> void:
+	s.lumps.append({"x": x, "y": y, "z": z, "vx": vx, "vz": vz, "r": r, "a": rand_float(0, 6), "t": 0, "n": rand_int(0, 900)})
+
+func _splat(b: Dictionary, many: int) -> void:
+	for k in many:
+		_lump(b.x + rand_float(-8, 8), b.y + rand_float(-8, 8), b.z + rand_float(-12, 12), -b.vx * rand_float(-0.25, 0.45) + rand_float(-2.4, 2.4),
+			rand_float(-0.5, 5.5), rand_float(0.22, 0.62) * b.r)
+
+func _whiten(h: Dictionary, i: int, by: int, points: int, from_x: float) -> bool:
+	if Hero.hurt(h, 0, from_x, false) == "":
+		return false
+	s.white[i] = 170
+	s.points[by] += points
+	s.hold = 3 + points
+	s.shake = 4 + points * 2
+	play("splat")
+	play("giggle%d" % i)
+	return true
+
+func _balls_tick(folk: Array) -> void:
+	for b in s.balls:
+		b.x += b.vx
+		b.vz -= GRAVITY
+		b.z += b.vz
+		b.a += b.vx * 0.04
+		var other: Dictionary = folk[1 - b.by]
+		for k in s.cover:
+			var tall: float = (118.0 if k.hp > 2 else 74.0) if k.kind == "man" else (74.0 if k.hp > 2 else 44.0)
+			if k.hp > 0 and b.r > 0.0 and absf(b.x - k.x) < 30.0 + b.r and absf(b.y - k.y) < 26.0 and b.z < tall:
+				k.hp -= 2 if b.r > 19.0 else 1
+				k.hit = 9
+				_splat(b, 7)
+				if k.hp == 2 or k.hp == 1 or k.hp <= 0:
+					play("crack")
+					for q in (14 if k.hp <= 0 else 7):
+						_lump(k.x + rand_float(-26, 26), k.y + rand_float(-8, 8), rand_float(20, tall), rand_float(-4, 4), rand_float(1, 6), rand_float(5, 15))
+				else:
+					play("puff")
+				s.hold = 2
+				b.r = 0.0
+		if b.r > 0.0 and s.t < PLAY and other.blink == 0 and absf(b.x - other.x) < 24.0 + b.r and absf(b.y - other.y) < 34.0 and b.z > other.z - 6.0 and b.z < other.z + 184.0:
+			var far: bool = absf(other.x - float(b.from)) > FAR
+			var points := 3 if far else 2 if b.z > other.z + 138.0 else 1
+			var at := Vector2(b.x, b.y - b.z)
+			if _whiten(other, 1 - b.by, b.by, points, b.x - b.vx * 4.0):
+				s.pops.append({"x": at.x, "y": at.y, "t": 0, "points": points, "n": b.n})
+				_splat(b, 14)
+				b.r = 0.0
+		for i in 2:   # the branches of the pines
+			if b.r > 0.0 and s.pine[i] == 0 and b.vz < 3.5 and absf(b.x - PINES[i][0]) < 62.0 and absf(b.y - b.z - PINES[i][1] - 12.0) < 34.0:
+				s.pine[i] = 330
+				play("whump")
+				_splat(b, 6)
+				b.r = 0.0
+				for q in 20:
+					var y := rand_float(385, 470)
+					_lump(PINES[i][0] + rand_float(-60, 60), y, y - PINES[i][1] - rand_float(0, 26), rand_float(-0.6, 0.6), rand_float(-2, 1), rand_float(6, 15))
+				s.pops.append({"x": PINES[i][0], "y": PINES[i][1], "t": 0, "points": 0, "n": b.n})
+				if absf(other.x - PINES[i][0]) < 66.0 and _whiten(other, 1 - b.by, b.by, 1, other.x + 1.0):
+					s.pops.append({"x": other.x, "y": other.y - 190.0, "t": 0, "points": 1, "n": b.n})
+		if b.r > 0.0 and b.z <= 4.0:
+			_splat(b, 8)
+			play("puff")
+			b.r = 0.0
+	s.balls = s.balls.filter(func(b): return b.r > 0.0 and b.x > -40.0 and b.x < 1000.0)
+
+func _lumps_tick() -> void:
+	for l in s.lumps:
+		l.t += 1
+		l.x += l.vx
+		l.z += l.vz
+		l.vz -= 0.32
+		l.a += l.vx * 0.09
+		if l.z < l.r * 0.5:
+			l.z = l.r * 0.5
+			l.vz *= -0.25
+			l.vx *= 0.72
+	s.lumps = s.lumps.filter(func(l): return l.t < 85)
+
+func _roll(folk: Array) -> void:
+	var g: Dictionary = s.giant
+	if s.t == PLAY:
+		play("avalanche")
+		for i in 2:
+			s.charge[i] = 0
+			folk[i].z = 0.0
+			folk[i].st = "idle"
+			folk[i].dir = -1   # both turn to the noise
+	var u := Kit.span(s.t, PLAY, CATCH)
+	# it comes in fast, crosses, runs a little up the far side and rolls back to the middle
+	var x := lerpf(-190.0, 850.0, Kit.ease_io(Kit.span(u, 0.0, 0.7)))
+	if u > 0.7:
+		x = lerpf(850.0, 480.0, Kit.overshoot(Kit.span(u, 0.7, 1.0)))
+	var gone: float = x - g.x
+	g.x = x
+	g.a += gone / float(g.r)
+	g.r = lerpf(78.0, 132.0, Kit.span(u, 0.0, 0.8))
+	if absf(gone) > 2.0 and s.t % 3 == 0:
+		s.shake = 5
+		_lump(g.x - signf(gone) * g.r * 0.6, 470.0, 6.0, -signf(gone) * rand_float(0, 3), rand_float(2, 6), rand_float(5, 12))
+	for i in 2:
+		var h: Dictionary = folk[i]
+		if g.in[i] == 0:
+			h.t += 1
+			if absf(h.x - x) < g.r * 0.8:
+				g.in[i] = 1
+				s.hold = 4
+				s.shake = 14
+				play("gulp")
+				play("giggle%d" % i)
+				for q in 12:
+					_lump(h.x, 460.0, rand_float(20, 150), rand_float(-5, 5), rand_float(2, 7), rand_float(5, 13))
+	for k in s.cover:
+		if k.hp > 0 and absf(k.x - x) < g.r * 0.8:
+			k.hp = 0
+			play("crack")
+			for q in 12:
+				_lump(k.x, k.y, rand_float(20, 90), rand_float(-4, 6), rand_float(2, 7), rand_float(6, 14))
+	if s.t == CATCH + 20:
+		play("tada")
+		s.shake = 8
+		for q in 22:
+			_lump(480.0 + rand_float(-60, 60), 440.0, 250.0, rand_float(-6, 6), rand_float(2, 7), rand_float(5, 13))
+	if s.t > CATCH + 20 and s.t % 50 == 0:
+		play("giggle%d" % (int(s.t / 50) % 2))
+
+func finished() -> bool:
+	return s.t >= ENDING
+
+# ---------------------------------------------------------------- the simple player
+
+func bot(p: int) -> int:
+	if Kit.noise(int(s.t) / 45 + p * 37 + 11) < 0.12:
+		return 0
+	return _brain(p)
+
+func _brain(p: int) -> int:
+	var h: Dictionary = _folk()[p]
+	var o: Dictionary = _folk()[1 - p]
+	var dx: float = o.x - h.x
+	var plan := int(s.t) / 100 + p * 19
+	for b in s.balls:   # sees a ball coming: jumps, not always and not always in time
+		if b.by != p and b.vz < -1.0 and absf(b.x - h.x) < 130.0 and absf(b.y - h.y) < 34.0 and Kit.noise(b.n + p) < 0.4 and s.charge[p] == 0:
+			return Kit.UP if h.y > 410.0 else Kit.DOWN
+	var side := Kit.RIGHT if dx > 0.0 else Kit.LEFT
+	if s.charge[p] > 0:
+		var want := (absf(dx) / 69.0 - 3.0) / 7.5 + (Kit.noise(plan * 7) - 0.45) * 0.3
+		var out := Kit.PUNCH | side
+		if absf(o.y - h.y) > 10.0:
+			out |= Kit.DOWN if o.y > h.y else Kit.UP
+		return out if s.charge[p] < clampf(want, 0.1, 1.1) * FULL else side
+	if h.st == "punch" or h.st == "hurt":
+		return 0
+	# between two throws it walks to a new place on its own half
+	var goal := Vector2(110.0 + 270.0 * Kit.noise(plan), 370.0 + 105.0 * Kit.noise(plan + 500))
+	if p == 1:
+		goal.x = 960.0 - goal.x
+	if int(s.t + p * 31) % 100 < 46:
+		var out := 0
+		if absf(goal.x - h.x) > 8.0:
+			out |= Kit.RIGHT if goal.x > h.x else Kit.LEFT
+		if absf(goal.y - h.y) > 8.0:
+			out |= Kit.DOWN if goal.y > h.y else Kit.UP
+		return out
+	if absf(o.y - h.y) > 24.0:
+		return Kit.DOWN if o.y > h.y else Kit.UP
+	if h.dir != (1 if dx > 0.0 else -1):
+		return side
+	return Kit.PUNCH | side
+
+# ---------------------------------------------------------------- drawing
+
+## A lump of snow is never round: seven to twenty corners pushed in and out by the noise.
+func _blob(at: Vector2, r: float, a: float, n: int, corners: int, rough := 0.3) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in corners:
+		var b := a + TAU * i / corners
+		out.append(at + Vector2(cos(b), sin(b)) * r * (1.0 - rough * Kit.noise(n + i * 7)))
+	return out
+
+func _snowball(c: CanvasItem, at: Vector2, r: float, a: float, n: int, corners := 9) -> void:
+	c.draw_colored_polygon(_blob(at, r + 3.5, a, n, corners), Kit.INK)
+	c.draw_colored_polygon(_blob(at, r, a, n, corners), SHADE)
+	c.draw_colored_polygon(_blob(at + Vector2(-0.14, -0.18) * r, r * 0.76, a, n, corners), SNOW)
+
+func draw(c: CanvasItem) -> void:
+	var jolt := Vector2(0, sin(s.t * 2.6)) * float(s.shake) * 0.4
+	_park(c)
+	for f in s.steps:
+		var at := Vector2(f[0], f[1])
+		c.draw_set_transform(at, 0.0, Vector2(1.0, 0.42))
+		c.draw_circle(Vector2(0, 0), 8.5, DEEP)
+		c.draw_circle(Vector2(f[2] * 9.0, 0), 6.0, DEEP)
+		c.draw_circle(Vector2(0, 5), 6.0, Color(1, 1, 1, 0.75))
+		c.draw_set_transform(Vector2.ZERO)
+	var folk := _folk()
+	var g: Dictionary = s.giant
+	var order := []
+	for i in 2:
+		if g.in[i] == 0:
+			order.append([float(folk[i].y), 0, i])
+	for k in s.cover:
+		order.append([float(k.y), 1, k])
+	for b in s.balls:
+		order.append([float(b.y) + 1.0, 2, b])
+	for l in s.lumps:
+		order.append([float(l.y) + 2.0, 3, l])
+	if s.t >= PLAY:
+		order.append([452.0, 4, 0])
+	order.sort_custom(func(a, b): return a[0] < b[0])
+	for one in order:
+		match one[1]:
+			0:
+				_person(c, folk[one[2]], one[2])
+			1:
+				_cover(c, one[2])
+			2:
+				var b: Dictionary = one[2]
+				Kit.shadow(c, Vector2(b.x, b.y), b.r * 2.4, b.z)
+				var at := Vector2(b.x, b.y - b.z)
+				for i in 4:
+					var back := at - Vector2(b.vx, -b.vz) * (2.0 + i * 1.9)
+					c.draw_circle(back + Vector2(0, 3.0 * sin(b.n + i * 2.0)), b.r * (0.55 - 0.1 * i), Color(1, 1, 1, 0.5 - 0.1 * i))
+				_snowball(c, at, b.r, b.a, b.n)
+			3:
+				var l: Dictionary = one[2]
+				var r: float = l.r * (1.0 - Kit.span(l.t, 60, 85))
+				if r > 1.0:
+					Kit.shadow(c, Vector2(l.x, l.y), r * 2.2, l.z)
+					c.draw_colored_polygon(_blob(Vector2(l.x, l.y - l.z), r + 2.5, l.a, l.n, 6, 0.45), Kit.INK)
+					c.draw_colored_polygon(_blob(Vector2(l.x, l.y - l.z), r, l.a, l.n, 6, 0.45), SNOW)
+			4:
+				_giant(c, folk, jolt)
+	_pines(c, jolt)
+	for p in s.pops:
+		_pop(c, p)
+	_flakes(c)
+
+func _park(c: CanvasItem) -> void:
+	# the same park, under snow: colours of the pink sky in the light, violet in the shade
+	c.draw_colored_polygon(PackedVector2Array([Vector2(0, 322), Vector2(130, 312), Vector2(300, 322), Vector2(520, 330), Vector2(760, 322), Vector2(960, 314), Vector2(960, 364), Vector2(0, 364)]), Color("dfe3fb"))
+	c.draw_rect(Rect2(0, 356, 960, 184), Color("e6e9fb"))
+	c.draw_rect(Rect2(0, 356, 960, 7), SNOW)
+	c.draw_rect(Rect2(0, 366, 960, 9), Color("aab1e0"))
+	for i in 26:   # soft waves of the ground, longer when near
+		var y := 386.0 + i * 5.8
+		var x := Kit.noise(i * 3) * 900.0
+		var long := 60.0 + 120.0 * Kit.noise(i * 5) * (0.5 + i / 26.0)
+		c.draw_line(Vector2(x, y), Vector2(x + long, y + 2), Color("c6ccf1") if i % 3 != 0 else Color("ffe3f0"), 3.0 + i * 0.12)
+	# caps on what was there: bench, bin, lamp, railing, flowers
+	for r in [[452, 568, 281], [576, 616, 280], [18, 362, 243], [404, 428, 170], [626, 746, 266]]:
+		var x0: float = r[0]
+		var x1: float = r[1]
+		var y: float = r[2]
+		c.draw_line(Vector2(x0, y), Vector2(x1, y), SHADE, 9)
+		c.draw_line(Vector2(x0 + 1, y - 2), Vector2(x1 - 1, y - 2), SNOW, 7)
+		for i in 4:
+			c.draw_circle(Vector2(lerpf(x0, x1, (i + 0.5) / 4.0), y - 2), 5.0 + 3.0 * Kit.noise(int(x0) + i), SNOW)
+
+func _pines(c: CanvasItem, jolt: Vector2) -> void:
+	for i in 2:
+		var at := Vector2(PINES[i][0], PINES[i][1])
+		var side := -1.0 if i == 0 else 1.0
+		var since := 330 - int(s.pine[i])
+		var bounce := 0.0
+		if s.pine[i] > 0:
+			bounce = -16.0 * exp(-since * 0.05) * cos(since * 0.3)
+		at.y += bounce
+		var line := PackedVector2Array([Vector2(480 + side * 500, at.y - 60), at + Vector2(side * 110, -8), at + Vector2(side * 40, 6), at + Vector2(-side * 30, 8)])
+		c.draw_polyline(line, Kit.INK, 16)
+		c.draw_polyline(line, Color("7a4530"), 10)
+		var laden: float = 0.0 if s.pine[i] > 60 else 1.0 - s.pine[i] / 60.0
+		for k in 3:
+			var m := at + Vector2((k - 1) * 46.0, absf(k - 1.0) * 5.0)
+			for pass_n in 2:
+				for q in 11:
+					var a := PI * 1.02 + PI * 0.96 * q / 10.0 + sin(s.t * 0.03 + k) * 0.04
+					var tip := m + Vector2(cos(a) * 34.0, sin(a) * 24.0 + 6.0)
+					c.draw_line(m + Vector2(0, 6), tip, Kit.INK if pass_n == 0 else Color("2f5f45").lightened(0.12 * (q % 2)), 10.0 if pass_n == 0 else 5.0)
+			if laden > 0.05:
+				var cap := PackedVector2Array([m + Vector2(-33, -6), m + Vector2(-22, -20 - 6 * laden), m + Vector2(-4, -26 - 8 * laden), m + Vector2(18, -22 - 6 * laden), m + Vector2(33, -5), m + Vector2(12, -10), m + Vector2(-10, -7)])
+				Kit.shape(c, cap, SNOW, 2.5)
+
+func _cover(c: CanvasItem, k: Dictionary) -> void:
+	var lean: float = sin(k.hit * 1.4) * k.hit * 0.9
+	var at := Vector2(k.x + lean, k.y)
+	if k.hp <= 0:
+		_snowball(c, at + Vector2(-16, -4), 15, 0.4, 31, 8)
+		_snowball(c, at + Vector2(14, -2), 12, 1.4, 57, 8)
+		if k.kind == "bench":
+			c.draw_line(at + Vector2(-34, 2), at + Vector2(18, -14), Kit.INK, 13)
+			c.draw_line(at + Vector2(-34, 2), at + Vector2(18, -14), WOOD, 7)
+		else:
+			Kit.shape(c, PackedVector2Array([at + Vector2(24, -4), at + Vector2(46, 0), at + Vector2(24, 5)]), Color("ff8a2c"), 2.5)
+		return
+	if k.kind == "bench":
+		Kit.shadow(c, at, 124)
+		for x in [-44.0, 44.0]:
+			c.draw_line(at + Vector2(x, 0), at + Vector2(x * 0.92, -36), Kit.INK, 10)
+			if k.hp > 2:
+				c.draw_line(at + Vector2(x * 0.92, -34), at + Vector2(x, -72), Kit.INK, 9)
+		if k.hp > 2:
+			for i in 2:
+				Kit.box(c, Rect2(at.x - 54, at.y - 74 + i * 16, 108, 9), WOOD.lightened(0.1 * i), 2.5)
+			Kit.shape(c, PackedVector2Array([at + Vector2(-57, -73), at + Vector2(-46, -85), at + Vector2(-10, -89), at + Vector2(26, -84), at + Vector2(52, -86), at + Vector2(58, -73)]), SNOW, 2.5)
+		Kit.box(c, Rect2(at.x - 58, at.y - 40, 116, 10), WOOD, 2.5)
+		Kit.shape(c, PackedVector2Array([at + Vector2(-56, -39), at + Vector2(-40, -49), at + Vector2(0, -47), at + Vector2(38, -51), at + Vector2(56, -39)]), SNOW, 2.5)
+		return
+	Kit.shadow(c, at, 96)
+	_snowball(c, at + Vector2(0, -28), 40, 0.2, 11, 13)
+	if k.hp <= 2:   # no head any more: the stick arms still wave
+		for x in [-1.0, 1.0]:
+			var a := at + Vector2(x * 26, -42)
+			c.draw_line(a, a + Vector2(x * 34, -22 + 8 * sin(s.t * 0.2 + x)), Kit.INK, 6)
+		return
+	for x in [-1.0, 1.0]:
+		var a := at + Vector2(x * 22, -70)
+		var e := a + Vector2(x * 34, -18)
+		c.draw_line(a, e, Kit.INK, 6)
+		c.draw_line(e, e + Vector2(x * 10, -10), Kit.INK, 4)
+		c.draw_line(e, e + Vector2(x * 13, 2), Kit.INK, 4)
+	_snowball(c, at + Vector2(0, -68), 29, 0.9, 23, 12)
+	var head := at + Vector2(lean * 0.6, -106)
+	_snowball(c, head, 23, 0.1, 47, 12)
+	c.draw_line(head + Vector2(-19, 18), head + Vector2(18, 18), Kit.INK, 13)
+	c.draw_line(head + Vector2(-18, 18), head + Vector2(17, 18), Color("d8334a"), 8)
+	c.draw_line(head + Vector2(12, 20), head + Vector2(17, 42), Kit.INK, 12)
+	c.draw_line(head + Vector2(12, 20), head + Vector2(17, 41), Color("d8334a"), 7)
+	for x in [-9.0, 5.0]:
+		c.draw_circle(head + Vector2(x, -5), 3.4, Kit.INK)
+	Kit.shape(c, PackedVector2Array([head + Vector2(-3, -1), head + Vector2(-27, 4), head + Vector2(-3, 7)]), Color("ff8a2c"), 2.5)
+	# a branch of pine for hair, as everybody makes it here
+	for i in 7:
+		var a := -PI * 0.88 + PI * 0.76 * i / 6.0
+		var tip := head + Vector2(0, -15) + Vector2(cos(a), sin(a)) * 22.0
+		c.draw_line(head + Vector2(0, -14), tip, Kit.INK, 8)
+		c.draw_line(head + Vector2(0, -14), tip, Color("3f7a4f"), 4)
+
+func _person(c: CanvasItem, h: Dictionary, i: int) -> void:
+	var body := h.duplicate()
+	var white: int = s.white[i]
+	if white > 0:
+		body.x += sin(s.t * 1.7) * 2.6 * minf(white / 60.0, 1.0)
+	body.blink = 0   # the snow on the body says it already
+	var u := clampf(float(s.charge[i]) / FULL, 0.0, 1.0)
+	var low := 0.0
+	if s.charge[i] > 0:
+		low = 30.0 * Kit.ease_out(Kit.span(s.charge[i], 0, 7))
+		body.z = -low
+	Hero.draw(c, body, s.t)
+	var x: float = body.x
+	var y: float = body.y - body.z
+	var d: float = h.dir
+	if s.charge[i] > 0:   # knee deep, a heap in front, and the ball grows between the hands
+		Kit.shape(c, PackedVector2Array([Vector2(x - 46, h.y + 12), Vector2(x - 38, h.y - 6), Vector2(x - 16, h.y - 15), Vector2(x + 14, h.y - 11), Vector2(x + 37, h.y - 8), Vector2(x + 48, h.y + 12), Vector2(x, h.y + 18)]), SNOW, 2.5)
+		c.draw_rect(Rect2(x - 40, h.y + 10, 80, h.y - h.y + 24.0), Color("e6e9fb"))
+		var shiver := Vector2(sin(s.t * 1.9), cos(s.t * 1.3)) * (2.4 if u >= 1.0 else 0.0)
+		_snowball(c, Vector2(x + d * 38, y - 118) + shiver, 9.0 + 15.0 * u, s.charge[i] * 0.16, 77 + i)
+		if u >= 1.0:
+			for k in 4:
+				var a: float = s.t * 0.12 + k * TAU / 4.0
+				var m := Vector2(x + d * 38, y - 118)
+				c.draw_line(m + Vector2(cos(a), sin(a)) * 31, m + Vector2(cos(a), sin(a)) * 40, Color("ffe36b"), 4)
+	elif s.ready[i] > 0.0:
+		_snowball(c, Vector2(x - d * 6, y - 150), 9.0 + 15.0 * s.ready[i], 0.0, 77 + i)
+	var lean := -26.0 * Kit.swell(Kit.span(h.t, 0, Hero.HURT_TICKS)) if h.st == "hurt" else 0.0
+	var head := Vector2(x + d * (10.0 + lean), y - 164)
+	if white > 0:
+		_white_coat(c, head, Vector2(x + d * (4.0 + lean * 0.6), y - 132), d, white, i)
+	else:   # breath
+		var b := float((int(s.t) + i * 47) % 84)
+		if b < 46.0:
+			var v := b / 46.0
+			for k in 3:
+				c.draw_circle(head + Vector2(d * (24 + 26 * v + k * 7), 4 - 9 * v - (k % 2) * 6), 4.0 + 6.0 * v + k, Color(1, 1, 1, 0.62 * (1.0 - v)))
+
+func _white_coat(c: CanvasItem, head: Vector2, chest: Vector2, d: float, white: int, i: int) -> void:
+	var k := clampf(white / 40.0, 0.0, 1.0)
+	_snowball(c, head + Vector2(-d * 3, -15 + 3 * (1.0 - k)), 17.0 * k + 2.0, 0.3, 201 + i, 10)
+	_snowball(c, chest + Vector2(-d * 15, 0), 12.0 * k + 1.0, 1.0, 221 + i, 8)
+	_snowball(c, chest + Vector2(d * 13, 7), 13.0 * k + 1.0, 2.0, 241 + i, 8)
+	_snowball(c, chest + Vector2(-d * 2, 34), 9.0 * k + 1.0, 0.0, 261 + i, 7)
+	_laugh(c, head + Vector2(d * 5, 5), d)
+	if white > 40 and white < 160:
+		var u := float(white % 24) / 24.0
+		Kit.text(c, "HA", head + Vector2(d * 42 + 8 * u, -8 - 16 * (1.0 - u)), 20 + int(6 * u), Color.WHITE)
+
+func _laugh(c: CanvasItem, at: Vector2, d: float) -> void:
+	var open := 4.0 + 2.5 * sin(s.t * 0.7)
+	c.draw_circle(at + Vector2(d * 2, 3), open + 2.5, Kit.INK)
+	c.draw_circle(at + Vector2(d * 2, 4), open, Color("c23a4b"))
+	for x in [-6.0, 7.0]:
+		c.draw_polyline(PackedVector2Array([at + Vector2(x - 4, -5), at + Vector2(x, -9), at + Vector2(x + 4, -5)]), Kit.INK, 3)
+
+func _boot(c: CanvasItem, from: Vector2, dir: Vector2, col: Color, trim: Color) -> void:
+	var foot := from + dir * 50.0
+	Kit.limb(c, from, foot, 14, 11, col)
+	Kit.limb(c, foot, foot + dir.orthogonal() * 17.0, 10, 8, trim)
+
+func _giant(c: CanvasItem, folk: Array, jolt: Vector2) -> void:
+	var g: Dictionary = s.giant
+	var r: float = g.r
+	var set_t: float = s.t - CATCH
+	var squash := 0.10 * Kit.swell(Kit.span(set_t, 0, 14)) - 0.05 * Kit.swell(Kit.span(set_t, 14, 26))
+	var at := Vector2(g.x, 484.0 - r * (1.0 - squash) + 6.0) + jolt
+	Kit.shadow(c, Vector2(g.x, 484), r * 2.3)
+	var out := set_t >= 20.0
+	var win: int = 0 if s.points[0] >= s.points[1] else 1
+	var tie: bool = s.points[0] == s.points[1]
+	if out:   # the winner grows out of the top; when equal, both do
+		var up := Kit.overshoot(Kit.span(set_t, 20, 36))
+		for i in 2:
+			if i != win and not tie:
+				continue
+			var h: Dictionary = folk[i].duplicate()
+			h.st = "cheer"
+			h.t = maxi(int(set_t) - 20, 0)
+			h.blink = 0
+			h.z = 0.0
+			h.dir = 1 if i == 0 else -1
+			h.x = at.x + ((-46.0 if i == 0 else 46.0) if tie else 0.0)
+			h.y = at.y - r + 100.0 - 74.0 * up + 70.0
+			Hero.draw(c, h, s.t)
+	else:
+		for i in 2:   # arms and boots go round
+			if g.in[i] == 1:
+				var a: float = g.a + i * PI
+				var d := Vector2(cos(a), sin(a))
+				_boot(c, at + d * (r - 14.0), d, Hero.CLOTH[i].darkened(0.35), Hero.TRIM[i])
+				var e := Vector2(cos(a + 0.5), sin(a + 0.5))
+				_boot(c, at + e * (r - 18.0), e, Hero.CLOTH[i].darkened(0.35), Hero.TRIM[i])
+				var f := Vector2(cos(a + 1.5), sin(a + 1.5))
+				Kit.limb(c, at + f * (r - 10.0), at + f * (r + 32.0), 9, 8, Color("d9a074"))
+				Kit.disc(c, at + f * (r + 36.0), 11, Hero.TRIM[i])
+	c.draw_set_transform(at, 0.0, Vector2(1.0 + squash, 1.0 - squash))
+	c.draw_colored_polygon(_blob(Vector2.ZERO, r + 5.0, g.a, 300, 26, 0.09), Kit.INK)
+	c.draw_colored_polygon(_blob(Vector2.ZERO, r, g.a, 300, 26, 0.09), DEEP.lightened(0.25))
+	c.draw_colored_polygon(_blob(Vector2(-0.05, -0.06) * r, r * 0.92, g.a, 300, 26, 0.09), SHADE.lightened(0.3))
+	c.draw_colored_polygon(_blob(Vector2(-0.14, -0.17) * r, r * 0.76, g.a, 300, 22, 0.12), SNOW)
+	for i in 12:   # dents, twigs and leaves that it picked up on the way turn with it
+		var a: float = g.a + i * 2.4
+		var m := Vector2(cos(a), sin(a)) * r * (0.25 + 0.58 * Kit.noise(i + 60))
+		if i % 3 == 0:
+			c.draw_line(m, m + Vector2(cos(a * 1.0 + i), sin(a + i)) * 20.0, Color("6b3f30"), 5)
+		else:
+			c.draw_arc(m, 9.0 + 9.0 * Kit.noise(i), a, a + 2.0, 6, DEEP.lightened(0.2), 4)
+	c.draw_set_transform(Vector2.ZERO)
+	if out and not tie:
+		var lose := 1 - win
+		var pop := Kit.overshoot(Kit.span(set_t, 28, 42))
+		for k in 2:
+			var a := 0.25 + k * 0.45 + 0.2 * sin(s.t * 0.3 + k * PI)
+			var d := Vector2(cos(a), sin(a) * 0.7)
+			_boot(c, at + Vector2(r * 0.52, r * 0.15) + d * 40.0 * pop - d * 20.0, d, Hero.CLOTH[lose].darkened(0.35), Hero.TRIM[lose])
+		var face := at + Vector2(-r * 0.36, r * 0.22 + sin(s.t * 0.5) * 2.0)
+		c.draw_colored_polygon(_blob(face, 33.0 * pop + 1.0, 0.0, 420, 12, 0.2), DEEP)
+		Kit.disc(c, face, 21.0 * pop + 1.0, Color("d9a074"))
+		c.draw_line(face + Vector2(-20, -9), face + Vector2(20, -9), Hero.TRIM[lose], 8)
+		_laugh(c, face + Vector2(0, 5), 1.0)
+		_snowball(c, face + Vector2(0, -23), 13.0 * pop + 1.0, 0.2, 431, 9)
+	elif out:
+		for k in 2:
+			var d := Vector2(-0.8 + 1.6 * k, 0.5 + 0.15 * sin(s.t * 0.3 + k * 2))
+			_boot(c, at + d * r * 0.55, d.normalized(), Hero.CLOTH[k].darkened(0.35), Hero.TRIM[k])
+
+func _pop(c: CanvasItem, p: Dictionary) -> void:
+	var at := Vector2(p.x, p.y)
+	var age: float = p.t
+	if age < 5.0:   # the flash is a torn star, not a disc
+		var star := PackedVector2Array()
+		for i in 18:
+			var a := TAU * i / 18.0
+			star.append(at + Vector2(cos(a), sin(a)) * (58.0 + age * 5.0) * (1.0 if i % 2 == 0 else 0.5) * (0.8 + 0.4 * Kit.noise(p.n + i)))
+		c.draw_colored_polygon(star, Color(1, 1, 1, 0.95 - age * 0.12))
+	for i in 10:
+		var a := TAU * (i + 0.7 * Kit.noise(p.n + i)) / 10.0
+		var far := 24.0 + 66.0 * Kit.ease_out(Kit.span(age, 0, 16)) * (0.6 + 0.6 * Kit.noise(p.n + i + 30))
+		var r := 7.0 * (1.0 - Kit.span(age, 5, 18))
+		if r > 0.5:
+			c.draw_circle(at + Vector2(cos(a), sin(a)) * far, r, SNOW)
+	if p.points > 0:
+		var u := Kit.overshoot(Kit.span(age, 0, 12))
+		var col := Color.WHITE if p.points == 1 else Color("ffe36b") if p.points == 2 else Color("ff8a3c")
+		c.draw_set_transform(Vector2(clampf(at.x, 60, 900), at.y - 52.0 - 18.0 * u), 0.0, Vector2(u, u))
+		Kit.text(c, "+%d" % p.points, Vector2.ZERO, 26 + p.points * 10, Color(col, 1.0 - Kit.span(age, 36, 46)))
+		c.draw_set_transform(Vector2.ZERO)
+
+func _flakes(c: CanvasItem) -> void:
+	for i in 64:
+		var near := 0.5 + Kit.noise(i * 11)
+		var y := fposmod(Kit.noise(i) * 560.0 + s.t * near * 1.3, 560.0) - 10.0
+		var x := fposmod(Kit.noise(i + 200) * 980.0 + sin(s.t * 0.02 * near + i) * 26.0 - s.t * 0.35 * near, 980.0) - 10.0
+		var r := 1.4 + 2.0 * near
+		c.draw_line(Vector2(x - r, y), Vector2(x + r, y), Color(1, 1, 1, 0.85), r * 1.1)
+		if near > 1.0:
+			c.draw_line(Vector2(x, y - r), Vector2(x, y + r), Color(1, 1, 1, 0.85), r * 0.9)
+
+func make_sounds() -> Dictionary:
+	var out := {
+		"squeak": Synth.mix([Synth.hiss(0.12, 0.22, 0.2), Synth.tone(620, 780, 0.1, 0.08, "triangle")]),
+		"full": Synth.tone(880, 1320, 0.12, 0.2, "triangle"),
+		"throw": Synth.mix([Synth.hiss(0.2, 0.25, 0.75), Synth.tone(300, 620, 0.16, 0.14)]),
+		"splat": Synth.mix([Synth.hiss(0.16, 0.8, 0.35), Synth.tone(210, 60, 0.16, 0.6), Synth.after(Synth.hiss(0.05, 0.1, 0.1), Synth.hiss(0.3, 0.2, 0.15), 0.1)]),
+		"puff": Synth.hiss(0.2, 0.4, 0.75),
+		"crack": Synth.mix([Synth.hiss(0.28, 0.6, 0.5), Synth.tone(160, 50, 0.2, 0.5, "triangle")]),
+		"whump": Synth.mix([Synth.hiss(0.7, 0.6, 0.88), Synth.tone(90, 40, 0.4, 0.5)]),
+		"rumble": Synth.mix([Synth.hiss(0.4, 0.5, 0.95), Synth.tone(48, 40, 0.4, 0.5)]),
+		"avalanche": Synth.mix([Synth.hiss(3.2, 0.7, 0.93), Synth.tone(38, 70, 3.0, 0.4, "triangle", 0.4)]),
+		"gulp": Synth.mix([Synth.tone(140, 420, 0.14, 0.5), Synth.hiss(0.3, 0.5, 0.6)]),
+	}
+	for i in 2:   # a laugh is a row of short falling notes
+		var hz := 520.0 if i == 0 else 400.0
+		var ha := Synth.tone(hz, hz * 0.7, 0.08, 0.25, "triangle")
+		for k in 4:
+			ha = Synth.after(ha, Synth.tone(hz * (1.12 - k * 0.07), hz * (0.75 - k * 0.04), 0.09, 0.25, "triangle"), 0.11 * (k + 1))
+		out["giggle%d" % i] = ha
+	var song := Synth.tone(392, 392, 0.12, 0.22, "square")
+	for i in 5:
+		var hz: float = [523.0, 659.0, 784.0, 659.0, 1047.0][i]
+		song = Synth.after(song, Synth.mix([Synth.tone(hz, hz, 0.13 if i < 4 else 0.8, 0.22, "square"), Synth.tone(hz * 3.0, hz * 3.0, 0.2, 0.08)]), 0.12 * (i + 1))
+	out["tada"] = song
+	return out
