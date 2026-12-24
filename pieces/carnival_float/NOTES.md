@@ -95,3 +95,10 @@ something on the bare deck at the end (streamers, a broken crown).
   with the red floor ring by code), thrown down and wider on the beat. It turns round to look at the nearest fighter. The
   worn paper, the iron brow and the light of the end stay by code.
 - Rules untouched: the bot scores 7000, as before the change.
+## Repairs (round 2)
+
+- Wings after a freeze (`piece.gd` 264, 270 to 273): the macaw now remembers the last drum it tried (`b.tried`) and lifts its
+  wings on the first tick of a fourth drum it has not tried yet, instead of only when `s.beat == 0`. A late start begins at
+  `s.beat`, so the flap still falls on the drums. Proof (script outside the repository, no buttons, a 5-tick freeze begun on each
+  of the 5 ticks before the drum, drums 28, 32 and 36, one and two players): wings opened 0 of 5 before, 5 of 5 after, at every drum.
+  In the two-player film the bot lands drum blows right before drums 16 and 24 (11.3 s and 16.3 s): the wings open both times.

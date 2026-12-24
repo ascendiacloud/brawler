@@ -51,7 +51,7 @@ func start() -> void:
 	s.low = [0.0, 0.0]     # how far the left and the right end have come down
 	s.low_v = [0.0, 0.0]
 	s.rock = 0.0
-	s.bird = {"st": "up", "t": 0, "z": 172.0, "vz": 0.0, "hp": 9 if s.players == 1 else 14, "full": 9 if s.players == 1 else 14, "spot": 1, "hit": 0, "push": 0.0, "wing": -1}
+	s.bird = {"st": "up", "t": 0, "z": 172.0, "vz": 0.0, "hp": 9 if s.players == 1 else 14, "full": 9 if s.players == 1 else 14, "spot": 1, "hit": 0, "push": 0.0, "wing": -1, "tried": -1}
 	s.over = -1
 	s.heroes[0].x = 130.0
 	s.heroes[0].y = 430.0
@@ -261,13 +261,16 @@ func _bird() -> void:
 				b.t = 0
 				s.shake = 16
 				s.hold = 4
+				b.tried = int(s.bar)     # the wings wait for the next fourth drum
 				play("crash")
 				for x in [-170.0, -60.0, 60.0, 170.0]:
 					_burst_paper(MID + x, 40.0, 11, 8.0)
 		return
 	# every fourth drum the wings
-	if b.wing < 0 and s.beat == 0 and int(s.bar) % 4 == 0:
-		b.wing = 0
+	# the drums never wait, so a freeze can cover the drum itself: compare the number of the drum, not s.beat == 0
+	if b.wing < 0 and int(s.bar) != int(b.tried) and int(s.bar) % 4 == 0:
+		b.tried = int(s.bar)
+		b.wing = int(s.beat)     # a late start catches up, so the beat of the wings stays on the drums
 		play("squawk")
 	elif b.wing >= 0:
 		b.wing += 1
