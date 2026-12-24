@@ -45,6 +45,7 @@ func start() -> void:
 	s.mood = 60
 	s.spin = 0.0
 	s.salt = int(s.rng) % 9973   # so the bot hesitates differently in every match
+	s.win = -2            # the winner, decided once at the bell (-1: a draw, -2: not yet)
 
 func _kite(p: int, at: Vector2) -> Dictionary:
 	var tail := []
@@ -72,6 +73,7 @@ func tick(inputs: Array) -> void:
 	s.pops = s.pops.filter(func(q): return q.t < 46)
 	if s.stop > 0:        # the moment of the cut
 		s.stop -= 1
+		s.t -= 1          # the clock waits too, so the freeze never skips the bell
 		if s.stop == 0:
 			_snap()
 		return
@@ -92,6 +94,7 @@ func tick(inputs: Array) -> void:
 	_strings()
 	_dog()
 	if s.t == PLAY:
+		s.win = _lead()   # decided once: nothing after the bell can change it
 		play("bell")
 	if s.t == PLAY + 58 and winner() >= 0:
 		s.k[1 - winner()].hat = 400
@@ -100,6 +103,9 @@ func tick(inputs: Array) -> void:
 		play("cheer")
 
 func winner() -> int:
+	return int(s.win) if s.win > -2 else _lead()
+
+func _lead() -> int:
 	return -1 if points(0) == points(1) else 0 if points(0) > points(1) else 1
 
 func _blow() -> void:
@@ -316,7 +322,7 @@ func _lost() -> void:
 			l.a = lerp_angle(l.a, sin(l.t * 0.062) * 0.8, 0.1)
 			for p in 2:
 				var k: Dictionary = s.k[p]
-				if l.t > 24 and k.st in ["fly", "pull", "dive", "rear", "rise"] and at.distance_to(k.at) < 50.0:
+				if s.t < PLAY and l.t > 24 and k.st in ["fly", "pull", "dive", "rear", "rise"] and at.distance_to(k.at) < 50.0:
 					l.st = "caught"
 					l.by = p
 					l.t = 0
