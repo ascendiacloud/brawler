@@ -58,3 +58,17 @@ from the nuts that happen to fall on the spot.
 
 Make jays come sooner to whoever stands still, give the cone a more pointed shape with open scales after the burst, and a
 short stop with a puff of feathers when a jay is scared.
+
+## The shared drawings (props_south)
+
+- The cone is now `cone`, then `cone_swollen` from half of the swelling, then `cone_bursting` from three quarters, the tick
+  where the old heart turned white. It also brightens toward white over the last quarter, as before. The stalk, the halo of
+  orange light and the shaking stay by code; the size still follows the old radius.
+- Nuts on the road, in a jay's beak and in the pile are `pine_nut`, turned to the old angle. The glowing trail of a falling
+  nut stays by code.
+- The pile is `pine_nut_heap`, stacked in smaller heaps as it grows, as high as before (`_pile`).
+- The basket is `basket`, and `basket_full` once it holds a nut. The point is still the rim; the drawing goes down by its height.
+- The jay is `jay` when it sits and `jay_flying` in the air, with a small squash on the beat of the old wings and a nod when
+  it pecks. The crest that stood up when it was scared is gone with the old jay: a scared jay now flashes a little brighter,
+  shakes and keeps its long complaint by code.
+- Rules untouched: the bot scores 570, as before the change.
