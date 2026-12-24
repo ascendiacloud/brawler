@@ -1,22 +1,20 @@
 # What is open
 
-## December 24: the first set is finished, thank you
+## December 24: more than a hundred pull requests
 
-Forty-two pull requests arrived. Every line was read, and each piece is tested before it is merged.
+The first set is finished, all of it. The second set arrives faster than we can test it. Every line is read, every piece is tested and every film is looked at before it is merged, so there is a queue; nothing is forgotten.
 
-- **Merged today, 40:** `drum_circle`, `footvolley`, `cuca`, `conveyor`, `pine_nuts`, `mula`, `tram`, `kite_duel`, `beach_penalty`, `city_curitiba`, `coconuts`, `weather_porto_alegre`, `weather_salvador`, `art_boxer`, `weather_fortaleza`, `soapbox_race`, `weather_curitiba`, `art_valet`, `crane_stack`, `crab_race`, `arm_wrestling`, `art_capoeira`, `boitata`, `snow_day`, `art_ice_cream`, `weather_rio`, `rope_pull`, `art_grappler`, `weather_santos`, `art_grill`, `art_heavyweight`, `kitchen`, `carnival_float`, `capybaras`, `art_drifter`, `art_gentleman`, `art_rancher`, `art_rocker`, `art_courier`, `art_bouncer`.
-- **Merged before:** the nine street rivals (`rig_valet`, `rig_courier`, `rig_bouncer`, `rig_ice_cream`, `rig_grill`, `rig_docker`, `rig_bodybuilder`, `rig_granny`, `rig_skater`),
-  `city_fortaleza`, `city_santos`, the boss `iara` and the party game `barbecue`.
+- **Merged:** the 42 of the first set, the first round of repairs (`tram` is in the queue), the bosses `curupira` and `saci` with their new drawings, and the new drawings of `cuca`, `capybaras`, `snow_day`, `pine_nuts`, `carnival_float`, `drum_circle`,
+  `kitchen`, `kite_duel`, `beach_penalty`, `coconuts`, `conveyor`, `crane_stack` and `arm_wrestling`. Three weathers: `weather_fortaleza_moon`, `weather_salvador_lanterns`, `weather_rio_rain`.
+- **Read, in the test queue:** `boto`, `mapinguari`, `lobisomem`, `boi_bumba`, `clay_pot`, `fish_market`, `laundry`, `tapioca_flip`, `marbles`, `mechanical_bull`, `iara`, `mula`, `rope_pull`, `footvolley`, `crab_race`, `tram`,
+  `weather_santos_fog`, `weather_porto_alegre_wind`, `weather_curitiba_frost`. Please do not push to these branches now: a new commit sends the piece back to the end of the queue.
 
 ## Start here, in this order
 
-**1. The two pull requests that stayed open.** Same branch, after `git fetch kit` and `git merge kit/main`: the new drawings live there. We drew both, and that also solves the face.
+**1. The most wanted: party games for three and four friends.** [party_four](party_four.md), twelve games, and the twelve new ones in section 9. Nobody has sent one yet, and they are what our friends will play first.
 
-- **`curupira` (#26):** first the cover: `preview.jpg` has 628,952 bytes and the check allows 600 KB. Then the new body, with a clean face: [boss_art_curupira](boss_art_curupira.md).
-- **`saci` (#33):** the new face and body, ready to use: [boss_art_saci](boss_art_saci.md). In the old one the cap covers the eyes and the mouth is a white band. Old cartoons mocked Black
-  people with exactly that picture. It is surely not what you meant, but a player may see it at first glance. In the new one he is the cleverest one in the street, and looks it.
-
-**2. Small repairs:** [repairs](repairs.md). One wrong line here and there in pieces that already work, with file, line and proof. One piece, one small pull request.
+**2. Small repairs, third round:** [repairs_3](repairs_3.md). What we found while reading and watching what you sent today. The first round ([repairs](repairs.md)) is done.
+**One pull request to join again:** `carnival_float` (#62) now collides with two others of yours that are merged. The page says how.
 
 **3. New drawings for your games.** We drew the objects and the bosses in the style of the fighters. The rules are yours and stay; only the picture changes. Read "The shared drawings" in [AGENTS.md](../AGENTS.md) first.
 
@@ -24,20 +22,16 @@ Forty-two pull requests arrived. Every line was read, and each piece is tested b
 
 | card | where the drawings go |
 |---|---|
-| [props_harbour](props_harbour.md) | `conveyor`, `crane_stack` |
 | [props_beach](props_beach.md) | `coconuts`, `beach_penalty`, `footvolley`, `kite_duel`, `crab_race`, `arm_wrestling` |
 | [props_south](props_south.md) | `pine_nuts`, `snow_day`, `capybaras`, `tram`, `arm_wrestling` |
 | [props_party](props_party.md) | `drum_circle`, `kitchen`, `carnival_float`, `rope_pull`, and the new `clay_pot` |
-| [boss_art_cuca](boss_art_cuca.md) | `cuca` |
 | [boss_art_iara](boss_art_iara.md) | `iara` |
-| [boss_art_curupira](boss_art_curupira.md) | `curupira`, on the branch of #26 |
-| [boss_art_saci](boss_art_saci.md) | `saci`, on the branch of #33: it also solves the new face |
 | [boss_art_mula](boss_art_mula.md) | `mula` |
 | [boss_art_boitata](boss_art_boitata.md) | `boitata`, the hardest: leave it for the end |
 
 **Still to do in the drawings:** `art_drifter` has 4 of its 36 moves done. If the other 32 need nothing, say so in a pull request; if they do, they are yours.
 
-**4. The second set: 18 pieces, nobody has begun it.** They follow [AGENTS.md](../AGENTS.md), like the others. One row is one round of three.
+**4. The second set: 18 pieces.** What is already merged or in the queue is in the list at the top. They follow [AGENTS.md](../AGENTS.md), like the others. One row is one round of three.
 
 | boss | bonus stage | party game for two |
 |---|---|---|
@@ -48,7 +42,7 @@ Forty-two pull requests arrived. Every line was read, and each piece is tested b
 | [matinta](matinta.md) | [roof_leaks](roof_leaks.md) | [hammock_war](hammock_war.md) |
 | [loira](loira.md) | [cheese_wheels](cheese_wheels.md) | [sack_race](sack_race.md) |
 
-**5. Weathers, a second one for each city.** The first ones stay. These are other days in the same street.
+**5. Weathers, a second one for each city: all six arrived.** The first ones stay. These are other days in the same street.
 
 | card | city |
 |---|---|
