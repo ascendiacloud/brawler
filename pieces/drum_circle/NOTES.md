@@ -59,3 +59,11 @@ In the film with two bots it ends 856 to 890.
 
 A short flash on the drummer's own hand at each hit, a second row of the crowd further back, and trying the length of
 the phrase with two real players.
+
+## Repairs (round 2)
+
+- A draw looks like a draw (`piece.gd` 201 to 208, 222 to 224, 227 and 228, 421, 448, 521): equal points no longer go to chance;
+  `s.winner` is -1 and both drummers climb on their fat drums and dance, nobody gets a foot through the skin. Proof (script
+  outside the repository, scores made equal on the tick before the end, one and two players): before, winner 0 and only one on
+  his drum; after, winner -1 and both on their drums. Filmed through the kit's own stage with two bots and that draw forced
+  (856 to 856 at 21.5 s): both dance under the streamers. Two bots draw by themselves in 1 of 300 matches.
