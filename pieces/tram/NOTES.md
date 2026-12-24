@@ -49,3 +49,7 @@ waited for a fixed tremor. Now each tremor comes 45 ticks after the line is clea
 ## Next
 
 A drawn edge of the safe pavement, more strain in the piano push, and a stronger gust when the tram goes by.
+
+## Repairs (nice to have)
+
+- One more wave for the fast ones (`piece.gd` 17 to 19, 47 to 60, 113 to 125, 137): two light things (four with two players) wait on the pavement from the start; if the line is clear before 16 s, a third, small tremor brings them onto the rails, and the tram is only decided after they are off too. A slower line never calls them. Proof, script outside the repository, 30 seeds, the longest time with nothing on the rails before the tram: with everything of the first three waves taken off at 14 s (a player much faster than the bot) 4.8 s before, 1.7 s after, with one and two players; the piece's own bots clear after 16 s and play exactly as before (1.7 s and 3.0 s).
