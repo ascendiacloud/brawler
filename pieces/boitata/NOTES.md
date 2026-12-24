@@ -51,3 +51,11 @@ shadows under the joints, and a ring that leaves the hero inside visible.
 
 intro, roam, lunge, stun, out, sweep, embers, ring, glare, eight, hurt, phase, defeat.
 `poses()` in `piece.gd` says what the body does in each and for how many ticks.
+
+## Repairs (round 2): the jump of the danger
+
+- In the figure of eight the head now arrives on the warned place before the danger begins: in the last ticks of the warning
+  it is drawn in, never faster than the 13 px of a lunge (`_eight`). Proof, by a script kept outside the repository (phase 3,
+  head put at x 62 and x 898, three depths, still or swimming away): distance from the head to the warned place on the tick the
+  eight begins to hurt, at most 0 px (before: up to 36 px, the danger leaping there in one tick); largest step of the danger in
+  one tick 13.7 px (before 35.8). In 66 eights of 48 bot fights: 0 px (before up to 8 px). `check` GREEN: the bot wins 62 % alone, 67 % in pairs.

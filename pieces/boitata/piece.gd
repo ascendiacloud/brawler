@@ -262,6 +262,8 @@ func _eight(b: Dictionary, t: int) -> void:
 	_head_to(16.0, 0.0)
 	if t <= 46:
 		_swim(Vector2(480.0, 420.0), 9.0, 0.12)
+		var near := Vector2(480.0, 420.0) + (Vector2(s.hx, b.y) - Vector2(480.0, 420.0)).limit_length(13.0 * (46 - t))
+		_to(near.x, near.y)          # the head arrives on the warned place when the danger begins, never faster than a lunge
 		if t == 46:
 			play("lunge")
 		if t < 46:
