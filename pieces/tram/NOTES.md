@@ -49,3 +49,15 @@ waited for a fixed tremor. Now each tremor comes 45 ticks after the line is clea
 ## Next
 
 A drawn edge of the safe pavement, more strain in the piano push, and a stronger gust when the tram goes by.
+
+## The shared drawings (props_south)
+
+- A standing barrel is `barrel`, 48 px wide and 62 tall like the rule. A barrel that rolls on its side keeps the old round lid
+  that turns: the drawing is seen from the side and cannot show the roll. `barrel_broken` is not used, because no barrel
+  breaks in this game, and a broken one would say something false.
+- The cart is `orange_cart`, its box as wide as the rule; its big wheel turns by code on top. The drawing's heap of oranges
+  is always full: the oranges that fly off on a hit still show what is lost, but the heap no longer shrinks.
+- The sofa is `sofa`, 132 px wide like the rule; its back still bounces on a hit.
+- The oranges that fly are `orange`, turned as they roll.
+- The tyre, the fridge, the piano and the tram stay by code, as the card asks.
+- Rules untouched: the bot scores 3100, as before the change.
