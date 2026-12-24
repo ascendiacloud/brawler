@@ -81,14 +81,14 @@ func tick(inputs: Array) -> void:
 		a.y = clampf(a.y + push, HIGH, LOW)
 		b.y = clampf(b.y - push, HIGH, LOW)
 	for i in 2:
-		var points := int(s.r[i].d / 10.0) + (0 if s.r[i].done < 0 else 200 if s.first == i else 100)
+		var points := int(s.r[i].d / 10.0) + (0 if s.r[i].done < 0 else 200 if _won(i) else 100)
 		if i < s.players:
 			s.score[i] = points
 		else:
 			s.rival = points
 	if (a.done >= 0 and b.done >= 0) or s.t >= PLAY:
 		if s.first < 0:
-			s.first = 0 if a.d >= b.d else 1
+			s.first = 0 if a.d > b.d else 1 if b.d > a.d else 2   # 2: a dead heat, both won
 		s.over = 1
 
 func _race(i: int, input: int) -> void:
@@ -153,7 +153,9 @@ func _race(i: int, input: int) -> void:
 			s.pops.append({"x": k.x, "y": k.y - 12.0, "t": 0, "big": 40.0, "gold": true})
 	if r.d >= GOAL:
 		r.done = s.t
-		if s.first < 0:
+		if s.first == 1 - i and int(o.done) == s.t:   # both over the line on the same tick: a dead heat
+			s.first = 2
+		elif s.first < 0:
 			s.first = i
 			play("ribbon")
 			for n in 3:
@@ -291,28 +293,33 @@ func _small_things() -> void:
 			r.gt += 1
 
 func _ending() -> void:
-	var w: Dictionary = s.r[s.first]
-	var l: Dictionary = s.r[1 - int(s.first)]
 	if s.over == 2:
 		play("fanfare")
-		w.trip = 0
-		l.trip = 0
-	w.x = lerpf(w.x, 640.0, 0.05)
-	w.y = lerpf(w.y, 466.0, 0.06)
-	w.v = 1.6 * sin(s.over * 0.16)
-	if s.over % 20 == 0:
-		w.bv = 5.0
-		play("snap")
-	if s.over < 30:
-		l.x = lerpf(l.x, minf(l.x, 440.0), 0.05)
-		l.v = -1.0
-		l.y = lerpf(l.y, 420.0, 0.05)
-	else:
-		l.x -= 2.3
-		l.v = -2.3
-	if s.over == 26:
-		play("trip")
-		l.bv = 5.0
+		for r in s.r:
+			r.trip = 0
+	for i in 2:   # a dead heat: both dance, each in its own lane
+		if not _won(i):
+			continue
+		var w: Dictionary = s.r[i]
+		w.x = lerpf(w.x, 640.0 if s.first < 2 else 450.0 + 230.0 * i, 0.05)
+		w.y = lerpf(w.y, 466.0 if s.first < 2 else 414.0 + 52.0 * i, 0.06)
+		w.v = 1.6 * sin(s.over * 0.16)
+		if s.over % 20 == 0:
+			w.bv = 5.0
+			if i == 0 or s.first < 2:
+				play("snap")
+	if s.first < 2:   # the loser's crab walks off with its rider
+		var l: Dictionary = s.r[1 - int(s.first)]
+		if s.over < 30:
+			l.x = lerpf(l.x, minf(l.x, 440.0), 0.05)
+			l.v = -1.0
+			l.y = lerpf(l.y, 420.0, 0.05)
+		else:
+			l.x -= 2.3
+			l.v = -2.3
+		if s.over == 26:
+			play("trip")
+			l.bv = 5.0
 	if s.over == 52 or s.over == 96:
 		play("snap")
 	if s.over % 9 == 0:
@@ -320,6 +327,13 @@ func _ending() -> void:
 
 func finished() -> bool:
 	return s.over >= ENDING
+
+func _won(i: int) -> bool:   # first over the line, or a dead heat (2)
+	return s.first == i or s.first == 2
+
+## Gold on the ring: a tap on the next tick comes after since + 1 ticks, and 9 to BEST (12) ticks is full speed without a knot.
+func _gold(since: int) -> bool:
+	return since + 1 >= 9 and since + 1 <= int(BEST)
 
 func _think(p: int) -> int:
 	var r: Dictionary = s.r[p]
@@ -550,8 +564,8 @@ func _crab(c: CanvasItem, i: int) -> void:
 	var tall := 0.0      # it stands on the tips of its legs to threaten
 	if r.gull == 1:
 		tall = Kit.overshoot(Kit.span(r.gt, 14, 30))
-	var wins: bool = s.over > 0 and s.first == i
-	var loses: bool = s.over > 0 and s.first != i
+	var wins: bool = s.over > 0 and _won(i)
+	var loses: bool = s.over > 0 and not _won(i)
 	var wash: float = r.wash
 	var body := Vector2(r.x, r.y - 46.0 - r.bob - 16.0 * tall + 26.0 * down - 10.0 * wash)
 	var tilt: float = clampf(r.v * way, -3, 3) * 0.03 + 0.22 * down * way + 0.14 * wash * sin(s.t * 0.3)
@@ -675,7 +689,7 @@ func _claws(c: CanvasItem, r: Dictionary, i: int, body: Vector2, tilt: float, ta
 		if next and r.gull != 1 or next and r.gt > 30:
 			var u := Kit.span(r.since, 0, BEST)
 			var at := hand + Vector2(side * 6, -18)
-			var ready: bool = r.since >= 10 and r.since <= 16
+			var ready := _gold(r.since)
 			c.draw_arc(at, 58 - 24 * u, 0, TAU, 26, Kit.INK, 9)
 			c.draw_arc(at, 58 - 24 * u, 0, TAU, 26, GOLD if ready else Color.WHITE, 5 if ready else 4)
 
@@ -714,7 +728,7 @@ func _rider(c: CanvasItem, r: Dictionary, i: int, body: Vector2, tilt: float, tr
 		p.hand_a = Vector2(30, 112)
 		p.hand_b = Vector2(-24, 110)
 		look.face = "shock"
-	elif wins or r.done >= 0 and s.first == i:
+	elif wins or r.done >= 0 and _won(i):
 		var hop := absf(sin(s.t * 0.16))
 		p.hand_a = Vector2(36, 122 + 10 * hop)
 		p.hand_b = Vector2(-28, 118 + 10 * hop)
