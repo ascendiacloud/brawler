@@ -59,3 +59,11 @@ In the film with two bots it ends 856 to 890.
 
 A short flash on the drummer's own hand at each hit, a second row of the crowd further back, and trying the length of
 the phrase with two real players.
+
+## The shared drawings (props_party)
+
+- The tall drum is `hand_drum`, the fat one is `drum`, and `drum_struck` while its skin is pressed. Each is fitted to the
+  old width and height, with its skin where the old mouth was, and it still squashes a little on a hit.
+- The light on the skin and the rings that run over it, which tell the player when to hit, stay by code on the skin of the
+  drawing; the whole drum also warms a little when it is lit. The hole of the drum held upside down stays by code.
+- Rules untouched: the bot scores 787, as before the change.

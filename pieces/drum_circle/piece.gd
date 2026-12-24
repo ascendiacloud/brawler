@@ -321,21 +321,19 @@ func _person(c: CanvasItem, p: Dictionary) -> void:
 func _drum(c: CanvasItem, at: Vector2, high: float, top: float, foot: float, col: Color, sink: float, lit: float, glow: Color, t: float, hole := false) -> void:
 	var squash := 1.0 - 0.07 * sink
 	var h := high * squash
-	var belly := top * 1.08
-	var body := PackedVector2Array([at + Vector2(-top, -h), at + Vector2(-belly, -h * 0.68), at + Vector2(-foot, -3), at + Vector2(-foot * 0.5, 5), at + Vector2(foot * 0.5, 5),
-		at + Vector2(foot, -3), at + Vector2(belly, -h * 0.68), at + Vector2(top, -h)])
-	Kit.shape(c, body, col.lerp(glow, lit * 0.35))
-	c.draw_colored_polygon(PackedVector2Array([at + Vector2(top * 0.35, -h + 6), at + Vector2(top - 1, -h + 2), at + Vector2(belly - 1, -h * 0.68), at + Vector2(foot - 1, -4), at + Vector2(foot * 0.35, 2)]), col.darkened(0.28))
-	c.draw_line(at + Vector2(-belly + 7, -h * 0.7), at + Vector2(-foot + 6, -10), col.lightened(0.35), 4)
-	var zig := PackedVector2Array()     # the cord that holds the skin
-	for i in 9:
-		var u := i / 8.0
-		zig.append(at + Vector2(lerpf(-top + 2, top - 2, u), -h + 12 if i % 2 == 0 else -h * 0.45))
-	c.draw_polyline(zig, Color("fbe9cf"), 2.5)
-	c.draw_line(at + Vector2(-foot * 1.02, -h * 0.3), at + Vector2(foot * 1.02, -h * 0.3), Color("ffe36b"), 4)
+	# the shared drawings: the tall one is hand_drum, the fat one drum, and drum_struck while the skin is pressed.
+	# Their skin sits where the old mouth was; the light and the rings that say when to hit stay by code, on that skin.
+	var tall := top < 30.0
+	var sx := (2.0 * top + 2.0) / 52.0 if tall else (2.0 * top + 6.0) / 79.0
+	var sy := 1.1 * squash if tall else 0.95 * squash
+	var skin_up := 82.0 if tall else 64.0
+	var name := "hand_drum" if tall else ("drum_struck" if sink > 0.25 and not hole else "drum")
+	if name == "drum_struck":
+		skin_up = 67.0
+	var tint := Color(1.0 + 0.25 * lit, 1.0 + 0.2 * lit, 1.0) if not hole else Color.WHITE
+	c.draw_set_transform(at + Vector2(0, -h + skin_up * sy), 0.0, Vector2(sx, sy))
+	Kit.Art.put(c, "party", name, Vector2.ZERO, tint)
 	c.draw_set_transform(at + Vector2(0, -h), 0.0, Vector2(1, 0.3))
-	c.draw_circle(Vector2.ZERO, top + 5, Kit.INK)
-	c.draw_circle(Vector2.ZERO, top + 2, Color("c98442"))
 	c.draw_circle(Vector2.ZERO, top - 3, Color("f3e3c0").lerp(glow, lit))
 	if hole:
 		c.draw_circle(Vector2.ZERO, top * 0.68, Kit.INK)
