@@ -1,29 +1,27 @@
 extends "res://kit/boss.gd"
 ## SACI, under the arches of Rio. STORYBOARD
-## 0.0-0.9 s  A dust devil full of leaves zigzags in from the right, with a red cap tip showing over it.
-## 0.9-2.1 s  It stops, its ribbons open and fly off, and he drops out of it on his one leg, bounces, tips the cap, blows a ring.
-## Fight      He never walks: he hops, and each hop crouches, flies and lands. Every trick shows in his body first:
-##   kick     coils low with the leg folded, spins in the air with the leg straight out (guard, or step away)
-##   whirl    stirs the air with a finger until a dust devil stands beside him, then it wanders off (another lane)
-##   cap      takes the cap off and winds it far behind; it flies low, turns and comes back (guard or jump, twice)
-##   fake     phase 2: goes into a devil that splits in two around you; the one with the red tip is him (another lane)
-##   smoke    phase 2: chest swells, the pipe glows, then a slow fat cloud rolls out (another lane, and wait)
-##   storm    phase 3: spins the cap over his head; three devils cross in three lanes (the edges of the street, or weave)
-##   After a trick he puts his thumb to his nose and laughs. That is the moment to hit him.
-## Weakness   While the cap flies he is bareheaded and hides his hair with his hands. Hit him then: the cap falls to the
-##            floor, he cannot vanish, he hops after it in panic, and every blow counts double until he wears it again.
-## A hit      white flash, he leans away from the blow, the cap swings late, a star burst; out of a trick he also freezes.
-## Defeat     The cap is knocked off, he sits down and sulks, a small bottle hops in, drinks him up, corks itself and hops away.
-const SKIN := Color("7a4a35")
-const HAIR := Color("2c1c22")
+## The body and the face are the kit's shared drawing (art/bosses/saci): the cleverest one in the street, both eyes always
+## in sight. The code still draws the dust devils, the blown dust, the leaves, the bottle and every trick of his.
+## 0.0-0.9 s  A dust devil full of leaves zigzags in from the right, with the tip of his red cap showing over it.
+## 0.9-2.1 s  It stops, its ribbons open and fly off, and he drops out of it onto his one leg.
+## Fight      He never walks: every move is a hop. Every trick shows in his body first:
+##   kick     coils low, then spins in the air with the leg out (guard, or step away)
+##   whirl    a finger turns in the air, then the open hand sends a dust devil off (another lane)
+##   cap      winds the cap behind his head; it flies low, turns and comes back to his hand (guard or jump, twice)
+##   fake     phase 2: he turns into a devil that splits in two around you; the one with the red tip is him (another lane)
+##   smoke    phase 2: dry leaves on the open hand, chest full, he blows a slow cloud of dust and leaves (another lane, and wait)
+##   storm    phase 3: holds the cap high; three devils cross in three lanes (the edges of the street, or weave)
+##   After a trick there is a pause. That is the moment to hit him.
+## Weakness   While the cap flies his head is bare. Hit him then: the cap falls to the floor, he cannot vanish, he hops after
+##            it holding his head, and every blow counts double until he wears it again.
+## A hit      white flash, he leans away from the blow, a star burst; out of a trick he also freezes.
+## Defeat     He falls and lies there; a small bottle hops in, drinks him up, corks itself and hops away.
 const CAP := Color("e2322f")
-const SHORTS := Color("2f8f5b")
 const ROPE := Color("ffd25e")
 const DUST := Color("e3b98c")
 const DUST_LIT := Color("fff0cf")
 const DUST_DARK := Color("8d5a6b")
 const LEAF := Color("7cc242")
-const EMBER := Color("ff9a3c")
 const CAP_LIVE := 104
 
 func info() -> Dictionary:
@@ -381,7 +379,7 @@ func draw(c: CanvasItem) -> void:
 				_strike(c, one[2])
 			3:
 				Kit.shadow(c, Vector2(s.cap.x, s.cap.y), 54)
-				_loose_cap(c, Vector2(s.cap.x, s.cap.y - 8 - 5 * absf(sin(s.t * 0.2))), sin(s.t * 0.2) * 0.12, 1.0)
+				Kit.Art.boss(c, "saci", "fx_cap_floor", 0, Vector2(s.cap.x, s.cap.y + 2))
 	_dust(c, s.t - int(s.land[0]), Vector2(s.land[1], s.land[2]))
 	Kit.burst(c, Vector2(b.x - s.hit_dir * 20.0, b.y - b.z - 96.0), s.t - s.hit_at, 46.0 if s.cap.on != "head" else 34.0, ROPE if s.cap.on != "head" else DUST_LIT, s.hit_at)
 
@@ -405,7 +403,9 @@ func _devil(c: CanvasItem, at: Vector2, high: float, wide: float, n: int, size: 
 	for front in 2:
 		if front == 1 and tip > 0.0:
 			var top := at + Vector2(_sway(clock, 1.0, n), -high * size - 4)
-			_cap_shape(c, top + Vector2(0, 16 - 22 * tip), 1.0, sin(clock * 0.3) * 5.0, 0.0, CAP)
+			c.draw_set_transform(top + Vector2(0, 14 - 20 * tip), sin(clock * 0.3) * 0.12, Vector2.ONE)   # only the tip of his cap shows over it
+			Kit.Art.boss(c, "saci", "fx_cap", 0, Vector2.ZERO)
+			c.draw_set_transform(Vector2.ZERO)
 		for i in rows:
 			var u := (i + 0.5) / rows
 			var r := (13.0 + (wide * 0.5 - 13.0) * pow(u, 0.75)) * size * (1.0 + 1.3 * open) * (0.86 + 0.28 * Kit.noise(i * 5 + n))
@@ -465,11 +465,14 @@ func _strike(c: CanvasItem, k: Dictionary) -> void:
 				for i in 3:
 					var a: float = s.t * 0.7 - i * 0.9
 					c.draw_arc(at + Vector2(-k.vx * i * 1.2, -58), 30 - i * 4, a, a + 1.9, 10, Color(DUST_LIT, 0.55 - 0.15 * i), 4)
-				_loose_cap(c, at + Vector2(0, -58), s.t * 0.55, 1.05)
+				c.draw_set_transform(at + Vector2(0, -58), s.t * 0.55, Vector2.ONE * 1.05)
+				Kit.Art.boss(c, "saci", "fx_cap", 0, Vector2.ZERO)
+				c.draw_set_transform(Vector2.ZERO)
 		"smoke":
 			if live > 0.0:
 				_cloud(c, at, Kit.ease_out(Kit.span(live, 0, 22)), out, k.id)
 
+## Dust and dry leaves blown from his open hand: the old cloud's place, size and ticks.
 func _cloud(c: CanvasItem, at: Vector2, grown: float, gone: float, n: int) -> void:
 	Kit.shadow(c, at, 124 * grown * (1.0 - gone))
 	var a := 0.9 * (1.0 - gone)
@@ -483,53 +486,18 @@ func _cloud(c: CanvasItem, at: Vector2, grown: float, gone: float, n: int) -> vo
 			var p: Vector2 = l[0]
 			var r: float = l[1]
 			if tone == 0:
-				c.draw_circle(p, r + 3, Color(Kit.INK, a))
+				c.draw_circle(p, r + 3, Color(Kit.INK, a * 0.8))
 			elif tone == 1:
-				c.draw_circle(p, r, Color(0.42, 0.36, 0.52, a))
+				c.draw_circle(p, r, Color(DUST_DARK, a))
 			elif tone == 2:
-				c.draw_circle(p + Vector2(-3, -5), r * 0.78, Color(0.63, 0.56, 0.7, a))
+				c.draw_circle(p + Vector2(-3, -5), r * 0.78, Color(DUST, a))
 			else:
-				c.draw_circle(p + Vector2(-6, -10), r * 0.36, Color(0.87, 0.82, 0.88, a))
-	for i in 3:
-		var p: Vector2 = lobes[i * 3 + 1][0]
-		c.draw_arc(p, 11, s.t * 0.05 + i, s.t * 0.05 + i + 4.2, 12, Color(0.26, 0.2, 0.36, a), 3)
-
-## A rounded chain of parts with one common outline.
-func _chain(c: CanvasItem, pts: Array, radii: Array, col: Color) -> void:
-	for layer in 3:
-		for i in pts.size():
-			var p: Vector2 = pts[i]
-			var r: float = radii[i]
-			if layer == 0:
-				r += 3.0
-			elif layer == 2:
-				p += Vector2(-0.3, -0.38) * r
-				r *= 0.36
-			var paint := Kit.INK if layer == 0 else col if layer == 1 else col.lightened(0.24)
-			c.draw_circle(p, r, paint)
-			if i > 0:
-				var q: Vector2 = pts[i - 1]
-				var rq: float = radii[i - 1]
-				if layer == 0:
-					rq += 3.0
-				elif layer == 2:
-					q += Vector2(-0.3, -0.38) * rq
-					rq *= 0.36
-				if p.distance_to(q) > 1.0:
-					var side := (p - q).orthogonal().normalized()
-					c.draw_colored_polygon(PackedVector2Array([q + side * rq, p + side * r, p - side * r, q - side * rq]), paint)
-
-## The cap, from its band at `at`: it falls back and its tip arrives late.
-func _cap_shape(c: CanvasItem, at: Vector2, size: float, lag: float, lift: float, col: Color) -> void:
-	var pts := [at, at + Vector2(-2 - lag * 0.4, -20 - lift * 0.3) * size, at + Vector2(-13 - lag * 1.3, -36 - lift) * size,
-		at + Vector2(-30 - lag * 2.4, -36 - lift * 2.0) * size, at + Vector2(-42 - lag * 3.4, -24 - lift * 3.0) * size]
-	_chain(c, pts, [18.0 * size, 16.0 * size, 11.0 * size, 7.0 * size, 5.0 * size], col)
-	_chain(c, [at + Vector2(-17, 3) * size, at + Vector2(17, 1) * size], [5.0 * size, 5.0 * size], col.darkened(0.28))
-
-func _loose_cap(c: CanvasItem, at: Vector2, a: float, size: float) -> void:
-	c.draw_set_transform(at, a, Vector2.ONE * size)
-	_cap_shape(c, Vector2(6, 10), 1.0, 0.0, 0.0, CAP)
-	c.draw_set_transform(Vector2.ZERO)
+				c.draw_circle(p + Vector2(-6, -10), r * 0.36, Color(DUST_LIT, a))
+	for i in 12:                                             # dry leaves turning in the dust
+		var u: float = fposmod(Kit.noise(i + n) + s.t * 0.013, 1.0)
+		var ang: float = s.t * 0.17 + i * 2.1
+		var p := at + Vector2(cos(ang) * 58 * grown, -10 - 120 * u * grown + sin(ang) * 10)
+		_leaf(c, p, ang * 1.6, 7.0 * grown, Color(Color("c98a4b") if i % 3 == 0 else Color("a8743a") if i % 3 == 1 else Color("8fae4a"), minf(1.0, a * 1.2)))
 
 func _boss_all(c: CanvasItem, b: Dictionary) -> void:
 	var t: float = b.t
@@ -538,13 +506,13 @@ func _boss_all(c: CanvasItem, b: Dictionary) -> void:
 		"intro":
 			var u := Kit.ease_io(Kit.span(s.t, 0, 54))
 			var p := at + Vector2(330.0 * (1.0 - u), sin(u * TAU * 1.5) * 34.0 * (1.0 - u))
-			if s.t >= 58:
+			if s.t >= 60:
 				_saci(c, b, 1.0)
 			_devil(c, p, 180, 124, 5, 1.0, Kit.ease_io(Kit.span(s.t, 54, 78)), 1.0 - Kit.span(s.t, 54, 60))
 		"vanish":
 			var u := Kit.ease_io(Kit.span(t, 0, 16))
 			_saci(c, b, 1.0 - u)
-			_devil(c, at, 170, 112, 5, u, 0.0, u)
+			_devil(c, at, 170, 112, 5, u, 0.0, Kit.span(u, 0.9, 1.0))     # never two caps: the tip shows once he is gone
 		"ride":
 			_devil(c, at, 170, 112 - 26 * Kit.swell(t / 28.0), 5, 1.0, 0.0, 1.0)
 		"pop":
@@ -566,299 +534,107 @@ func _boss_all(c: CanvasItem, b: Dictionary) -> void:
 		_:
 			_saci(c, b, 1.0)
 
+## Plays a drawing faster or slower up to the end of the warning, so that its blow lands on the first dangerous tick.
+func _beat(t: int, hit: int, warn: int) -> int:
+	return hit * t / warn if t < warn else hit + t - warn
+
+## Which drawing paints him now: [move, tick, slide forward]. The state decides everything; the drawing only follows it,
+## and everything about the cap agrees with s.cap.
+func _frame(b: Dictionary) -> Array:
+	var t: int = b.t
+	match b.st:
+		"idle":
+			return _hop_frame(false)
+		"bare":
+			if t < 7:
+				return ["bare_hit", t, 0.0]
+			if absf(b.x - s.cap.x) < 22.0 and s.hop == 0:
+				return ["bare_look", 0, 0.0]                         # he waits by the cap
+			var n: int = s.hop
+			return ["bare_hop", n - 7 if n >= 7 else n + 17, 0.0]
+		"wear":
+			return ["bare_reach", t, 0.0] if t < 9 else ["cap_throw", 86 + t - 9, 0.0]
+		"kick":                                                      # the drawing jumps 55 px by itself; the rule moves him, so the drawing's own step comes out
+			var k := _beat(t, 42, 30)
+			return ["spin_kick", k, -54.0 * Kit.ease_io(Kit.span(k, 38, 56))]
+		"cap":
+			var back: int = 34 + CAP_LIVE
+			if t < 50:
+				return ["cap_throw", t, 0.0]
+			return ["cap_throw", 50 if t < back - 36 else 50 + t - (back - 36), 0.0]
+		"whirl":
+			return ["send_whirl", t, 0.0]
+		"smoke":
+			return ["blow", t, 0.0]
+		"storm":
+			return ["storm", t, 0.0]
+		"taunt":
+			if s.last_pick == "cap" and t < 29:                      # the cap caught on 86 goes back on the head
+				return ["cap_throw", 86 + t, 0.0]
+			return ["idle", s.t, 0.0]
+		"dizzy":
+			return ["dizzy", t, 0.0]
+		"phase":                                                     # the hurt ends 22 px behind: it slides home
+			return ["hurt", t, 22.0 * Kit.ease_io(Kit.span(t, 14, 26))] if t < 35 else ["idle", s.t, 0.0]
+	return ["idle", s.t, 0.0]
+
+## One hop of his: crouch 7 ticks, fly, land, then stand. The jump is inside the drawing, the rule only moves x.
+func _hop_frame(scared: bool) -> Array:
+	var n: int = s.hop
+	if n == 0:
+		return ["idle", s.t, 0.0]
+	var air: int = 11 if scared else [15, 10, 20][s.phase - 1]
+	if n <= 7:
+		return ["hop", 31 + n, 0.0]
+	if n <= 7 + air:
+		return ["hop", (n - 8) * 17 / air, 0.0]
+	return ["hop", mini(17 + n - 7 - air, 22), 0.0]
+
+## One shared drawing at a point of the floor, squashed to the width of the turn, the white flash of a hit as a tint.
+func _art(c: CanvasItem, move: String, tick: int, at: Vector2, face: float, tint: Color, ang := 0.0, size := Vector2.ONE) -> void:
+	c.draw_set_transform(at, ang, Vector2(absf(face) * size.x, size.y))
+	Kit.Art.boss(c, "saci", move, tick, Vector2.ZERO, 1 if face > 0.0 else -1, tint)
+	c.draw_set_transform(Vector2.ZERO)
+
 ## body: 1 solid, 0 spun thin into the wind.
 func _saci(c: CanvasItem, b: Dictionary, body: float) -> void:
 	if body <= 0.04:
 		return
 	var t: float = b.t
-	var beat := sin(s.t * 0.13)
-	var foot := Vector2(3, -7)
-	var hip := Vector2(-2, -60 + beat * 1.5)
-	var chest := Vector2(3, -98 + beat * 2.0)
-	var head := Vector2(9, -130 + beat * 2.0)
-	var hand_a := Vector2(38, -82 + beat * 4)
-	var hand_b := Vector2(-34, -78 - beat * 4)
-	var z: float = b.z
-	var lift := 0.0                 # the cap tip rises
-	var lag: float = s.lag
-	var turn := 1.0
-	var tilt := 0.0
-	var squash := 0.0
-	var smile := 0.6
-	var ember := 0.35 + 0.2 * sin(s.t * 0.08)
-	var cheeks := 0.0
-	var cap_on: bool = s.cap.on == "head"
-	var in_hand := false
-	var spin_cap := false
-	var worried := not cap_on
-	match b.st:
-		"intro":
-			var fall := Kit.ease_in(Kit.span(s.t, 58, 74))
-			z = 74.0 * (1.0 - fall) + 16.0 * Kit.swell(Kit.span(s.t, 74, 86))
-			squash = 0.3 * Kit.swell(Kit.span(s.t, 73, 82)) + 0.14 * Kit.swell(Kit.span(s.t, 86, 94))
-			turn = cos((1.0 - Kit.ease_out(Kit.span(s.t, 58, 78))) * TAU * 1.5)
-			lift = 9.0 * (1.0 - fall)
-			var tip := Kit.ease_io(Kit.span(s.t, 88, 98)) * (1.0 - Kit.ease_io(Kit.span(s.t, 114, 126)))
-			hand_a = hand_a.lerp(Vector2(26, -146), tip)
-			hand_b = hand_b.lerp(Vector2(-26, -64), tip)
-			head += Vector2(4, 7) * tip
-			smile = 1.0
-			ember = 1.0 - Kit.span(s.t, 104, 124)
-		"idle", "bare":
-			var air: int = 11 if b.st == "bare" else [15, 10, 20][s.phase - 1]
-			var n: float = s.hop
-			if n > 0:
-				squash = 0.2 * Kit.swell(Kit.span(n, 0, 9)) + 0.24 * Kit.swell(Kit.span(n, 6 + air, 12 + air))
-				var fly := Kit.swell(Kit.span(n, 6, 8 + air))
-				foot += Vector2(-12, -17) * fly
-				chest.x += 7 * fly
-				head.x += 9 * fly
-				hand_a += Vector2(6, -34) * fly
-				hand_b += Vector2(-10, -30) * fly
-				lift = 7.0 * (Kit.span(n, 7, 7 + air) - 0.4) * fly
-			if b.st == "bare":
-				hand_a = head + Vector2(17, -15 + beat * 3)
-				hand_b = head + Vector2(-17, -15 - beat * 3)
-				tilt = sin(t * 0.5) * 0.05
-				if absf(b.x - s.cap.x) < 22.0:
-					hand_a = Vector2(36, -24)
-					squash += 0.12
-		"wear":
-			var down := 1.0 - Kit.ease_io(Kit.span(t, 2, 9))
-			squash = 0.3 * down + 0.16 * Kit.swell(Kit.span(t, 9, 18))
-			hand_a = Vector2(32, -20) if t < 6 else head + Vector2(17, -12)
-			hand_b = head + Vector2(-17, -12)
-			smile = 1.0
-		"kick":
-			var coil := Kit.overshoot(Kit.span(t, 0, 18)) * (1.0 - Kit.span(t, 24, 30))
-			squash = 0.27 * coil + 0.26 * Kit.swell(Kit.span(t, 46, 57))
-			tilt = -0.3 * coil
-			hand_a = hand_a.lerp(Vector2(-34, -92), coil)
-			hand_b = hand_b.lerp(Vector2(-48, -56), coil)
-			lag -= 5.0 * coil
-			var out := Kit.ease_out(Kit.span(t, 26, 31)) * (1.0 - Kit.ease_io(Kit.span(t, 41, 48)))
-			foot = foot.lerp(Vector2(102, -66), out)
-			hip = hip.lerp(Vector2(14, -62), out)
-			chest = chest.lerp(Vector2(-18, -88), out)
-			head = head.lerp(Vector2(-32, -116), out)
-			hand_a = hand_a.lerp(Vector2(-2, -134), out)
-			hand_b = hand_b.lerp(Vector2(-66, -70), out)
-			if t > 31 and t < 42:
-				var spin := cos((t - 31) / 11.0 * TAU)
-				turn = signf(spin) * maxf(absf(spin), 0.3)
-			smile = 1.0
-		"whirl":
-			var up := Kit.overshoot(Kit.span(t, 0, 14)) * (1.0 - Kit.span(t, 40, 45))
-			var sent := Kit.ease_out(Kit.span(t, 41, 47)) * (1.0 - Kit.ease_io(Kit.span(t, 54, 66)))
-			hand_a = hand_a.lerp(Vector2(38, -166) + Vector2(cos(t * 0.5) * 16, sin(t * 0.5) * 7), up).lerp(Vector2(72, -98), sent)
-			hand_b = hand_b.lerp(Vector2(-26, -64), up)
-			tilt = -0.1 * up + 0.2 * sent
-			squash = 0.07 * up * (1.0 + sin(t * 0.5)) + 0.1 * sent
-		"cap":
-			var back := Kit.ease_io(Kit.span(t, 4, 20))
-			var out := Kit.ease_out(Kit.span(t, 31, 37))
-			var hide := Kit.ease_io(Kit.span(t, 46, 56)) * (1.0 - Kit.ease_io(Kit.span(t, 122, 132)))
-			var grab := Kit.ease_io(Kit.span(t, 122, 134))
-			in_hand = t < 34
-			cap_on = false
-			worried = t > 40
-			hand_a = hand_a.lerp(head + Vector2(8, -22), Kit.ease_out(Kit.span(t, 0, 5))).lerp(Vector2(-62, -112), back).lerp(Vector2(76, -86), out)
-			hand_a = hand_a.lerp(head + Vector2(17, -15), hide).lerp(Vector2(48, -74), grab)
-			hand_b = hand_b.lerp(Vector2(38, -104), back * (1.0 - out)).lerp(head + Vector2(-17, -15 + 3 * sin(t * 0.6)), hide)
-			tilt = -0.26 * back * (1.0 - out) + 0.24 * out * (1.0 - Kit.span(t, 42, 52))
-			squash = 0.17 * back * (1.0 - out)
-			if hide > 0.5:
-				z = 9.0 * absf(sin(t * 0.28))
-		"smoke":
-			var full := Kit.ease_io(Kit.span(t, 0, 30)) * (1.0 - Kit.span(t, 38, 44))
-			var blow := Kit.ease_out(Kit.span(t, 38, 44)) * (1.0 - Kit.ease_io(Kit.span(t, 58, 72)))
-			cheeks = full
-			ember = 0.4 + 0.6 * full
-			chest += Vector2(-10 * full + 16 * blow, -7 * full)
-			head += Vector2(-16 * full + 22 * blow, -8 * full + 8 * blow)
-			hand_a = hand_a.lerp(Vector2(40, -112), maxf(full, blow))
-			hand_b = hand_b.lerp(Vector2(-42, -56), full)
-			smile = 0.1
-		"storm":
-			var up := Kit.overshoot(Kit.span(t, 0, 16)) * (1.0 - Kit.ease_io(Kit.span(t, 104, 118)))
-			cap_on = t >= 112
-			worried = false
-			spin_cap = t < 112
-			hand_a = hand_a.lerp(Vector2(16, -178), up)
-			hand_b = hand_b.lerp(Vector2(-56, -112), up)
-			z = 15.0 * absf(sin(t * 0.19)) * up
-			squash = 0.12 * maxf(0.0, cos(t * 0.38)) * up
-			smile = 1.0
-		"taunt":
-			var up := Kit.overshoot(Kit.span(t, 0, 10)) * (1.0 - Kit.ease_io(Kit.span(t, 28, 40)) if s.phase == 3 else 1.0)
-			var shake := absf(sin(t * 0.42))
-			hand_a = hand_a.lerp(head + Vector2(26, 3), up)
-			hand_b = hand_b.lerp(Vector2(-25, -62), up)
-			head += Vector2(4 - 4 * shake, -4 * shake) * up
-			chest.y -= 4 * shake * up
-			tilt = 0.1 * up
-			smile = 1.0
-		"dizzy":
-			var down := Kit.overshoot(Kit.span(t, 0, 12)) * (1.0 - Kit.ease_io(Kit.span(t, 66, 80)))
-			z = 30.0 * Kit.swell(Kit.span(t, 0, 12))
-			hip = hip.lerp(Vector2(-14, -17), down)
-			chest = chest.lerp(Vector2(-14, -54), down)
-			head = head.lerp(Vector2(-10 + sin(t * 0.17) * 9, -84), down)
-			foot = foot.lerp(Vector2(42, -8), down)
-			hand_a = hand_a.lerp(Vector2(20, -12), down)
-			hand_b = hand_b.lerp(Vector2(-46, -9), down)
-			lag += sin(t * 0.17) * 4
-			smile = 0.0
-		"phase":
-			var up := Kit.overshoot(Kit.span(t, 6, 20)) * (1.0 - Kit.ease_io(Kit.span(t, 46, 58)))
-			z = 26.0 * absf(sin(Kit.span(t, 0, 24) * TAU))
-			hand_a = hand_a.lerp(Vector2(66, -150 + sin(t * 0.9) * 4), up)
-			hand_b = hand_b.lerp(Vector2(-64, -150 - sin(t * 0.9) * 4), up)
-			head += Vector2(-7, -3) * up
-			lift = 8.0 * up
-			smile = 1.0
-			ember = 1.0
-		"pop":
-			z = 20.0 * Kit.swell(Kit.span(t, 0, 12))
-			squash = 0.25 * Kit.swell(Kit.span(t, 11, 20))
+	var f := _frame(b)
+	var z := 0.0
+	if b.st == "intro":                                          # he drops out of the devil
+		f = ["idle", s.t, 0.0]
+		z = 74.0 * (1.0 - Kit.ease_in(Kit.span(s.t, 58, 74)))
+	var face: float = b.dir
 	if body < 1.0:
-		turn = cos(s.t * 0.9) * (0.35 + 0.65 * body)
-		lift += 6.0
+		face = cos(s.t * 0.9) * (0.35 + 0.65 * body)              # he spins thin into the wind
+	if absf(face) < 0.16:
+		face = 0.16 if face >= 0.0 else -0.16
+	var side := 1.0 if face > 0.0 else -1.0
+	var recoil: float = 0.0
 	if b.flash > 0:
-		var lean: float = b.flash / 7.0
-		tilt += 0.24 * lean * s.hit_dir * b.dir
-		lag += 6.0 * lean * s.hit_dir * b.dir
-		squash += 0.08 * lean
-		smile = 0.0
-	Kit.shadow(c, Vector2(b.x, b.y), 64, z)
-	if absf(turn) < 0.16:
-		turn = 0.16
-	var size := Vector2(turn * b.dir * (1.0 + squash * 0.45), (1.0 - squash) * (0.55 + 0.45 * body))
-	c.draw_set_transform(Vector2(b.x, b.y - z), tilt * b.dir, size)
-	var look := {"foot": foot, "hip": hip, "chest": chest, "head": head, "hand_a": hand_a, "hand_b": hand_b, "smile": smile, "ember": ember,
-		"cheeks": cheeks, "cap": cap_on, "lag": lag, "lift": lift, "worried": worried, "white": b.flash > 3, "in_hand": in_hand,
-		"spin": spin_cap, "wave": b.st == "taunt", "sulk": false}
-	_figure(c, look)
-	c.draw_set_transform(Vector2.ZERO)
-	_smoke_line(c, Vector2(b.x, b.y - z) + Vector2((head.x + 34) * size.x, (head.y - 2) * size.y), body)
+		recoil = 5.0 * b.flash / 7.0 * s.hit_dir                   # he leans away from the blow
+	Kit.shadow(c, Vector2(b.x, b.y), 64 * body, z)
+	var at := Vector2(b.x + side * float(f[2]) + recoil, b.y - z)
+	var tint := Color(3, 3, 3) if b.flash > 3 else Color(1, 1, 1, body)
+	_art(c, f[0], f[1], at, face, tint)
 	if b.st == "phase":
 		for i in 14:
 			var a := i * TAU / 14.0 + Kit.noise(i)
 			var u := Kit.ease_out(Kit.span(t, 6, 50))
 			if u > 0.0 and u < 1.0:
-				_leaf(c, Vector2(b.x, b.y - 90) + Vector2(cos(a) * 150, sin(a) * 90 + 40 * u) * u, a + t * 0.2, 10 * (1.0 - u * 0.6), LEAF if i % 3 else CAP)
+				_leaf(c, Vector2(b.x, b.y - 100) + Vector2(cos(a) * 150, sin(a) * 90 + 40 * u) * u, a + t * 0.2, 10 * (1.0 - u * 0.6), LEAF if i % 3 else CAP)
 	if b.st == "dizzy" and t < 70:
 		for i in 3:
 			var a := t * 0.13 + i * TAU / 3.0
-			_leaf(c, Vector2(b.x - b.dir * 10 + cos(a) * 36, b.y - 142 + sin(a) * 9), a, 6, ROPE)
-	if worried and b.st in ["bare", "cap"]:
-		for i in 3:
+			_leaf(c, Vector2(b.x + b.dir * 12 + cos(a) * 36, b.y - 204 + sin(a) * 9), a, 6, ROPE)
+	if s.cap.on != "head" and (b.st == "bare" or b.st == "cap" and t > 40):
+		for i in 3:                                              # drops of worry over the bare head
 			var u := fposmod(t * 0.045 + i / 3.0, 1.0)
-			var from := Vector2(b.x + (i - 1) * 22, b.y - z - 152)
+			var from := Vector2(b.x + (i - 1) * 22, b.y - 214)
 			var p := from + Vector2((i - 1) * 20 * u, -18 * u + 30 * u * u)
 			Kit.disc(c, p, 4.0 * (1.0 - u * 0.5), Color("9fe3ff"), 1.5)
-
-func _smoke_line(c: CanvasItem, at: Vector2, body: float) -> void:
-	if body < 1.0:
-		return
-	var b: Dictionary = s.boss
-	for i in 4:
-		var u := fposmod(s.t * 0.014 + i * 0.25, 1.0)
-		c.draw_circle(at + Vector2(sin(s.t * 0.05 + i * 2) * 5 - b.dir * s.lag * 5 * u, -40 * u), 2.0 + 5.0 * u, Color(0.95, 0.92, 0.96, 0.5 * (1.0 - u)))
-	if b.st == "intro" and s.t > 104:                     # the smoke ring of the entrance
-		var u := Kit.span(s.t, 104, 126)
-		c.draw_set_transform(at + Vector2(b.dir * 56 * Kit.ease_out(u), -8 - 12 * u), 0.0, Vector2(0.55, 1.0))
-		c.draw_arc(Vector2.ZERO, 7 + 18 * u, 0, TAU, 20, Color(1, 0.97, 0.95, 0.95 * (1.0 - u * u)), 6.0 - 3.0 * u)
-		c.draw_set_transform(Vector2.ZERO)
-
-func _figure(c: CanvasItem, p: Dictionary) -> void:
-	var white: bool = p.white
-	var skin := Color.WHITE if white else SKIN
-	var shorts := Color.WHITE if white else SHORTS
-	var red := Color.WHITE if white else CAP
-	var foot: Vector2 = p.foot
-	var hip: Vector2 = p.hip
-	var chest: Vector2 = p.chest
-	var head: Vector2 = p.head
-	var hand_a: Vector2 = p.hand_a
-	var hand_b: Vector2 = p.hand_b
-	var sh_b := chest + Vector2(-11, -4)
-	_chain(c, [sh_b, Kit.joint(sh_b, hand_b, 28, 28, -1), hand_b], [7.0, 6.0, 7.5], skin.darkened(0.22))
-	# the one leg: strong, the knee forward
-	var knee := Kit.joint(hip, foot, 33, 33, -1 if foot.x < hip.x + 40 else 1)
-	_chain(c, [hip, knee, foot], [12.0, 9.5, 7.0], skin)
-	_chain(c, [foot, foot + Vector2(15, 1)], [6.5, 5.5], skin)
-	_chain(c, [hip + Vector2(0, 2), hip.lerp(knee, 0.72)], [15.5, 14.0], shorts)
-	_chain(c, [hip + Vector2(0, -5), chest], [13.5, 17.0], skin)
-	_chain(c, [hip + Vector2(-13, -9), hip + Vector2(13, -9)], [4.0, 4.0], ROPE if not white else skin)
-	_chain(c, [hip + Vector2(11, -8), hip + Vector2(15 - p.lag, 7)], [3.0, 2.0], ROPE if not white else skin)
-	_chain(c, [chest + Vector2(2, -10), head + Vector2(-2, 8)], [7.0, 7.0], skin)
-	_face(c, p, head, skin, white)
-	if p.cap:
-		_cap_shape(c, head + Vector2(-2, -13), 1.0, p.lag, p.lift, red)
-	else:
-		for i in 7:
-			var a := PI + 0.1 + i * 0.44
-			c.draw_circle(head + Vector2(-2, -3) + Vector2(cos(a) * 18, sin(a) * 16), 9.5, Kit.INK)
-		for i in 7:
-			var a := PI + 0.1 + i * 0.44
-			c.draw_circle(head + Vector2(-2, -3) + Vector2(cos(a) * 18, sin(a) * 16), 7.0, HAIR.lightened(0.06 + 0.05 * (i % 2)) if not white else skin)
-	var sh_a := chest + Vector2(10, -3)
-	if p.sulk:
-		_chain(c, [chest + Vector2(-13, -2), chest + Vector2(-13, 16), chest + Vector2(16, 12)], [7.0, 6.5, 7.0], skin.darkened(0.12))
-		_chain(c, [sh_a + Vector2(3, 0), chest + Vector2(17, 18), chest + Vector2(-12, 11)], [7.5, 6.5, 7.0], skin)
-		return
-	if p.in_hand:
-		_cap_shape(c, hand_a + Vector2(-2, 4), 0.95, 2.0, 2.0, red)
-	if p.spin:                          # the cap turns flat on the finger: its width beats
-		var w := cos(s.t * 0.55)
-		var at := hand_a + Vector2(0, -14)
-		for i in 2:
-			c.draw_arc(at + Vector2(0, -6), 34.0 + i * 9, s.t * 0.5 + i * 2, s.t * 0.5 + i * 2 + 2.0, 10, Color(DUST_LIT, 0.8), 4)
-		_chain(c, [at, at + Vector2(-w * 12, -17), at + Vector2(-w * 30, -20), at + Vector2(-w * 42, -11)], [14.0, 11.0, 7.0, 5.0], red)
-	_chain(c, [sh_a, Kit.joint(sh_a, hand_a, 28, 28, -1), hand_a], [7.5, 6.5, 8.0], skin)
-	if p.wave:                          # thumb on the nose, four fingers waving
-		for i in 4:
-			var a := -1.5 + i * 0.52 + sin(s.t * 0.5 + i * 0.9) * 0.22
-			_chain(c, [hand_a + Vector2(cos(a), sin(a)) * 6, hand_a + Vector2(cos(a), sin(a)) * 18], [3.2, 2.8], skin)
-
-func _face(c: CanvasItem, p: Dictionary, head: Vector2, skin: Color, white: bool) -> void:
-	_chain(c, [head + Vector2(-14, 0), head + Vector2(-26, -9)], [6.0, 2.0], skin.darkened(0.1))      # a pointed ear
-	var chin: float = 3.0 * p.cheeks
-	_chain(c, [head, head + Vector2(6, 9)], [18.5, 12.0 + chin], skin)
-	if white:
-		return
-	c.draw_circle(head + Vector2(20, 3), 4.5, skin.lightened(0.1))                                     # nose
-	c.draw_arc(head + Vector2(20, 3), 5.0, -0.9, 1.7, 8, Kit.INK, 2)
-	var wide := 1.25 if p.worried else 1.0
-	for i in 2:
-		var e := head + Vector2(1 + i * 12, -3)
-		c.draw_circle(e, 5.6 * wide, Kit.INK)
-		c.draw_circle(e, 4.4 * wide, Color("fff6e0"))
-		c.draw_circle(e + Vector2(1.6, 0.4), 2.5 if not p.worried else 1.7, Kit.INK)
-		var brow := -4.0 if p.worried else 3.0
-		if p.sulk:
-			brow = 5.0
-		c.draw_line(e + Vector2(-6, -7 - brow * (0.6 if i == 0 else -0.6)), e + Vector2(6, -7 + brow * (0.6 if i == 0 else -0.6)), Kit.INK, 3)
-	var mouth := head + Vector2(8, 11)
-	if p.sulk:
-		c.draw_arc(mouth + Vector2(0, 6), 6, PI + 0.3, TAU - 0.3, 8, Kit.INK, 3)
-	elif p.worried:
-		c.draw_circle(mouth + Vector2(1, 1), 4.5, Kit.INK)
-	elif p.smile > 0.5:
-		var open: float = (p.smile - 0.4) * 11.0
-		c.draw_colored_polygon(PackedVector2Array([mouth + Vector2(-9, -3), mouth + Vector2(8, -4), mouth + Vector2(5, open), mouth + Vector2(-4, open)]), Kit.INK)
-		c.draw_line(mouth + Vector2(-7, -2), mouth + Vector2(6, -3), Color("fff6e0"), 3)
-	else:
-		c.draw_line(mouth + Vector2(-5, 0), mouth + Vector2(6, -1), Kit.INK, 3)
-	if p.sulk:
-		return
-	var bowl := head + Vector2(34, 11)
-	_chain(c, [head + Vector2(16, 13), bowl + Vector2(-3, 4)], [2.2, 2.2], Color("c98a4b"))
-	_chain(c, [bowl + Vector2(0, 3), bowl + Vector2(1, -6)], [5.5, 6.5], Color("8a4b2a"))
-	var glow: float = p.ember
-	c.draw_circle(bowl + Vector2(1, -10), 11.0 * glow, Color(EMBER, 0.35))
-	c.draw_circle(bowl + Vector2(1, -10), 4.5, EMBER.lerp(Color("fff3b0"), glow))
 
 # ---------------------------------------------------------------- the end: sulk, bottle, gone
 
@@ -869,27 +645,16 @@ func _defeat(c: CanvasItem, b: Dictionary) -> void:
 	var ground := Vector2(lerpf(b.x, aim, knock), b.y)
 	var side: float = s.away                               # the bottle comes from the side away from the heroes and leaves by it
 	var spot := ground + Vector2(side * 74, 6)
-	# the cap: up, over and down, then it lies there
-	var fly := Kit.span(t, 0, 34)
-	var cap_at := ground + Vector2(-side * 84 * fly, -140 * (1.0 - fly) - 4 - 90 * Kit.swell(fly) - 12 * Kit.swell(Kit.span(t, 34, 46)) - 8)
-	Kit.shadow(c, ground + Vector2(-side * 84 * fly, 0), 52, 140 * (1.0 - fly))
-	_loose_cap(c, cap_at, 0.0 if t >= 34 else fly * TAU, 1.0)
-	# he sits and sulks, then is drunk up
+	# he falls, lies there, and is drunk up: the drawing gets smaller with the transform
 	var drunk := Kit.ease_in(Kit.span(t, 104, 136))
 	if drunk < 0.97:
-		var down := Kit.overshoot(Kit.span(t, 8, 26))
-		var huff := Kit.swell(Kit.span(t, 48, 64)) * 4.0
-		var tap := maxf(0.0, sin(t * 0.45)) * 5.0 * Kit.span(t, 34, 40)
 		var neck := spot + Vector2(0, -58)
 		var pull := Kit.ease_io(Kit.span(t, 92, 106)) * 0.16
-		var at := ground.lerp(neck, drunk) + Vector2(0, -20 * Kit.swell(drunk) - 48 * Kit.swell(Kit.span(t, 0, 16)))
-		Kit.shadow(c, ground, 80 * (1.0 - drunk))
-		c.draw_set_transform(at, (pull * side + drunk * side * 1.5) + sin(t * 1.4) * pull * 0.2, Vector2(b.dir * (1.0 - drunk) * (1.0 - pull), (1.0 - drunk) * (1.0 + pull + 0.7 * Kit.swell(drunk))))
-		_figure(c, {"foot": Vector2(3, -7).lerp(Vector2(42, -9 - tap), down), "hip": Vector2(-2, -60).lerp(Vector2(-12, -17), down),
-			"chest": Vector2(3, -98).lerp(Vector2(-10, -54 - huff), down), "head": Vector2(9, -130).lerp(Vector2(-6, -86 - huff + 4), down),
-			"hand_a": Vector2(38, -110), "hand_b": Vector2(-40, -110), "smile": 0.0, "ember": 0.0, "cheeks": huff * 0.25, "cap": false,
-			"lag": 0.0, "lift": 0.0, "worried": t < 22 or t > 96, "white": t < 5, "in_hand": false, "spin": false, "wave": false, "sulk": t >= 22})
-		c.draw_set_transform(Vector2.ZERO)
+		var at := ground.lerp(neck, drunk) + Vector2(0, -20 * Kit.swell(drunk))
+		Kit.shadow(c, ground - Vector2(b.dir * 40.0 * Kit.span(t, 20, 36), 0), 120 * (1.0 - drunk))
+		var tint := Color(3, 3, 3) if t < 5 else Color.WHITE
+		_art(c, "fall", int(t), at, b.dir * (1.0 - drunk) * (1.0 - pull), tint, (pull * side + drunk * side * 1.5) + sin(t * 1.4) * pull * 0.2,
+			Vector2(1.0, (1.0 - drunk) * (1.0 + pull + 0.7 * Kit.swell(drunk))))
 		if t > 92:
 			for i in 9:                                     # the air runs into the neck
 				var u := fposmod(t * 0.05 + i / 9.0, 1.0)
