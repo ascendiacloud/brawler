@@ -42,3 +42,8 @@ Three films (2 players), with contact sheets and single frames.
 ## Next
 
 Streamers that catch on the arches and hang, and paper that the fighters' feet kick up.
+
+## Repairs (round 2)
+
+- Streamers that vanished in sight (`piece.gd` 155, with 11 and 36): `SIDE` is now 470, more than the longest flight (430 px, line 36) with its curl, roll and shadow. A streamer wraps around the street SIDE px out on the side it comes from (`_place(x, way)`), so it never wraps where it can be seen; it is left out only when all of it, flight and all, is outside the picture. The paper and the cannons keep their old wrap (270 px on each side), so they are unchanged. ROAD stays 1500: wrapping on the far side of each streamer's flight needs 960 + 470 + a little, which fits; a wrap of 470 on both sides at once would not. Proof: one lying streamer of 430 px, rendered alone on black, view_x scrolled 2 px a frame from -600 to 2600 and back, for a streamer thrown to the right and one thrown to the left. Before: in every pass the streamer vanished or popped in twice with 185 columns visible at once. After: 0 such jumps; it always enters and leaves by the edge, 1 to 5 columns at a time.
+- Seen, not changed (not on the card): the paper of a cannon flies up to about 310 px sideways from its mouth, a little more than the 270 px of its wrap, so a few pieces at the very edge (up to about 40 px) could still pop when the camera walks.

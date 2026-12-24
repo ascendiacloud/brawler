@@ -8,7 +8,7 @@ extends "res://kit/piece.gd"
 ## Pieces have places in the street, so they stay where they fell when the camera walks. The street repeats every ROAD px,
 ## always outside the picture.
 const ROAD := 1500.0
-const SIDE := 270.0
+const SIDE := 470.0      # longer than the longest flight of a streamer (430 px) with its curl, roll and shadow
 const FUSE := 32
 const DRAG := 0.055
 const PAPER: Array[Color] = [Color("ffd42e"), Color("ff4f8b"), Color("28c4e8"), Color("7ddc3c"), Color("ff7a2b"), Color("fff4dc"), Color("a95cf0")]
@@ -41,8 +41,16 @@ func tick(_inputs: Array) -> void:
 	if not s.ribbons.is_empty() and now - s.ribbons[0].t > 520:
 		s.ribbons.pop_front()
 
-func _place(x: float) -> float:
-	return fposmod(x - view_x + SIDE, ROAD) - SIDE
+## Where a place of the street is on the screen. The street wraps around outside the picture. Something that reaches
+## to the right (way > 0) wraps SIDE px out on the left, something that reaches to the left SIDE px out on the right,
+## so it never wraps in sight; what stays in place wraps half way out on each side, as before.
+func _place(x: float, way := 0.0) -> float:
+	var low := -0.5 * (ROAD - Kit.W)
+	if way > 0.0:
+		low = -SIDE
+	elif way < 0.0:
+		low = Kit.W + SIDE - ROAD
+	return fposmod(x - view_x - low, ROAD) + low
 
 ## One paper. turn: how it stands to the light. The two sides have different tones; edge on, it is a thin line.
 func _paper(c: CanvasItem, at: Vector2, size: float, angle: float, turn: float, tint: int, alpha: float) -> void:
@@ -151,8 +159,9 @@ func _path(r: Dictionary, u: float) -> Vector2:
 func _ribbon(c: CanvasItem, r: Dictionary) -> void:
 	var age: float = s.t - r.t
 	var alpha := 1.0 - Kit.span(age, 420, 515)
-	var x0 := _place(r.x)
-	if x0 < -260.0 or x0 > 1220.0:
+	var x0 := _place(r.x, r.dir)
+	var reach: float = r.dir * (r.far + 30.0)          # the roll flies this far; 30 for its curl, its size and its shadow
+	if minf(x0, x0 + reach) > Kit.W + 30.0 or maxf(x0, x0 + reach) < -30.0:
 		return
 	var u := minf(age / 105.0, 1.0)
 	var line := PackedVector2Array()
