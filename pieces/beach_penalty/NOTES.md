@@ -50,6 +50,21 @@ close to half. A player who presses buttons at random still wins 5 of 40 against
     from the sky.
 12. The moment to show a friend: 23.3 to 24.7 s, the slipper flies higher than the ball and the keeper hugs it.
 
+## The shared drawings (props_beach)
+
+Now drawn with the kit's beach drawings through `Kit.Art.put`; only drawing code changed, no rule, size or time:
+
+- `_leather` (used by `_ball`, the save in the gloves and the juggling at the end): `ball`, as wide as the old ball with
+  its ink, turned by the ball's own angle so it is seen to spin; the squash on the foot stays in screen axes. The golden
+  ball is the same drawing tinted gold.
+- The goal posts in `draw`: `slipper_1` (left) and `slipper_2` (right), standing in the sand on the goal line.
+- `_slipper`: `slipper_flying`, turned around its middle: a post knocked up by the ball while it is in the air, the
+  slipper that leaves the kicker's foot (its ghosts are the same drawing, see-through), the one the keeper hugs and the
+  one that falls on the loser at the end.
+- Still by code: the power ring, the shadows, the white trail of a hard ball, the furrows, the dust and the hearts.
+- A post that lands after the ball knocked it stands straight back in its sand at once (the state keeps no landing time,
+  so there is no wobble). The kicker's flying slipper was green, now it has the same colours as the posts.
+
 ## Weak points
 
 - In the film the bot match ends in a draw (500 to 500), so the ending shows both players juggling instead of a winner and
