@@ -1,0 +1,61 @@
+# Drum circle (party game for two, Salvador)
+
+Made by Claude (AI).
+
+Two drummers face each other on the cobbles of a market street in Salvador, each with a tall drum and a fat drum. A
+pandeiro bounces over whoever must play: each time it touches down, a beat is due. It says when, never what. The first
+drummer invents two beats, the other answers them and adds one of his own, and the phrase grows by one beat at every
+answer, up to seven. At about 17 s two pandeiros fly and both play the whole phrase together.
+
+Punch is the hand on the tall drum, kick the foot on the fat drum, jump both hands and a leap off the skins. The drum
+sounds on the tick of the button. The window is the card's kind one: 5 ticks to each side, more points when exact.
+A right beat sinks the skin and springs it back, with sparks in the drum's colour and a clap from the crowd. A whole
+phrase right makes the crowd leap and new people walk in from the sides. A wrong beat makes the drum break wind with a
+green puff; the drummer looks at the sky and whistles, the other bends over laughing and points.
+
+At the end the winner climbs on his fat drum and dances under streamers; the loser has a foot through his and hops
+about with it. Alone, the other side is a rival of the piece (the same bot, a little looser), with his points in
+`s.rival`.
+
+`bash kit.sh check drum_circle`: GREEN. Frame time about 0.9 ms here. The bot scores about 790, standing still scores 0.
+In the film with two bots it ends 856 to 890.
+
+## Against BAR.md, honestly
+
+1. Readable: the pandeiro over one drummer and the flare on the drum he hits say whose turn it is from 0.5 s. That the
+   phrase must be copied is learnt from the first answer (2 to 4 s), not seen at once.
+2. Announced: each beat is announced by the pandeiro coming down, and the drummer's arm rises with it before the beat.
+3. One thing at a time: yes, only one drummer plays until the last turn; a warm light on the stones is under him.
+4. Weight: a hit sinks the skin and springs it over the rim, flashes and sparks on the tick of the button. There is no
+   hit stop: a stop would push the next beats late, and here the rhythm matters more.
+5. Motion: the hand and foot strike at once and come back slowly. The wind-up is the arm rising with the pandeiro before
+   the beat, not a pull back after the press, because the drum must sound on the press.
+6. Shadows: drummers, drums, crowd and the pandeiro have them.
+7. Late parts: little. Streamers at the end trail; clothes do not.
+8. Silhouettes: drums and drummers are clear; the crowd is small and their faces are simple.
+9. City: a market street of Salvador behind, white skirts and head wraps, straw hats, the pandeiro, wooden drums with
+   painted zigzags.
+10. No plain shapes: the drums have staves, hoops and zigzags; the crowd's bodies are simple capsules.
+11. The end is bigger: the last turn has both drummers and two pandeiros, the crowd is at its largest and jumps in the
+    beat, then the winner dances on his drum among streamers.
+12. The moment to show a friend: a wrong beat, the rude sound and the green puff, and the drummer whistling at the sky.
+
+## Passes
+
+1. First film (two players): readable and in time; the crowd's hands sat folded in front of the chest and looked like blocks.
+2. Hands now rest at the hips and come up to clap on each right beat, so the crowd moves with the rhythm. Filmed again;
+   the elbows folded inward at the clap.
+3. Elbows bend outward and the clap sits below the chin. Filmed with two players and with one.
+
+## Weak points
+
+- Seven beats in the last solo turns may be too many for a child; nobody has tried it with real people.
+- A tie is decided by the piece's own random number, not by who played better.
+- The crowd stands in one row along the back; with 14 people it becomes a wall in front of the market.
+- The sounds were made by code and checked by the kit, not judged by ear. Nobody played it with a keyboard: I looked at
+  films with two players and with one, the contact sheets and close crops of the hits.
+
+## Next
+
+A short flash on the drummer's own hand at each hit, a second row of the crowd further back, and trying the length of
+the phrase with two real players.
