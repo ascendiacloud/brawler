@@ -54,3 +54,16 @@ workers that leans with the arm.
   800 + 300 from the edge: before, 1000 to 1100 and the one with one fall flexed; after, 1000 to 900, the one with two falls flexes and the
   other sits with the hoop. 60 bot matches with two players and 60 alone: champion by falls has more points in 60 of 60 (before also 60, the
   case is rare). Filmed the forced match with a temporary copy of the piece, not committed.
+
+## Shared drawings (props_beach and props_south)
+
+- `_barrel`: the barrel is now `barrel` from `art/props/south`, stretched 1.55 times in width only, so it keeps the width of the
+  old barrel. At height 1 the middle of its lid sits at `-TOP`, so the elbows still rest on the lid. It still tilts with the arm.
+- `_gull`: the gull on the bollard is now `gull` from `art/props/beach` (it looks to the left already), at 0.68 of its size; a peck
+  is a small nod forward with the transform.
+- Still by code: the cracks that count the slams, the chalk marks of the rounds won, the sparks and the shadows; the flying gull
+  (there is no drawing of a gull in flight), now in the colours of the drawing, with a far wing and a dark tail tip; the staves
+  of the burst at the third slam and the hoop round the loser's neck, now in the wood and iron colours of the drawing.
+- `barrel_broken` is not used: it is a heap of staves, and the ending has the staves flying apart and the loser sitting where the
+  barrel was. A heap there would cover the loser and change the moment.
+- Check after the change: GREEN, the bot scores 1800 (1800 before), frame time about 0.5 ms.
