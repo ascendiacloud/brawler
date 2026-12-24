@@ -514,43 +514,28 @@ func _tub_back(c: CanvasItem, jolt: float) -> void:
 	c.draw_set_transform(Vector2.ZERO)
 
 func _tub_front(c: CanvasItem, jolt: float) -> void:
+	# the shared drawing of the tub, in front of whoever stands in it, as wide and as tall as the old clay wall;
+	# the stew that moves, the oil, the okra, the shrimp and the steam are painted by code over it
+	c.draw_set_transform(Vector2(TUB + jolt, 488), 0.0, Vector2(244.0 / 220.0, 98.0 / 118.0))
+	Kit.Art.put(c, "party", "okra_tub", Vector2.ZERO)
 	c.draw_set_transform(Vector2(jolt, 0))
-	# stew in front of whoever stands in it
 	var top := PackedVector2Array()
 	for i in 21:
 		var u := i / 20.0
-		top.append(Vector2(TUB - 107 + 214 * u, 420 + sin(u * 11.0 + s.t * 0.09) * (1.5 + 9.0 * s.wave) * Kit.swell(u)))
+		top.append(Vector2(TUB - 100 + 200 * u, 418 + sin(u * 11.0 + s.t * 0.09) * (1.5 + 9.0 * s.wave) * Kit.swell(u)))
 	for i in 11:
 		var a := PI * i / 10.0
-		top.append(Vector2(TUB + cos(a) * 107, 421 + sin(a) * 17))
-	c.draw_colored_polygon(top, STEW)
+		top.append(Vector2(TUB + cos(a) * 100, 419 + sin(a) * 12))
+	c.draw_colored_polygon(top, Color(STEW, 0.85))
 	for i in 9:     # palm oil, okra stars and shrimp
 		var x := TUB - 84 + i * 21 + sin(s.t * 0.03 + i * 2.0) * 5
-		var y: float = 426.0 + 6.0 * Kit.noise(i + 3) + sin(s.t * 0.07 + i) * (1.0 + 4.0 * s.wave)
+		var y: float = 424.0 + 4.0 * Kit.noise(i + 3) + sin(s.t * 0.07 + i) * (1.0 + 4.0 * s.wave)
 		if i % 3 == 0:
 			c.draw_colored_polygon(_oval(Vector2(x, y), 11, 3, 0, TAU, 10), OIL)
 		elif i % 3 == 1:
 			_okra(c, Vector2(x, y), 6.5, i)
 		else:
 			c.draw_arc(Vector2(x, y), 5, PI, TAU + 0.8, 8, Color("ff8b5e"), 4)
-	# the clay wall
-	var wall := PackedVector2Array()
-	for i in 17:
-		var a := PI - PI * i / 16.0
-		wall.append(Vector2(TUB + cos(a) * 122, 416 + sin(a) * 26))
-	wall.append_array(PackedVector2Array([Vector2(TUB + 113, 446), Vector2(TUB + 88, 478), Vector2(TUB + 40, 488), Vector2(TUB - 40, 488), Vector2(TUB - 88, 478), Vector2(TUB - 113, 446)]))
-	Kit.shape(c, wall, CLAY)
-	c.draw_colored_polygon(PackedVector2Array([Vector2(TUB + 46, 440), Vector2(TUB + 116, 424), Vector2(TUB + 110, 448), Vector2(TUB + 86, 476), Vector2(TUB + 44, 485)]), CLAY.darkened(0.22))
-	var rim := PackedVector2Array()
-	for i in 17:
-		var a := PI - PI * i / 16.0
-		rim.append(Vector2(TUB + cos(a) * 119, 415 + sin(a) * 26))
-	c.draw_polyline(rim, Kit.INK, 15)
-	c.draw_polyline(rim, CLAY.lightened(0.22), 9)
-	for i in 9:     # a painted zigzag, white clay
-		var x := TUB - 80 + i * 18
-		var y := 462.0 + 8.0 * Kit.swell(i / 8.0)
-		c.draw_polyline(PackedVector2Array([Vector2(x, y), Vector2(x + 8, y - 9), Vector2(x + 16, y)]), Color("fbe9cf"), 3)
 	c.draw_set_transform(Vector2.ZERO)
 	for i in 4:     # steam
 		var u := fposmod(s.t / 110.0 + i * 0.25, 1.0)
@@ -565,13 +550,9 @@ func _okra(c: CanvasItem, at: Vector2, r: float, turn: float) -> void:
 	c.draw_colored_polygon(star, Color("4f7d27"))
 	c.draw_circle(at, r * 0.45, Color("e4ecb0"))
 
-func _pot(c: CanvasItem, at: Vector2, tilt: float, k: float) -> void:   # drawn upside down, the mouth at `at`
+func _pot(c: CanvasItem, at: Vector2, tilt: float, k: float) -> void:   # upside down, the mouth at `at`: the shared drawing
 	c.draw_set_transform(at, tilt, Vector2(k, k))
-	Kit.shape(c, PackedVector2Array([Vector2(-21, 0), Vector2(-24, -14), Vector2(-20, -30), Vector2(-9, -37), Vector2(9, -37), Vector2(20, -30), Vector2(24, -14), Vector2(21, 0)]), Color("4b4a5c"))
-	c.draw_line(Vector2(-14, -26), Vector2(-17, -10), Color("a3a2b8"), 5)
-	Kit.limb(c, Vector2(-24, -1), Vector2(24, -1), 4, 4, Color("77768c"), 2.5)
-	c.draw_arc(Vector2(-27, -14), 7, PI * 0.5, PI * 1.5, 8, Kit.INK, 6)
-	c.draw_arc(Vector2(27, -14), 7, -PI * 0.5, PI * 0.5, 8, Kit.INK, 6)
+	Kit.Art.put(c, "party", "pot_hat", Vector2(0, 2), Color.WHITE, 0.86)
 	c.draw_set_transform(Vector2.ZERO)
 
 func _floating_pot(c: CanvasItem) -> void:
