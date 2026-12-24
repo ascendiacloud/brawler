@@ -10,7 +10,8 @@ extends "res://kit/piece.gd"
 ##  Slam   the fist hits the wood: 6 ticks of stillness, white flash, a new crack, and the loser turns over
 ##         the barrel, legs in the air, still kicking. Third slam: lightning, and the barrel bursts into staves.
 ##  End    the winner flexes; the loser sits with the hoop of the barrel round the neck, seeing stars.
-## All three rounds are always played: 500, 500, 800, and 300 more for who came back from the edge.
+## All three rounds are always played: 500, 500, 800, and 300 more for who came back from the edge. Two falls win the match,
+## and a last fall that cannot win it pays at most 100 less than the champion has.
 const READY := 48
 const SLAM := 92
 const ENDING := 150
@@ -209,6 +210,8 @@ func _slam(winner: int) -> void:
 	if s.edge[winner]:
 		prize += 300
 		play("coin")
+	if s.wins[winner] == 1 and s.wins[1 - winner] == 2:   # the match is already lost: he stays 100 behind the champion
+		prize = mini(prize, points(1 - winner) - points(winner) - 100)
 	if winner == 1 and s.players == 1:
 		s.rival += prize
 	else:
@@ -226,8 +229,9 @@ func _slam(winner: int) -> void:
 			s.bits.append({"x": -44.0 + i * 8.8, "z": rand_float(24, 60), "vx": (i - 5) * 1.1 + rand_float(-1, 1), "vz": rand_float(5, 11),
 				"a": rand_float(-0.4, 0.4), "va": rand_float(-0.25, 0.25), "t": 0})
 
+## Two falls out of three win the match; the points agree, because the last prize never passes the champion.
 func champion() -> int:
-	return 0 if points(0) > points(1) else 1
+	return 0 if s.wins[0] > s.wins[1] else 1
 
 func _body(i: int) -> void:
 	var m: Dictionary = s.men[i]
