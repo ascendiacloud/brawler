@@ -73,3 +73,15 @@ side (12 to 17 in the film); alone, over six seeds the bot player won four, the 
 
 A real throwing pose instead of the kit's punch, a short slide when someone is hit in the face, the bench boards as
 drawn planks with snow on each, and a bot that sometimes charges a full ball on purpose.
+
+## The shared drawings (props_south)
+
+- Every ball is `snowball`, turned and sized to the old ball. A thin dark ring behind it keeps it apart from the white
+  ground; the white trail of a thrown ball stays by code.
+- The covers are `snowman` and `bench_snow`, at the height the rule reads (128 and 86 px), then squashed to the low height
+  after two blows (74 and 48 px), with one crack drawn by code for every blow taken and a white flash on the hit. The drawing
+  cannot lose its head or its back, so the squash and the cracks say how much is left; the fallen head of the snowman stays
+  by code beside it. A cover that is gone is `snow_burst`, with the plank or the carrot by code.
+- The giant ball is `snowball_big`, turned as it rolls and squashed as it settles; the twigs and dents it picked up stay by
+  code on top, so the turning still reads.
+- Rules untouched: the bot scores 17, as before the change.
