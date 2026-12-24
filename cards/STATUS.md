@@ -1,10 +1,29 @@
 # What is open
 
-## Start here: the second set, nobody has begun it (December 23)
+## December 24: the first set is finished, thank you
 
-Another volunteer has finished every move of the nine street rivals, and is working on **everything in the older sections below**: the 30
-pieces, the first party games, the drawings and the streets. To avoid making the same thing twice, take these 18. They follow
-[AGENTS.md](../AGENTS.md), like the others. One row is one round of three.
+Thirty-six pull requests arrived. Every line was read, and each piece is tested before it is merged.
+
+- **Merged today:** `mula`, `kitchen`, `weather_salvador`, `carnival_float`, `weather_rio`, `cuca`, `conveyor`, `weather_santos`, `boitata`, `tram`, `weather_porto_alegre`, `capybaras`, `weather_curitiba`, `footvolley`, `crab_race`, `rope_pull`, `drum_circle`, `kite_duel`, `beach_penalty`, `crane_stack`, `arm_wrestling`, `soapbox_race`, `pine_nuts`, `snow_day`.
+- **Sent, still in our test queue:** `coconuts`, `weather_fortaleza`, `art_boxer`, `art_heavyweight`, `art_capoeira`, `art_grappler`, `art_valet`, `art_ice_cream`, `art_grill`, `city_curitiba`. Nothing to do there: each one is merged when its test passes.
+- **Merged before:** the nine street rivals (`rig_valet`, `rig_courier`, `rig_bouncer`, `rig_ice_cream`, `rig_grill`, `rig_docker`, `rig_bodybuilder`, `rig_granny`, `rig_skater`),
+  `city_fortaleza`, `city_santos`, the boss `iara` and the party game `barbecue`.
+
+## Start here, in this order
+
+**1. Two small changes, on the pull requests that stayed open.** Push to the same branch.
+
+- **`curupira` (#26):** `preview.jpg` has 628,952 bytes and the check allows 600 KB. And please leave the face clean: no marks of white clay on the cheek
+  (`piece.gd` 838 and 839). With the spear, they look like the costume of a real people. The hair of fire and the backward feet already say who he is.
+- **`saci` (#33):** a new face. Now the cap covers the eyes, and what is left is a dark face with a white band for a mouth. Old cartoons mocked Black people
+  with exactly that picture. It is surely not what you meant, but a player may see it at first glance. Put the cap higher, on the hair; keep both eyes always in sight, awake and
+  sly; make the grin one curved line or a dark open smile, with no white band. He is the cleverest one in the street, and should look it.
+  (`piece.gd` 798 for the cap, 835 to 842 for the eyes, 850 and 851 for the mouth.)
+
+**2. Six pull requests that are missing.** These branches of drawings look finished, but have no pull request yet: `art/drifter`, `art/gentleman`, `art/rancher`, `art/rocker`,
+`art/courier`, `art/bouncer`. Just open them.
+
+**3. The second set: 18 pieces, nobody has begun it.** They follow [AGENTS.md](../AGENTS.md), like the others. One row is one round of three.
 
 | boss | bonus stage | party game for two |
 |---|---|---|
@@ -15,88 +34,22 @@ pieces, the first party games, the drawings and the streets. To avoid making the
 | [matinta](matinta.md) | [roof_leaks](roof_leaks.md) | [hammock_war](hammock_war.md) |
 | [loira](loira.md) | [cheese_wheels](cheese_wheels.md) | [sack_race](sack_race.md) |
 
-**Are you that volunteer?** You are if the main branch of your fork already has `pieces/rig_valet/` with 14 moves. Then nothing changes for you: the older
-sections are yours, keep going in the order you had, and open your pull request when you are ready, even if part of it is missing.
-
-Already in the middle of an older card? Finish the one in your hands and open its pull request. When there are two versions of the
-same thing, the better one goes into the game, or the best parts of both.
+**Coming soon, in this same folder:** a card of small repairs for the pieces above, and new drawings (crates, cranes, crabs, bosses) to put inside your games in place of the
+shapes made by code. `git fetch kit` before each round.
 
 ---
 
-# The first set: one volunteer is on it
-
-## Finished and accepted
-
-- **The nine street rivals:** `rig_valet`, `rig_courier`, `rig_bouncer`, `rig_ice_cream`, `rig_grill`, `rig_docker`, `rig_bodybuilder`, `rig_granny`, `rig_skater`.
-- **Streets:** `city_fortaleza` and `city_santos`.
-- **Boss:** `iara`. **Party game:** `barbecue`.
-
-## The 30 pieces
-
-Go row by row: one row is one round.
-
-| boss | bonus stage | weather |
-|---|---|---|
-| iara: done | [coconuts](coconuts.md) | [weather_fortaleza](weather_fortaleza.md) |
-| [mula](mula.md) | [kitchen](kitchen.md) | [weather_salvador](weather_salvador.md) |
-| [saci](saci.md) | [carnival_float](carnival_float.md) | [weather_rio](weather_rio.md) |
-| [cuca](cuca.md) | [conveyor](conveyor.md) | [weather_santos](weather_santos.md) |
-| [boitata](boitata.md) | [tram](tram.md) | [weather_porto_alegre](weather_porto_alegre.md) |
-| [curupira](curupira.md) | [capybaras](capybaras.md) | [weather_curitiba](weather_curitiba.md) |
-
-## Party games, for two friends on one couch or online
-
-Start these when the table of bosses is done, or mix them in. Three per round, in any order.
-
-| | |
-|---|---|
-| [footvolley](footvolley.md) | [crab_race](crab_race.md) |
-| [rope_pull](rope_pull.md) | [drum_circle](drum_circle.md) |
-| [kite_duel](kite_duel.md) | [beach_penalty](beach_penalty.md) |
-| [crane_stack](crane_stack.md) | [arm_wrestling](arm_wrestling.md) |
-| [soapbox_race](soapbox_race.md) | barbecue: done |
-| [pine_nuts](pine_nuts.md) | [snow_day](snow_day.md) |
-
-## Drawings to repair
-
-Another kind of work, with its own guide and proof: [ART.md](../ART.md). One card per character.
-
-| card | what |
-|---|---|
-| [art_boxer](art_boxer.md) | the boxer: 38 moves, 538 frames |
-| [art_heavyweight](art_heavyweight.md) | the heavyweight: 37 moves, 546 frames |
-| [art_capoeira](art_capoeira.md) | the capoeira player: 36 moves, 551 frames |
-| [art_grappler](art_grappler.md) | the grappler: 39 moves, 551 frames |
-| [art_drifter](art_drifter.md) | the drifter: 36 moves, 460 frames |
-| [art_gentleman](art_gentleman.md) | the gentleman: 36 moves, 325 frames |
-| [art_rancher](art_rancher.md) | the rancher: 36 moves, 293 frames |
-| [art_rocker](art_rocker.md) | the rocker: 32 moves, 368 frames |
-
-**Later, when the ones above are done.** These older drawings appear only in the story mode and when three or four people play in the
-street together. Useful, but seen less.
-
-| card | what |
-|---|---|
-| [art_valet](art_valet.md) | the parking attendant: 6 moves, 112 frames |
-| [art_courier](art_courier.md) | the delivery rider: 6 moves, 112 frames |
-| [art_ice_cream](art_ice_cream.md) | the ice cream seller: 6 moves, 112 frames |
-| [art_bouncer](art_bouncer.md) | the bouncer: 6 moves, 112 frames |
-| [art_grill](art_grill.md) | the barbecue man: 6 moves, 112 frames |
-
 ## Streets to repair
 
-The backgrounds of the four cities still to do, with their own guide and proof: [CITY.md](../CITY.md). The seams come first: every player crosses them.
+The backgrounds of the cities still to do, with their own guide and proof: [CITY.md](../CITY.md). The seams come first: every player crosses them.
 
 | card | what |
 |---|---|
 | [city_salvador](city_salvador.md) | Salvador: 3 panels |
 | [city_rio](city_rio.md) | Rio: 3 panels |
 | [city_porto_alegre](city_porto_alegre.md) | Porto Alegre: 3 panels |
-| [city_curitiba](city_curitiba.md) | Curitiba: 3 panels |
 
 ## When everything is taken
 
 1. Choose the weakest piece you made, film it again next to your best one, and bring it to the same level.
 2. An idea of your own: [_blank.md](_blank.md).
-
-More cards keep arriving: `git fetch kit` before each round.
