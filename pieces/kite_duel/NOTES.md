@@ -83,3 +83,7 @@ Keep the kites higher by default so the people stay clear, and a sharper bot for
   bell, and the winner is decided once at the bell and kept in `s.win`. Proof: player 0 leads 1000 to 900 at the bell, then a
   lost kite is put beside player 1's kite (and beside player 0's, and both): before, player 1 caught it, 1000 to 1300, and the
   winner changed (1 and 2 players); after, 0 catches, the score and the winner never move until the end (6 of 6 runs).
+
+## Repairs (nice to have)
+
+- A kite cut near the end now comes back for the winner (`piece.gd` 138, 139): after the bell the winner's lost kite rises again 24 ticks after the cut (74 before the bell, as before); the loser's does not. Leader's kite forced cut 1 to 60 ticks before the bell, 20 matches each: winner without a kite at the end of the ending 16 or 17 of 20 before, 0 of 20 after; longest stretch of the ending without a kite 171 ticks before, 25 after. Bots, 60 matches: winner kiteless in the ending 2 (1p) and 7 (2p) before, 0 and 2 after (at most 25 ticks).

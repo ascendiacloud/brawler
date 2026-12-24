@@ -149,8 +149,8 @@ func _fly(k: Dictionary, pad: int) -> void:
 	var lean := 0.0
 	k.held = k.held + 1 if pad & Kit.DOWN else 0
 	match k.st:
-		"gone":
-			if k.t > 74 and s.t < PLAY:
+		"gone":           # after the bell only the winner's kite comes back, sooner, so the winner never loops without one
+			if (k.t > 74 and s.t < PLAY) or (k.t > 24 and s.t >= PLAY and winner() != 1 - int(k.p)):
 				_go(k, "rise")
 				k.at = home + Vector2(0, -10)
 				k.v = Vector2(0, -1)
