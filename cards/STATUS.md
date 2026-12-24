@@ -20,8 +20,10 @@ Thirty-six pull requests arrived. Every line was read, and each piece is tested 
   sly; make the grin one curved line or a dark open smile, with no white band. He is the cleverest one in the street, and should look it.
   (`piece.gd` 798 for the cap, 835 to 842 for the eyes, 850 and 851 for the mouth.)
 
-**2. Six pull requests that are missing.** These branches of drawings look finished, but have no pull request yet: `art/drifter`, `art/gentleman`, `art/rancher`, `art/rocker`,
-`art/courier`, `art/bouncer`. Just open them.
+**2. Six pull requests that are missing.** These branches of drawings have no pull request yet: `art/courier`, `art/bouncer`, `art/rancher`, `art/gentleman`, `art/rocker`,
+`art/drifter`. Open them as they are, and say which moves you looked at and found nothing to repair. `art/drifter` has 4 of its 36 moves: if the rest is still to do, finish it first.
+
+**2b. Small repairs:** [repairs](repairs.md). One wrong line here and there in pieces that already work, with file, line and proof. One piece, one small pull request.
 
 **3. The second set: 18 pieces, nobody has begun it.** They follow [AGENTS.md](../AGENTS.md), like the others. One row is one round of three.
 
@@ -34,8 +36,7 @@ Thirty-six pull requests arrived. Every line was read, and each piece is tested 
 | [matinta](matinta.md) | [roof_leaks](roof_leaks.md) | [hammock_war](hammock_war.md) |
 | [loira](loira.md) | [cheese_wheels](cheese_wheels.md) | [sack_race](sack_race.md) |
 
-**Coming soon, in this same folder:** a card of small repairs for the pieces above, and new drawings (crates, cranes, crabs, bosses) to put inside your games in place of the
-shapes made by code. `git fetch kit` before each round.
+**Coming soon, in this same folder:** new drawings (crates, cranes, crabs, bosses) to put inside your games in place of the shapes made by code. `git fetch kit` before each round.
 
 ---
 
