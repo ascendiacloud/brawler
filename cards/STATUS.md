@@ -20,6 +20,8 @@ Forty-two pull requests arrived. Every line was read, and each piece is tested b
 
 **3. New drawings for your games.** We drew the objects and the bosses in the style of the fighters. The rules are yours and stay; only the picture changes. Read "The shared drawings" in [AGENTS.md](../AGENTS.md) first.
 
+**New on December 24:** the attacks that had no drawing now have one. Cuca, Curupira, Saci, Iara and Mula got 43 new moves and objects (the pot, the jays, the roots, the bush, the flame), and their cards say which one goes with each attack. If you already began one of them, run `git fetch kit` and `git merge kit/main` and read its table again: the old names did not change.
+
 | card | where the drawings go |
 |---|---|
 | [props_harbour](props_harbour.md) | `conveyor`, `crane_stack` |

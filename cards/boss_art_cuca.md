@@ -4,7 +4,7 @@
 
 **The idea.** Your Cuca has a good fight: the pot, the puddles, the lullaby, the moment when she turns her back. Now she has a body drawn frame by frame: the alligator with yellow hair, a purple shawl and a patched red skirt.
 
-**What is ready.** `art/bosses/cuca/`: 138 frames in 9 moves. The time of each frame is in `list.json`; `Kit.Art.boss` follows it.
+**What is ready.** `art/bosses/cuca/`: 214 frames in 23 moves. The time of each frame is in `list.json`; `Kit.Art.boss` follows it.
 
 | move | ticks | what it is |
 |---|---|---|
@@ -17,6 +17,15 @@
 | `dizzy` | 32, loop | tongue out, weak |
 | `fall` | 69 | lands on 43 |
 | `get_up` | 57 | the body ends 40 px behind the place where the fall began |
+| `lullaby` | 52 | rocks a baby that is not there, eyes shut |
+| `sing` | 34, loop | the arm goes out and she sings; begins right after `lullaby` |
+| `stir` | 38, loop | both paws on the ladle, looking at the pot |
+| `taste` | 48 | the ladle at the mouth, then she licks her lips on 24 |
+| `knock` | 84 | raps with the ladle on 9, 27 and 45; the pot answers on 54 |
+| `boil` | 142 | bent over, arms up on 72, down again on 88 |
+| `singed` | 125 | thrown up by the blast, sits down on the floor on 24, sways, begins to stand on 96 |
+| `fx_pot`, `fx_pot_swell`, `fx_pot_jump`, `fx_pot_spit`, `fx_pot_hot`, `fx_pot_tipped` | 1 each | the pot: calm, full, in the air, spitting, red hot, on its side |
+| `fx_flask` | 1 | the flask she throws; the point is its middle |
 
 **What to do.** Change only what paints the body. The states, the places, `strike`, the life and the weakness stay as they are.
 
@@ -24,8 +33,9 @@
 |---|---|
 | idle, standing | `idle` |
 | idle with `s.pace` | `walk`. Make its ticks follow the ground she covers, so that the feet do not slide |
-| stir, done | `tail` held on tick 42: her back is to the player. Move it a little with the transform and keep your ladle and your rays. This is the moment to hit her, so it must be the clearest one |
-| singed | `dizzy`, with your smoke |
+| stir | `stir`, with `b.dir`: your code already turns her to the pot, so her back is to the player. Your pot stands 122 px away and the ladle reaches 54: during the stir draw her 40 px nearer to the pot, only in the drawing, coming and going over 8 ticks. Keep your rays. This is the moment to hit her, so it must be the clearest one |
+| done | `taste`, `b.t * 48 / 26` |
+| singed | `singed`, straight with `b.t`: 125 in both, and she stands up inside it. Your smoke stays |
 | phase | `hurt`, then `idle` |
 | defeat | `fall`, lying there until your change into the lizard |
 
@@ -41,14 +51,16 @@ func _beat(t: int, hit: int, warn: int) -> int:      # hit: tick of the blow in 
 |---|---|
 | claw (30) | `swipe`, `_beat(b.t, 40, 30)`. Your two scratches begin on ticks 28 and 44; our second paw lands 20 ticks after the first, so move only the drawing of the second scratch to it |
 | tail (42) | `tail`, `_beat(b.t, 47, 42)` |
-| potion (52) | for now `swipe`, `_beat(b.t, 40, 52)`: the arm goes back and throws. Your blob leaves the paw |
-| lullaby (52) | for now `idle`, slower, rocking with the transform, with your moons |
-| spit (54) | for now `idle`, leaning back and then forward with the transform; your spit leaves the mouth |
-| boil (82) | for now `swipe` held on tick 21, the arm up, until the warning ends; then the rest of the move |
+| potion (52) | `swipe`, `_beat(b.t, 40, 26)`: the arm goes back and throws. Your blob is seen from tick 27 and lands on 52, so the paw must be in front on 26. Draw `fx_flask` in the place of the blob, turning; the puddle stays yours |
+| lullaby (52) | `lullaby`, straight with `b.t`: 52 in both. From 52 on, `sing` with `b.t - 52`, with your moons |
+| spit (54) | `knock`, `_beat(b.t, 54, 31)`, looking at the pot (`-b.dir`, because it stands behind her). Your drops leave the pot on 31 and land on 54. The pot: `fx_pot_swell` until 28, `fx_pot_jump` until 31, `fx_pot_spit` until 46, then `fx_pot` |
+| boil (82) | `boil`, straight with `b.t`: the arms are up on 72 and the two lanes spout on 82. The pot is `fx_pot_hot` |
 
-Where we have no drawing of our own yet, the table says which pose to use for now. When the real one arrives, only that name changes. Write those attacks in `NOTES.md`.
+Every attack now has its own drawing. The names that begin with `fx_` are objects: the same call, `Kit.Art.boss`, with the place of the object. The point of a thing that stands is the floor under it; the point of a thing that flies is its middle, so it can turn with the transform.
 
-**What stays by code.** The pot, the ladle, the puddles, the blobs, the moons, the smoke, the lizard, `_scratch`, and the dust of `_sweep`.
+**The pot.** Draw ours in the place of the body of yours, in `_pot` (919), at `at`, with your `z`, rock and swell in the transform. It is 59 px wide and yours is 104, so draw it 1.4 times bigger. `fx_pot` when it is calm; `fx_pot_swell` and then `fx_pot_hot` as the stir gets hotter; `fx_pot_tipped` in the defeat, without your own rock, because it already lies down. The green runs out to the side it looks to.
+
+**What stays by code.** The steam and the shadow of the pot, the puddles, the drops of the spit, the moons, the smoke, the lizard, `_scratch`, and the dust of `_sweep`.
 
 **Care.** In `piece.gd`, `_boss` (652) calls `_body` (723): replace that call. Our `tail` turns round by itself, so take `p.spin` out of the width (line 667), or she becomes a thin strip in the middle of the blow: we tried it and saw it. In `_sweep` keep the dust and take out the three arcs if they no longer follow the tail.
 Your turn from one side to the other works like this: take the width with `draw_set_transform(at, 0.0, Vector2(absf(face), 1.0))`, draw at `Vector2.ZERO`,
@@ -59,4 +71,4 @@ sheet, and make one `closeup` for each attack: the picture of the blow and the f
 
 **What cannot happen.** A second paw that seems to hit where there is no danger. Feet that slide. A back turned to the player that he does not notice.
 
-**What to look at in the film.** The stir: with the sound off, do you see that it is time to run to her? And the claw: paw, scratch and red floor on the same tick.
+**What to look at in the film.** The ladle: in the pot in the stir, and never two ladles. The stir: with the sound off, do you see that it is time to run to her? And the claw: paw, scratch and red floor on the same tick.

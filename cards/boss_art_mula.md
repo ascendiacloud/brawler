@@ -4,7 +4,7 @@
 
 **The idea.** Your mule has a fight of speed: she charges, brakes, and gets tired. Now she has a body drawn frame by frame: a black coat, silver hooves, an iron collar with a broken chain, and fire where the head should be.
 
-**What is ready.** `art/bosses/mula/`: 174 frames in 11 moves. The time of each frame is in `list.json`; `Kit.Art.boss` follows it.
+**What is ready.** `art/bosses/mula/`: 240 frames in 15 moves. The time of each frame is in `list.json`; `Kit.Art.boss` follows it.
 
 | move | ticks | what it is |
 |---|---|---|
@@ -19,16 +19,20 @@
 | `get_up` | 50 | ends 44 px ahead |
 | `dizzy` | 52, loop | legs apart, weak |
 | `fx_breath` | 37 | the fire that leaves her; same place and side as the body, from tick 39 of `breath` |
+| `kick` | 62 | looks ahead and kicks BACKWARD: both hind hooves go out on 38 |
+| `paw` | 48 | a front hoof scratches the ground on 9, 25 and 41: she is going to run |
+| `winded` | 52, loop | legs apart, neck down, the fire small like a candle |
+| `fx_flame` | 24, loop | a flame on the floor, 25 px wide |
 
 **What to do.** Change only what paints the body. The states, the places, `strike`, the life and the weakness stay as they are.
 
 | your state | drawing |
 |---|---|
 | idle, proud | `idle` |
-| charge, double | `gallop`. She runs 11 px per tick and the drawing covers 8 px per tick, so play it faster: `ticks = b.t * 11 / 8` |
+| charge, double, after the warning | `gallop`. She runs 11 px per tick and the drawing covers 8 px per tick, so play it faster: `ticks = b.t * 11 / 8` |
 | brake | `brake` |
 | spin | `stomp` held on tick 30, front legs in the air, while she turns |
-| winded | `dizzy`: this is the moment to hit her |
+| winded | `winded`: this is the moment to hit her, and the small fire says it |
 | phase | `hurt`, then `idle` |
 | defeat | `fall`, then `get_up` and `walk` for the way out |
 
@@ -44,15 +48,16 @@ func _beat(t: int, hit: int, warn: int) -> int:      # hit: tick of the blow in 
 |---|---|
 | stomp (40) | `stomp`, straight with `b.t`: the blow is on 40 in both |
 | breath (42) | `breath`, `_beat(b.t, 37, 42)`, and `fx_breath` from tick 39 of the drawing. The danger is 250 wide: if the fire of the drawing ends before it, add yours (`_blow_fire`, 816) |
-| charge (46), double (38) | for the warning, for now `stomp` up to tick 30, slowly: she rears. Then `gallop` |
-| kick (32) | she kicks backward and we have no drawing of it. For now keep your body for this attack; if the two do not fit together, use `stomp`, `_beat(b.t, 40, 32)`, looking to the side of the danger |
-| trail (30) | `gallop`, with your fire on the floor |
+| charge (46) | `paw`, `_beat(b.t, 48, 46)`, then `gallop` with `(b.t - 46) * 11 / 8` |
+| double (38) | `stomp`, straight with `b.t`: she rears and the hooves come down as the warning ends. Then `gallop` with `(b.t - 38) * 11 / 8` |
+| kick (32) | `kick`, `_beat(b.t, 38, 32)`, with `b.dir`: your code already turns her back to the player and puts the danger behind her. The hooves reach about 70 px and the danger goes to 210: paint a gust of dust and sparks from the hooves to the end of the danger |
+| trail (30) | `gallop`. The fire on the floor is `fx_flame`, two or three in each place, not all on the same tick; your marks in the stone stay |
 
-Where we have no drawing of our own yet, the table says which pose to use for now. When the real one arrives, only that name changes. Write those attacks in `NOTES.md`.
+Every attack now has its own drawing. The names that begin with `fx_` are objects: the same call, `Kit.Art.boss`, with the place of the object. The point of a thing that stands is the floor under it; the point of a thing that flies is its middle, so it can turn with the transform.
 
-**What stays by code.** The fire on the floor, the ring of the stomp (`_ring`, 843), the dust, the light on the stones.
+**What stays by code.** Where and when the fire on the floor burns, the ring of the stomp (`_ring`, 843), the dust, the light on the stones.
 
-**Care.** In `piece.gd`, `_mule` (600) paints everything: keep its first part (place, light, shadow, dust) and replace the body. Your fire grows and shrinks with `s.fire`; ours is always the same, so show it with the light on the floor and with sparks. If your last scene shows a real head, keep that part as it is.
+**Care.** In `piece.gd`, `_mule` (600) paints everything: keep its first part (place, light, shadow, dust) and replace the body. Your fire grows and shrinks with `s.fire`; ours is small only in `winded`, so show the rest with the light on the floor and with sparks. If your last scene shows a real head, keep that part as it is.
 Your turn from one side to the other works like this: take the width with `draw_set_transform(at, 0.0, Vector2(absf(face), 1.0))`, draw at `Vector2.ZERO`,
 and give the side as `1 if face > 0.0 else -1`. The white flash of a hit is the tint `Color(3, 3, 3)`.
 

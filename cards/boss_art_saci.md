@@ -4,7 +4,7 @@
 
 **The idea.** Your Saci is the cleverest one in the street. Now he has a body and a face drawn frame by frame, with both eyes always in sight. This card takes the place of the new face that the board asks for: with these drawings you do not need to paint it.
 
-**What is ready.** `art/bosses/saci/`: 289 frames in 9 moves. The time of each frame is in `list.json`; `Kit.Art.boss` follows it.
+**What is ready.** `art/bosses/saci/`: 412 frames in 17 moves. The time of each frame is in `list.json`; `Kit.Art.boss` follows it.
 
 | move | ticks | what it is |
 |---|---|---|
@@ -17,6 +17,14 @@
 | `fall` | 55 | lands on 36 |
 | `get_up` | 50 | ends 26 px behind the place where the fall began |
 | `fx_cap` | 1 | the cap alone; the point is its middle, so turn it with the transform |
+| `blow` | 80 | dry leaves on the open hand, chest full, blows them on 40 |
+| `send_whirl` | 78 | a finger turns in the air, the open hand sends the wind on 42 |
+| `storm` | 75 | takes the cap off and holds it high from 8; back on the head from 54 |
+| `bare_hit` | 34 | the cap is gone: a hand on the bare head |
+| `bare_look` | 30 | bent, looking for it |
+| `bare_hop` | 25, loop | one hop: in the air from 0 to 11, on the floor from 12 to 24 |
+| `bare_reach` | 26 | the hand goes to the floor |
+| `fx_cap_floor` | 1 | the cap lying on the floor |
 
 **What to do.** Change only what paints the body. The states, the places, `strike`, the life and the weakness stay as they are.
 
@@ -24,8 +32,8 @@
 |---|---|
 | idle, taunt | `idle` |
 | hop | `hop`. The jump is inside the drawing: do not add your own height. Your x may go on as now if the foot does not slide on the floor |
-| bare | `cap_throw` held on tick 50: bare head, looking for his cap. There is no drawing of him running without the cap, so give the held one a small jump |
-| wear | `cap_throw` from tick 86 |
+| bare | `bare_hit` for the first 7 ticks. Then `bare_hop` with the ticks of your own hop: `s.hop - 7 if s.hop >= 7 else s.hop + 17`. The jump is inside the drawing: do not add your height. `bare_look` when he waits near the cap. On the floor the cap is `fx_cap_floor` |
+| wear | `bare_reach` until tick 8, then `cap_throw`, `86 + b.t - 9`: your code puts the cap on his head on 9, so from 9 on no cap on the floor |
 | vanish, pop, ride | `idle`, fading with the alpha of the tint, inside your dust |
 | dizzy | `dizzy` |
 | phase | `hurt`, then `idle` |
@@ -43,11 +51,12 @@ func _beat(t: int, hit: int, warn: int) -> int:      # hit: tick of the blow in 
 |---|---|
 | kick (30) | `spin_kick`, `_beat(b.t, 42, 30)`. The drawing goes 55 px ahead by itself: if your state also moves him, take one of the two out of the drawing, never out of the rule |
 | cap (34) | `cap_throw`, straight with `b.t`: it leaves on 34 in both. Hold tick 50 until your cap comes back, then go on from tick 86. The flying cap is `fx_cap` |
-| whirl (42), fake (46) | for now `idle` inside your dust devil |
-| smoke (40) | for now `idle`. The small pipe in his hand stays unlit: change the picture of your smoke to dust and dry leaves blown from his open hand. Same place, same size, same ticks |
-| storm (54) | for now `cap_throw` held on tick 0, the hand on the cap, with your dust devils |
+| whirl (42) | `send_whirl`, straight with `b.t`: 42 in both. Your dust devil stays |
+| fake (46) | `idle`, turning on himself (the width goes with a cosine) and fading into the dust devil until tick 20. From there only your dust devils, with the red tip over the true one |
+| smoke (40) | `blow`, straight with `b.t`: 40 in both. The small pipe in his other hand stays unlit: change the picture of your smoke to dust and dry leaves blown from his open hand. Same place, same size, same ticks |
+| storm (54) | `storm`, straight with `b.t`: 54 in both. Your dust devils stay. The cap is in his hand and not lost: do not show your marks of the weakness here |
 
-Where we have no drawing of our own yet, the table says which pose to use for now. When the real one arrives, only that name changes. Write those attacks in `NOTES.md`.
+Every attack now has its own drawing. The names that begin with `fx_` are objects: the same call, `Kit.Art.boss`, with the place of the object. The point of a thing that stands is the floor under it; the point of a thing that flies is its middle, so it can turn with the transform.
 
 **What stays by code.** The dust devils, the blown dust, the leaves, the bottle and everything that is a trick of his.
 
