@@ -2,10 +2,10 @@
 
 ## December 24: the first set is finished, thank you
 
-Thirty-six pull requests arrived. Every line was read, and each piece is tested before it is merged.
+Forty-two pull requests arrived. Every line was read, and each piece is tested before it is merged.
 
-- **Merged today:** `mula`, `kitchen`, `weather_salvador`, `carnival_float`, `weather_rio`, `cuca`, `conveyor`, `weather_santos`, `boitata`, `tram`, `weather_porto_alegre`, `capybaras`, `weather_curitiba`, `footvolley`, `crab_race`, `rope_pull`, `drum_circle`, `kite_duel`, `beach_penalty`, `crane_stack`, `arm_wrestling`, `soapbox_race`, `pine_nuts`, `snow_day`.
-- **Sent, still in our test queue:** `coconuts`, `weather_fortaleza`, `art_boxer`, `art_heavyweight`, `art_capoeira`, `art_grappler`, `art_valet`, `art_ice_cream`, `art_grill`, `city_curitiba`. Nothing to do there: each one is merged when its test passes.
+- **Merged today:** `drum_circle`, `footvolley`, `cuca`, `conveyor`, `pine_nuts`, `mula`, `tram`, `kite_duel`, `beach_penalty`, `city_curitiba`, `coconuts`, `weather_porto_alegre`, `weather_salvador`, `art_boxer`, `weather_fortaleza`, `soapbox_race`, `weather_curitiba`, `art_valet`, `crane_stack`, `crab_race`, `arm_wrestling`, `art_capoeira`, `boitata`, `snow_day`, `art_ice_cream`, `weather_rio`, `rope_pull`, `art_grappler`, `weather_santos`, `art_grill`, `art_heavyweight`, `kitchen`, `carnival_float`, `capybaras`, `art_drifter`, `art_gentleman`, `art_rancher`, `art_rocker`, `art_courier`.
+- **Sent, still in our test queue:** `art_bouncer`. Nothing to do there.
 - **Merged before:** the nine street rivals (`rig_valet`, `rig_courier`, `rig_bouncer`, `rig_ice_cream`, `rig_grill`, `rig_docker`, `rig_bodybuilder`, `rig_granny`, `rig_skater`),
   `city_fortaleza`, `city_santos`, the boss `iara` and the party game `barbecue`.
 
@@ -20,10 +20,9 @@ Thirty-six pull requests arrived. Every line was read, and each piece is tested 
   sly; make the grin one curved line or a dark open smile, with no white band. He is the cleverest one in the street, and should look it.
   (`piece.gd` 798 for the cap, 835 to 842 for the eyes, 850 and 851 for the mouth.)
 
-**2. Six pull requests that are missing.** These branches of drawings have no pull request yet: `art/courier`, `art/bouncer`, `art/rancher`, `art/gentleman`, `art/rocker`,
-`art/drifter`. Open them as they are, and say which moves you looked at and found nothing to repair. `art/drifter` has 4 of its 36 moves: if the rest is still to do, finish it first.
+**2. Small repairs:** [repairs](repairs.md). One wrong line here and there in pieces that already work, with file, line and proof. One piece, one small pull request.
 
-**2b. Small repairs:** [repairs](repairs.md). One wrong line here and there in pieces that already work, with file, line and proof. One piece, one small pull request.
+**Still to do in the drawings:** `art_drifter` has 4 of its 36 moves done. If the other 32 need nothing, say so in a pull request; if they do, they are yours.
 
 **3. The second set: 18 pieces, nobody has begun it.** They follow [AGENTS.md](../AGENTS.md), like the others. One row is one round of three.
 

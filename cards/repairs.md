@@ -11,7 +11,6 @@ piece that already works. Nothing here asks for a new idea or a rewrite.
 |---|---|
 | already in `pieces/` of `kit/main` | `git fetch kit`, then a new branch from `kit/main` |
 | `curupira` (#26), `saci` (#33) | push to the branch of the open pull request; the other items of these two come after it is merged |
-| `coconuts` (#24), `weather_fortaleza` (#29), `art_capoeira` (#37), `art_grill` (#45), `city_curitiba` (#23) | wait until it is merged, so that the version in the test queue does not change; then a new branch from `kit/main` |
 
 Do **Needed** first; **Nice to have** can wait or be left out. The line numbers are those of the version in brackets; the pieces in `kit/main` are exactly
 that version until your first change. Change only `pieces/<id>/`. If you disagree with an item, say why in `NOTES.md` and leave it.
@@ -32,9 +31,6 @@ item asks to prove. Where it says "count" or "matches", use a small script of yo
    - *Proof:* one picture of the face at twice the size, and the last line of `check`, GREEN.
 
 **`saci`** (PR 33, c46a14e): the face, the first item of `saci` under "Needed: bosses". Same branch.
-
-**Six branches without a pull request:** `art/bouncer`, `art/courier`, `art/drifter`, `art/gentleman`, `art/rancher`, `art/rocker`. For each one run `bash art.sh check art_<character>`
-and open its pull request. Say which moves you looked at and found nothing to repair; today the branches hold 5, 5, 4, 25, 26 and 19 moves.
 
 ---
 
