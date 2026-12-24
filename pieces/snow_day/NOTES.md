@@ -73,3 +73,12 @@ side (12 to 17 in the film); alone, over six seeds the bot player won four, the 
 
 A real throwing pose instead of the kit's punch, a short slide when someone is hit in the face, the bench boards as
 drawn planks with snow on each, and a bot that sometimes charges a full ball on purpose.
+
+## Repairs (round 2)
+
+- The freeze of a blow no longer skips an event (`piece.gd` 65 to 68): during the hit-stop the clock of the stage waits too
+  (`s.t -= 1`). A freeze begun on each of the 8 ticks before the event, one run each (1 and 2 players, seeds 1 and 7):
+  the sound of the avalanche (tick 1320) and both turned to it half a second later now happen in 8 of 8, and so does the
+  tada when the giant ball settles (tick 1530); before, with a freeze long enough to cover the event they failed in 8 of 8,
+  with the freeze of a blow (4 ticks) in 3 of 8. The stage now lasts 30.2 s with one player and 30.5 s with two in `check`.
+  Measured with a probe kept outside the repository.
