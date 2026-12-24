@@ -26,10 +26,17 @@ const ENDING := 156
 const BASE := [Vector2(142, 326), Vector2(684, 324)]
 const TOP := [Vector2(178, 82), Vector2(696, 82)]
 const SLOTS := [Vector2(-22, 8), Vector2(4, 16), Vector2(24, 6), Vector2(-9, 25), Vector2(17, 25), Vector2(-31, 20), Vector2(33, 19), Vector2(2, 34)]
-const CAP := [Vector2(-0.62, -0.72), Vector2(-0.3, -1.02), Vector2(0, -1.1), Vector2(0.3, -1.02), Vector2(0.62, -0.72), Vector2(0.56, -0.38), Vector2(0.3, -0.62), Vector2(0.12, -0.3), Vector2(-0.1, -0.6), Vector2(-0.34, -0.28), Vector2(-0.42, -0.6)]
+const BUNCH := 0.8   # the shared coconut_bunch, a little smaller than the game size
+const NUT_W := 35.0   # width of the shared coconut drawing, in game px
+const NUT_MID := 17.5   # height of the middle of the nut above the foot of the drawing (the stem is above)
+const OPEN_FOR := 5.0   # ticks that the shared coconut_open shows before the two halves fly apart
+const OPEN_SIZE := 1.0
+const OPEN_MID := 18.0   # height of the middle of the two halves above the foot of coconut_open
 const BIG_FLOOR := Vector2(500, 424)
 
-const HUSK := Color("a8652f")
+const SHELL := Color("7f9a0c")   # the green of the shared coconut drawings, for the halves made by code
+const SHELL_DARK := Color("4f6111")
+const PITH := Color("c9a07a")
 const HUSK_DARK := Color("6b3a24")
 const FLESH := Color("fff6e4")
 const WATER := Color("d9fbff")
@@ -533,6 +540,7 @@ func _bunch(c: CanvasItem, i: int, top: Vector2) -> void:
 	var sizes := [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
 	var worries := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 	var golds := [false, false, false, false, false, false, false, false]
+	var shake := 0.0
 	for d in s.drops:
 		var since: int = s.g - d.at
 		if since > 44 or since < -52 or d.palm != i:
@@ -542,22 +550,28 @@ func _bunch(c: CanvasItem, i: int, top: Vector2) -> void:
 		elif since > -d.warn:
 			worries[d.slot] = Kit.span(since, -d.warn, 0)
 			golds[d.slot] = d.gold
+			shake = maxf(shake, minf(worries[d.slot] * 2.5, 1.0))
+	# the shared bunch hangs from the crown and shakes while one of its nuts works loose
+	var sway: float = sin(s.g * 1.15) * 0.16 * shake - s.palms[i].l * 0.05
+	c.draw_set_transform(top + Vector2(0, -8), sway, Vector2(BUNCH, BUNCH))
+	Kit.Art.put(c, "beach", "coconut_bunch", Vector2(-4, 70))
+	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	for k in 8:
 		var size: float = sizes[k]
 		var worry: float = worries[k]
 		var gold: bool = golds[k]
-		if size <= 0.05:
+		if worry <= 0.0 or size <= 0.05:
 			continue
+		# the one that will drop: it hangs out of the bunch on a stem that stretches
 		var stem: Vector2 = top + SLOTS[k] * Vector2(0.45, 0.2) + Vector2(0, -6)
 		var swing: float = sin(s.g * 1.15) * 0.42 * minf(worry * 2.5, 1.0) - s.palms[i].l * 0.05
 		var arm: Vector2 = (top + SLOTS[k] - stem).rotated(swing) * (1.0 + 0.45 * worry)
 		c.draw_line(stem, stem + arm, Kit.INK, 5.0)
 		c.draw_line(stem, stem + arm, LEAF_LIT, 2.5)
-		if worry > 0.0:
-			for side: float in [-1.0, 1.0]:   # little marks of trembling
-				var m := stem + arm + Vector2(side * (19.0 + 3.0 * sin(s.g * 1.15)), 0)
-				c.draw_arc(m - Vector2(side * 9.0, 0), 11.0, -0.6 if side > 0.0 else PI - 0.6, 0.6 if side > 0.0 else PI + 0.6, 5, Color.WHITE, 2.5)
-		_nut(c, stem + arm, (9.5 + 4.0 * minf(worry * 3.0, 1.0)) * size, swing, gold, 0.0 if worry == 0.0 else 0.25 + 0.25 * sin(s.g * 0.6), k)
+		for side: float in [-1.0, 1.0]:   # little marks of trembling
+			var m := stem + arm + Vector2(side * (19.0 + 3.0 * sin(s.g * 1.15)), 0)
+			c.draw_arc(m - Vector2(side * 9.0, 0), 11.0, -0.6 if side > 0.0 else PI - 0.6, 0.6 if side > 0.0 else PI + 0.6, 5, Color.WHITE, 2.5)
+		_nut(c, stem + arm, (9.5 + 4.0 * minf(worry * 3.0, 1.0)) * size, swing, gold, 0.25 + 0.25 * sin(s.g * 0.6), k)
 	if i == 1 and s.big.st == 1:
 		var u := Kit.ease_out(Kit.span(s.g, BIG_SHOW, BIG_SHOW + 50))
 		var r := 8.0 + 34.0 * u
@@ -568,35 +582,16 @@ func _bunch(c: CanvasItem, i: int, top: Vector2) -> void:
 			c.draw_line(top + Vector2(k, 0), at + Vector2(k * 0.5, -r), LEAF_LIT, 3.0)
 		_nut(c, at, r, shiver * 0.02, true, 0.1 * sin(s.g * 0.5), 3)
 
-## One coconut: husk with fibre, a cap of dry leaves, three eyes. Drawn round, turned by `turn`; the light stays above.
-func _nut(c: CanvasItem, at: Vector2, r: float, turn: float, gold: bool, glow := 0.0, n := 0, squash := 0.0) -> void:
-	var col := Color("f2b72c") if gold else HUSK
-	col = col.lightened(clampf(glow, 0.0, 1.0))
-	var line := clampf(r * 0.16, 2.0, 5.0)
-	c.draw_set_transform(at, 0.0, Vector2(1.0 + squash, 1.0 - squash))
-	c.draw_circle(Vector2.ZERO, r + line, Kit.INK)
-	c.draw_circle(Vector2.ZERO, r, col.darkened(0.3))
-	c.draw_circle(Vector2(-r * 0.1, -r * 0.12), r * 0.86, col)
-	c.draw_circle(Vector2(-r * 0.26, -r * 0.34), r * 0.46, col.lightened(0.28))
-	c.draw_set_transform(at, turn, Vector2(1.0 + squash, 1.0 - squash))
-	if r > 8.0:
-		var hair := PackedVector2Array()
-		for k in 9:   # fibre, from cap to eyes
-			var a := -1.1 + 2.2 * k / 8.0
-			var x := sin(a) * r * 0.86
-			var y := -r * (0.5 - 0.62 * Kit.noise(k + n))
-			hair.append_array([Vector2(x * 0.8, y), Vector2(x, y + r * 0.42)])
-		c.draw_multiline(hair, col.darkened(0.45), maxf(r * 0.055, 1.4))
-	if r > 12.0:
-		for e in [Vector2(-0.26, 0.34), Vector2(0.24, 0.36), Vector2(0.0, 0.66)]:
-			c.draw_circle(e * r, r * 0.135, Kit.INK)
-	var cap := PackedVector2Array()
-	for e: Vector2 in CAP:
-		cap.append(e * r)
-	c.draw_colored_polygon(cap, LEAF.darkened(0.15) if not gold else Color("b86f16"))
-	if r > 14.0:
-		c.draw_polyline(cap, Kit.INK, 2.0)
-	c.draw_set_transform(Vector2.ZERO)
+## One coconut, the shared drawing (`coconut`, `coconut_cracked` or `coconut_gold`), as wide as a round nut of radius `r`
+## with its ink. It turns by `turn` around the middle of the nut; the squash stays on the axes of the screen.
+func _nut(c: CanvasItem, at: Vector2, r: float, turn: float, gold: bool, glow := 0.0, _n := 0, squash := 0.0, cracked := false) -> void:
+	var size := (2.0 * r + 2.0 * clampf(r * 0.16, 2.0, 5.0)) / NUT_W
+	var glow1 := clampf(glow, 0.0, 1.0)
+	c.draw_set_transform_matrix(Transform2D(0.0, Vector2(1.0 + squash, 1.0 - squash), 0.0, at) * Transform2D(turn, Vector2.ZERO))
+	Kit.Art.put(c, "beach", "coconut_gold" if gold else ("coconut_cracked" if cracked else "coconut"), Vector2(0, NUT_MID * size), Color.WHITE.lerp(Color(1.5, 1.5, 1.5), glow1), size)
+	if glow1 > 0.0:   # the light of a hit or of a nut that works loose: white over the nut, as the round nut had
+		c.draw_circle(Vector2.ZERO, r, Color(1.0, 1.0, 0.94, 0.62 * glow1))
+	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 func _petals(c: CanvasItem) -> void:
 	var power := absf(s.wind)
@@ -681,6 +676,7 @@ func _split(c: CanvasItem, p: Dictionary) -> void:
 	var fade := 1.0 - Kit.span(t, 58, 73)
 	if t < 16.0:
 		Kit.burst(c, at, t + 1.0, 58.0 if p.gold else 44.0, GOLD if p.gold else Color("fffbe8"), n)
+	var opened: bool = p.gold or t >= OPEN_FOR   # the shared drawing has no golden one: a golden nut opens straight into halves
 	# the water: a sheet that tears into drops
 	if t < 13.0:
 		var u := (t + 1.0) / 14.0
@@ -719,6 +715,7 @@ func _split(c: CanvasItem, p: Dictionary) -> void:
 				c.draw_set_transform(Vector2.ZERO)
 				c.draw_line(spot, spot + Vector2(-3, -9.0 * Kit.swell(since / 12.0)), Color(WATER, 0.9 - since / 13.0), 2.5)
 				c.draw_line(spot, spot + Vector2(4, -7.0 * Kit.swell(since / 12.0)), Color(WATER, 0.9 - since / 13.0), 2.5)
+	var mid := Vector2.ZERO
 	for k in 2:
 		var v := Vector2(p.dir * (5.2 - 6.8 * k), (6.0 - 1.5 * k) * p.up)
 		var fly := _throw(p.z, v.y, 0.46, t)
@@ -728,7 +725,14 @@ func _split(c: CanvasItem, p: Dictionary) -> void:
 		var spin := (k * 2.6 - 0.5) + v.x * 0.055 * minf(ran, 46.0)
 		if fly[1] > 14.0:
 			spin = lerp_angle(spin, 0.12 * (1 - 2 * k), Kit.span(fly[1], 14, 24))
-		_half(c, here, 21.0, spin, p.gold, fade)
+		mid += here * 0.5
+		if opened:
+			_half(c, here, 21.0, spin, p.gold, fade)
+	if not opened:   # the two halves still side by side, standing where the pair of halves is
+		var grow := OPEN_SIZE + 0.16 * t / OPEN_FOR   # it widens to meet the halves
+		c.draw_set_transform(mid, 0.0, Vector2(p.dir * grow, grow))
+		Kit.Art.put(c, "beach", "coconut_open", Vector2(0, OPEN_MID))
+		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 ## Half a coconut: the husk below, the white flesh and the hollow with its water on top.
 func _half(c: CanvasItem, at: Vector2, r: float, turn: float, gold: bool, see: float) -> void:
@@ -737,13 +741,14 @@ func _half(c: CanvasItem, at: Vector2, r: float, turn: float, gold: bool, see: f
 	for k in 11:
 		var a := PI * k / 10.0
 		bowl.append(Vector2(cos(a) * r, sin(a) * r * 0.95))
-	var col := Color("f2b72c") if gold else HUSK
+	var col := Color("f2b72c") if gold else SHELL
+	var fibre := HUSK_DARK if gold else SHELL_DARK
 	c.draw_colored_polygon(bowl, Color(col, see))
 	c.draw_polyline(bowl, Color(Kit.INK, see), 3.5)
-	c.draw_multiline(PackedVector2Array([Vector2(-r * 0.6, r * 0.42), Vector2(-r * 0.3, r * 0.78), Vector2(-r * 0.1, r * 0.4), Vector2(0, r * 0.84), Vector2(r * 0.42, r * 0.38), Vector2(r * 0.3, r * 0.76)]), Color(HUSK_DARK, see), 2.0)
+	c.draw_multiline(PackedVector2Array([Vector2(-r * 0.6, r * 0.42), Vector2(-r * 0.3, r * 0.78), Vector2(-r * 0.1, r * 0.4), Vector2(0, r * 0.84), Vector2(r * 0.42, r * 0.38), Vector2(r * 0.3, r * 0.76)]), Color(fibre, see), 2.0)
 	c.draw_set_transform_matrix(Transform2D(turn, at) * Transform2D(0.0, Vector2(1.0, 0.4), 0.0, Vector2.ZERO))
 	c.draw_circle(Vector2.ZERO, r + 3.0, Color(Kit.INK, see))
-	c.draw_circle(Vector2.ZERO, r, Color(HUSK_DARK, see))
+	c.draw_circle(Vector2.ZERO, r, Color(HUSK_DARK if gold else PITH, see))
 	c.draw_circle(Vector2.ZERO, r * 0.88, Color(FLESH, see))
 	c.draw_circle(Vector2(0, r * 0.06), r * 0.56, Color(Color("d8c7b4"), see))
 	c.draw_circle(Vector2(0, r * 0.2), r * 0.42, Color(WATER, see))
@@ -771,9 +776,11 @@ func _fallen(c: CanvasItem, p: Dictionary) -> void:
 		_dust(c, Vector2(p.x, p.y), t, 46.0, p.n)
 	if t > 52.0 and int(t) % 6 < 3:
 		return
-	_nut(c, at - Vector2(0, fly[0] + 17.0), 20.0, p.dir * (4.2 + roll / 20.0), p.gold, 0.0, p.n, 0.26 * (1.0 - Kit.span(t, 0, 7)))
-	var a: Vector2 = at - Vector2(0, fly[0] + 17.0)   # it cracked, but nobody drinks this one
-	c.draw_polyline(PackedVector2Array([a + Vector2(-13, -4), a + Vector2(-5, 1), a + Vector2(1, -6), a + Vector2(9, 2)]), Kit.INK, 3.0)
+	# it cracked, but nobody drinks this one: the shared coconut_cracked; there is no cracked golden one, so that crack stays by code
+	_nut(c, at - Vector2(0, fly[0] + 17.0), 20.0, p.dir * (4.2 + roll / 20.0), p.gold, 0.0, p.n, 0.26 * (1.0 - Kit.span(t, 0, 7)), true)
+	if p.gold:
+		var a: Vector2 = at - Vector2(0, fly[0] + 17.0)
+		c.draw_polyline(PackedVector2Array([a + Vector2(-13, -4), a + Vector2(-5, 1), a + Vector2(1, -6), a + Vector2(9, 2)]), Kit.INK, 3.0)
 
 func _mother_nut(c: CanvasItem) -> void:
 	var b: Dictionary = s.big
