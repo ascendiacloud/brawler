@@ -82,3 +82,16 @@ fight with it runs from 9.3 to 18.9 s, it splits from 18.9 to 19.4 s and the che
 Make the macaw react to where it is hit (a hop on the claws, the head thrown back on the crest), let it fall earlier
 for a pair, give it a proud flap when time runs out, keep the score numbers clear of its head, and put a little
 something on the bare deck at the end (streamers, a broken crown).
+
+## The shared drawings (props_party)
+
+- The hull is `float_deck`, made as wide as the old one (1.19 times); the mirrors that shine and the fringe that moves stay
+  by code on top of it. What is left of the wave tower is two boards of `deck_broken`.
+- A wheel on the float is `wheel` (62 px wide, as before), with the cracks that count the hits by code on top; a wheel that
+  has fallen is `wheel_half_1` and `wheel_half_2` side by side: whole, cracked, halves on the floor.
+- The plumes are five feathers of `feather_1`, `feather_2` and `feather_3`, fanned and waving as before; the fourth plume is
+  `feather_2` tinted blue. The lamps stay by code, as the card asks.
+- The macaw is `macaw`, the whole bird: narrow and low with the wings folded, wide and high as it raises them (the warning,
+  with the red floor ring by code), thrown down and wider on the beat. It turns round to look at the nearest fighter. The
+  worn paper, the iron brow and the light of the end stay by code.
+- Rules untouched: the bot scores 7000, as before the change.
