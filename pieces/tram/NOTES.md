@@ -1,0 +1,51 @@
+# The tram is coming (bonus, Porto Alegre)
+
+Made by Claude (AI).
+
+An old tram line runs along the lake by the gasworks chimney, and the rails are full of junk. A faint light and a far bell
+come from the right; the beam on the rails grows longer and whiter all along, the pebbles jump higher and the bell comes
+closer. Barrels and tyres take one good kick and roll off, bowling over what they meet; the orange cart spills oranges.
+At the first tremor the sofa and the fridge hop from the pavement onto the rails; at the second, the piano, which takes
+shoulders: walk against it, and two push four times as well as one. Near the end the heroes leap aside by themselves.
+With a clear line the tram goes by at full speed and its wind blows leaves past everybody (+1000). If something is left
+it brakes with sparks and stops a hand away from it. Nobody is ever run over.
+
+Points: 100 a barrel or tyre, 200 the cart or the fridge, 300 the sofa, 500 the piano, 100 for every second left when the
+line is clear, 1000 for a full-speed pass.
+
+`bash kit.sh check tram`: GREEN. The bot scores 3100; standing still scores 0. Frame time about 0.8 ms.
+
+## What I changed
+
+The first film had about five seconds with nothing to do (2.7 to 7.8 s): the light junk was gone and the next things
+waited for a fixed tremor. Now each tremor comes 45 ticks after the line is clear, but not before 4 s (first) and 10 s
+(second), and never later than before (7.8 s and 15.8 s). The rest of the code is as I found it.
+
+## Against BAR.md, honestly (seconds from the two-player film)
+
+1. Readable: yes, 0-2 s: junk on the rails, a light at the edge, a bell; the first kick shows the rest. Where "off the
+   line" ends is not drawn, it is learnt by trying.
+2. Announced: each tremor shakes the screen and the things on the pavement rattle for almost a second before they hop on.
+3. One thing at a time: yes, mostly one or two things on the rails.
+4. Weight: 3 ticks of stillness, a white flash, the thing jumps, lands and squashes.
+5. Motion: barrels and tyres roll, the wire swings, things land and settle.
+6. Shadows: things and fighters have them; landings raise dust.
+7. Late parts: oranges, the sofa's cloth, the piano lid arrive after the body.
+8. Silhouettes: sofa, fridge, piano, cart and tyres read in black.
+9. City: the gasworks chimney and the lake at sunset, an old green tram with a trolley pole.
+10. No plain shapes: the fridges are still close to rounded boxes.
+11. The end is bigger than the beginning: the tram at full speed with its passengers, or the sparks of the brake.
+12. The moment to show a friend: about 23.7 to 25 s, the tram goes by at full speed and the "1000" rises.
+
+## Weak points
+
+- After the light junk is gone there is still about a second of waiting before the first tremor, and once the piano is
+  off the line the heroes wait a few seconds for the tram with only the bell and the light growing.
+- Pushing the piano with a shoulder looks a bit like leaning on it; the effort could show more.
+- The heroes leap aside by themselves, so the last seconds are watched, not played.
+- The wind of the tram is only leaves and a lean; it could be stronger.
+- I looked at four films (two players three times, one player once) and the contact sheets; I did not play it with a keyboard.
+
+## Next
+
+A drawn edge of the safe pavement, more strain in the piano push, and a stronger gust when the tram goes by.
