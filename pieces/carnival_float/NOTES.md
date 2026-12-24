@@ -82,3 +82,8 @@ fight with it runs from 9.3 to 18.9 s, it splits from 18.9 to 19.4 s and the che
 Make the macaw react to where it is hit (a hop on the claws, the head thrown back on the crest), let it fall earlier
 for a pair, give it a proud flap when time runs out, keep the score numbers clear of its head, and put a little
 something on the bare deck at the end (streamers, a broken crown).
+
+## Repairs (nice to have)
+
+- The macaw holds on (`piece.gd` 293 and 294): before 18 s a blow that would take her last life now shows it: she shakes her head, digs her claws into the deck, a gold ring shines in place of the white flash, a clack is heard, and the blow is worth no points. Proof, 30 seeds with the bots, script outside the repository: she holds on about 7 times a match with one player and 10 with two (225 and 307 in all); before, those blows looked and scored like any other. Film of a fast pair: the score stops while the ring shows.
+- The macaw that got away (`piece.gd` 338 to 341): when the samba ends first, both make a small shrug (`_shrug`) for 46 ticks, then cheer; a won ending is as before. Proof: the usual film, and one where for that film only the bot left the macaw alone.
