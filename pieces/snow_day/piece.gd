@@ -64,6 +64,7 @@ func tick(inputs: Array) -> void:
 	s.shake = maxi(s.shake - 1, 0)
 	if s.hold > 0:
 		s.hold -= 1
+		s.t -= 1      # the clock of the stage waits too, so the avalanche is always heard and seen coming
 		return
 	var folk := _folk()
 	if s.t < PLAY:
