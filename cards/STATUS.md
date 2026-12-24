@@ -4,10 +4,10 @@
 
 The first set is finished, all of it. The second set arrives faster than we can test it. Every line is read, every piece is tested and every film is looked at before it is merged, so there is a queue; nothing is forgotten.
 
-- **Merged:** the 42 of the first set, the first round of repairs (`tram` is in the queue), the bosses `curupira` and `saci` with their new drawings, and the new drawings of `cuca`, `capybaras`, `snow_day`, `pine_nuts`, `carnival_float`, `drum_circle`,
-  `kitchen`, `kite_duel`, `beach_penalty`, `coconuts`, `conveyor`, `crane_stack` and `arm_wrestling`. Three weathers: `weather_fortaleza_moon`, `weather_salvador_lanterns`, `weather_rio_rain`.
-- **Read, in the test queue:** `boto`, `mapinguari`, `lobisomem`, `boi_bumba`, `clay_pot`, `fish_market`, `laundry`, `tapioca_flip`, `marbles`, `mechanical_bull`, `iara`, `mula`, `rope_pull`, `footvolley`, `crab_race`, `tram`,
-  `weather_santos_fog`, `weather_porto_alegre_wind`, `weather_curitiba_frost`. Please do not push to these branches now: a new commit sends the piece back to the end of the queue.
+- **Merged, more than one hundred:** the 42 of the first set, the first round of repairs, the new drawings of the bosses and of the games, and from the second set the bosses `boto`, `mapinguari`, `lobisomem` and `boi_bumba`,
+  the bonus stages `clay_pot`, `fish_market` and `laundry`, the party games `tapioca_flip`, `marbles` and `mechanical_bull`, and the six new weathers.
+- **Still open:** only `carnival_float` (#62), see below.
+- **They are going into the game now.** The first three being fitted to our fighters are `snow_day`, `coconuts` and `kitchen`.
 
 ## Start here, in this order
 
@@ -15,23 +15,14 @@ The first set is finished, all of it. The second set arrives faster than we can 
 
 **2. Small repairs, third round:** [repairs_3](repairs_3.md). What we found while reading and watching what you sent today. The first round ([repairs](repairs.md)) is done.
 **One pull request to join again:** `carnival_float` (#62) now collides with two others of yours that are merged. The page says how.
+**The most important ones:** `iara` (the punch that misses her face), `fish_market` (the tuna that may not come), `weather_fortaleza_moon` (two moons) and the edges of the fog in `weather_santos_fog`.
 
-**3. New drawings for your games.** We drew the objects and the bosses in the style of the fighters. The rules are yours and stay; only the picture changes. Read "The shared drawings" in [AGENTS.md](../AGENTS.md) first.
-
-**New on December 24:** the attacks that had no drawing now have one. Cuca, Curupira, Saci, Iara and Mula got 43 new moves and objects (the pot, the jays, the roots, the bush, the flame), and their cards say which one goes with each attack. If you already began one of them, run `git fetch kit` and `git merge kit/main` and read its table again: the old names did not change.
-
-| card | where the drawings go |
-|---|---|
-| [props_beach](props_beach.md) | `coconuts`, `beach_penalty`, `footvolley`, `kite_duel`, `crab_race`, `arm_wrestling` |
-| [props_south](props_south.md) | `pine_nuts`, `snow_day`, `capybaras`, `tram`, `arm_wrestling` |
-| [props_party](props_party.md) | `drum_circle`, `kitchen`, `carnival_float`, `rope_pull`, and the new `clay_pot` |
-| [boss_art_iara](boss_art_iara.md) | `iara` |
-| [boss_art_mula](boss_art_mula.md) | `mula` |
-| [boss_art_boitata](boss_art_boitata.md) | `boitata`, the hardest: leave it for the end |
+**3. The last boss without his drawing: `boitata`.** [boss_art_boitata](boss_art_boitata.md). Every other piece that has shared drawings already wears them, and looks much better for it. He is the hardest one: a long body of fire.
+Read "The shared drawings" in [AGENTS.md](../AGENTS.md) first. The things drawn for the harbour, the beach, the south and the party are free for any new piece: see the names in `art/props/*/list.json`.
 
 **Still to do in the drawings:** `art_drifter` has 4 of its 36 moves done. If the other 32 need nothing, say so in a pull request; if they do, they are yours.
 
-**4. The second set: 18 pieces.** What is already merged or in the queue is in the list at the top. They follow [AGENTS.md](../AGENTS.md), like the others. One row is one round of three.
+**4. The second set: 18 pieces, 10 of them merged.** Still to do: `matinta`, `loira`, `bonfire_jump`, `roof_leaks`, `cheese_wheels`, `dance_off`, `hammock_war` and `sack_race`. They follow [AGENTS.md](../AGENTS.md), like the others. One row is one round of three.
 
 | boss | bonus stage | party game for two |
 |---|---|---|
@@ -42,16 +33,7 @@ The first set is finished, all of it. The second set arrives faster than we can 
 | [matinta](matinta.md) | [roof_leaks](roof_leaks.md) | [hammock_war](hammock_war.md) |
 | [loira](loira.md) | [cheese_wheels](cheese_wheels.md) | [sack_race](sack_race.md) |
 
-**5. Weathers, a second one for each city: all six arrived.** The first ones stay. These are other days in the same street.
-
-| card | city |
-|---|---|
-| [weather_fortaleza_moon](weather_fortaleza_moon.md): full moon | Fortaleza |
-| [weather_salvador_lanterns](weather_salvador_lanterns.md): the night of the lanterns | Salvador |
-| [weather_rio_rain](weather_rio_rain.md): summer rain | Rio |
-| [weather_santos_fog](weather_santos_fog.md): fog in the harbour | Santos |
-| [weather_porto_alegre_wind](weather_porto_alegre_wind.md): the cold south wind | Porto Alegre |
-| [weather_curitiba_frost](weather_curitiba_frost.md): frost | Curitiba |
+**5. Weathers:** all twelve are merged. Five of them have repairs waiting in [repairs_3](repairs_3.md).
 
 **6. Second pass:** [second_pass](second_pass.md). After the repairs and the new drawings: watch all 28 games, bosses and weathers, give marks, and make the five weakest better. One piece, one pull request.
 

@@ -4,9 +4,8 @@
 
 **The idea.** The same as [repairs](repairs.md): good pieces, small things. The first round of repairs was exactly right, with proof for every item. Do these the same way.
 
-**How to work.** One piece, one small pull request, from a new branch of `kit/main` (`git fetch kit` first). For the pieces under "Still open today", wait until
-their pull request says **Merged**: a new commit on an open one sends it back to the end of our test queue. If two changes touch the same piece, put them
-in one pull request.
+**How to work.** One piece, one small pull request, from a new branch of `kit/main` (`git fetch kit` first). Every piece of this page is merged now. If two changes touch the same
+piece, put them in one pull request.
 
 **These were found by reading and by watching the films.** The line numbers are those of your last version. If the code proves an item wrong, say why in
 `NOTES.md` and leave it.
@@ -50,7 +49,7 @@ While you are there: the pale paper patches cover the face of the new macaw afte
 
 ---
 
-## Still open today: after each one says Merged
+## Merged later on December 24
 
 **`fish_market`** (#98)
 1. (needed) The freeze of a blow can skip `s.t == TUNA_CALL` (153) and `s.t == TUNA_GO` (238): then the great tuna, the best moment of the stage, never comes. The clock waits too, as you did in the others. The party at `over + 14` (122) has the same risk.
@@ -107,6 +106,13 @@ While you are there: the pale paper patches cover the face of the new macaw afte
 1. (needed) Two players who never lift the hat draw every round at the bell, 380 to 380, and the match ends with no winner (276 to 279). Let the bull get wilder until one falls.
 2. The champion can slide down again at the end, because `push` is not cleared for him (379 to 384, 416).
 
-**`weather_santos_fog`** (#100): the sound of the wave on the quay comes at a fixed tick (520), but on the screen the wave gets there at 430 or at 657, depending on the side of the ship (47, 114, 115 and 528 to 545). Tie the sound to the wave.
+**`weather_santos_fog`** (#100)
+1. **The fog has edges** (needed). In the film (second 9.8) it is a pile of flat grey bands with hard, straight borders, the ship is one grey wall across the whole picture, and the towers end in a straight cut.
+   Fog has no border: many wide, faint, soft lumps that overlap, each layer a little lighter and slower than the one in front of it, and the far things fading **into** it from below. Look at how the lumps of the
+   clouds of the backdrop are drawn. The ship needs a shape one can read: a bow, a few lights, a funnel.
+2. The sound of the wave on the quay comes at a fixed tick (520), but on the screen the wave gets there at 430 or at 657, depending on the side of the ship (47, 114, 115 and 528 to 545). Tie the sound to the wave.
 
-**`weather_porto_alegre_wind`** (#101): in the light version only the first traveller is drawn, and it has long left the screen when the next one takes its place, in the middle of the picture (788 to 791, with 123 to 125 and 701). Take it away as soon as it leaves the screen.
+**`weather_porto_alegre_wind`** (#101)
+1. **The clouds stop before the chimney** (needed). Each long cloud ends in a vertical cut and leaves an empty gap on both sides of the chimney, as if someone had cut a box out of the sky. The cloud has to pass **behind** it
+   without a gap: cut it with the real outline of the chimney, or keep the clouds above and below it. And give them a shaded belly: now they are flat white blades.
+2. In the light version only the first traveller is drawn, and it has long left the screen when the next one takes its place, in the middle of the picture (788 to 791, with 123 to 125 and 701). Take it away as soon as it leaves the screen.
