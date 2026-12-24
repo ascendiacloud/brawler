@@ -72,3 +72,14 @@ random buttons.
 ## Next
 
 Keep the kites higher by default so the people stay clear, and a sharper bot for the film.
+
+## Repairs (round 2)
+
+- The freeze of a cut no longer skips the bell (`piece.gd` 73 to 77): during the stop the clock waits too (`s.t -= 1`), so the
+  snap and its points always come before the bell. Proof, the cut's freeze beginning 1 to 8 ticks before the bell, 1 and 2
+  players: with the piece's own 7-tick freeze, bell lost in 6 of 8 runs before (and points given after the bell time in the same
+  6), 0 of 8 after; with a 9-tick freeze, 8 of 8 before, 0 of 8 after. `check` GREEN, 29.3 / 29.4 s.
+- No points after the bell, and one winner (`piece.gd` 91 and 317 to 326, with 102): a lost kite can only be caught before the
+  bell, and the winner is decided once at the bell and kept in `s.win`. Proof: player 0 leads 1000 to 900 at the bell, then a
+  lost kite is put beside player 1's kite (and beside player 0's, and both): before, player 1 caught it, 1000 to 1300, and the
+  winner changed (1 and 2 players); after, 0 catches, the score and the winner never move until the end (6 of 6 runs).
