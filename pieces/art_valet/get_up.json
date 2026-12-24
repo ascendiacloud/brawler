@@ -1,0 +1,22 @@
+{"character": "valet", "move": "get_up",
+"defects": [
+{"frame": 2, "kind": "missing part", "box": [147, 187, 2, 2], "what": "a see-through smear inside the dark line, now closed"},
+{"frame": 7, "kind": "missing part", "box": [151, 206, 1, 1], "what": "a see-through smear inside the dark line, now closed"},
+{"frame": 11, "kind": "missing part", "box": [117, 220, 2, 4], "what": "a see-through smear inside the dark line, now closed"},
+{"frame": 14, "kind": "missing part", "box": [141, 164, 2, 2], "what": "a see-through smear inside the dark line, now closed"},
+{"frame": 15, "kind": "missing part", "box": [124, 109, 1, 3], "what": "a see-through smear inside the dark line, now closed"},
+{"frame": 19, "kind": "changing size", "box": [42, 39, 151, 208], "what": "the whole figure was bigger than in the frames around it; scaled 89 % about the pivot until the head matches"},
+{"frame": 20, "kind": "changing size", "box": [62, 49, 127, 198], "what": "the whole figure was smaller than in the frames around it; scaled 106 % about the pivot until the head matches"},
+{"frame": 22, "kind": "missing part", "box": [168, 170, 5, 5], "what": "a see-through smear inside the dark line, now closed"},
+{"frame": 22, "kind": "changing size", "box": [75, 59, 121, 188], "what": "the whole figure was smaller than in the frames around it; scaled 105.5 % about the pivot until the head matches"},
+{"frame": 24, "kind": "missing part", "box": [172, 169, 1, 1], "what": "a see-through smear inside the dark line, now closed"},
+{"frame": 25, "kind": "missing part", "box": [132, 72, 1, 2], "what": "a see-through smear inside the dark line, now closed"},
+{"frame": 26, "kind": "missing part", "box": [116, 62, 4, 6], "what": "a see-through smear inside the dark line, now closed"},
+{"frame": 26, "kind": "changing size", "box": [73, 6, 109, 241], "what": "the whole figure was bigger than in the frames around it; scaled 94 % about the pivot until the head matches"},
+{"frame": 28, "kind": "missing part", "box": [120, 66, 4, 5], "what": "a see-through smear inside the dark line, now closed"},
+{"frame": 28, "kind": "changing size", "box": [79, 25, 99, 222], "what": "the whole figure was smaller than in the frames around it; scaled 112 % about the pivot until the head matches"},
+{"frame": 29, "kind": "missing part", "box": [156, 104, 6, 8], "what": "a see-through smear inside the dark line, now closed"},
+{"frame": 29, "kind": "changing size", "box": [75, 21, 107, 226], "what": "the whole figure was bigger than in the frames around it; scaled 96 % about the pivot until the head matches"}
+],
+"added": [],
+"play": [[0, 3], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [7, 3], [8, 3], [9, 3], [10, 3], [11, 3], [12, 3], [13, 3], [14, 3], [15, 3], [16, 3], [17, 3], [18, 3], [19, 3], [20, 3], [21, 3], [22, 3], [23, 3], [24, 3], [25, 3], [26, 3], [27, 3], [28, 3], [29, 3], [30, 3], [31, 3]]}

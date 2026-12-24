@@ -1,0 +1,49 @@
+# Arm wrestling (party game for two, Santos)
+
+Made by Claude (AI).
+
+Two dockers arm wrestle on a barrel at the port of Santos, with a storm coming over the cranes and the containers. PUNCH is a
+heave (each press one heave), GUARD holds, no button breathes. Strength is the colour of the arm: full red when rested, purple
+when spent, with the tongue out and steam. A heave shows itself first: the shoulder dips back for 7 ticks, then the whole body
+goes in and the barrel creaks and tilts. Against a hold it stops dead with sparks at the fists and the pusher pays; against a
+breath the arm goes over. A spent arm gives half a second in which anything moves it. Mashing empties the arm: a heave is only as strong as the breath behind it.
+
+After 5 seconds of a round both arms tire: every heave weighs more and the lean pulls by itself, so a tie cannot last. The
+card says eight seconds; this piece uses five. A slam is 6 ticks of stillness, a white flash, a
+new crack in the barrel, and the loser turns over it with the legs in the air, still kicking. At the third slam lightning
+strikes and the barrel bursts into staves. The winner flexes; the loser sits with the hoop of the barrel round the neck,
+seeing stars.
+
+Points: all three rounds are always played, worth 500, 500 and 800, and 300 more for bringing your arm back from the edge.
+Alone, the other docker is a rival of the piece, with its points in `s.rival`.
+
+`bash kit.sh check arm_wrestling`: GREEN. Frame time about 0.5 ms. A match lasts about 31 s with the ending (the kit allows
+20 to 30 plus 3 of ending).
+
+## Against BAR.md, honestly
+
+1. Readable: yes from the first frame: two bodies, one barrel, clasped hands.
+2. Announced: every heave has its 7 ticks of the shoulder going back; the arm turns purple before it gives.
+3. One thing at a time: yes, there is only the arm.
+4. Weight: good at the slam (stillness, flash, crack, the body over the barrel). The heave itself is a lean and a creak.
+5. Motion: shoulders and faces shake with effort; the loser's legs kick in the air.
+6. Shadows: fighters and barrel have them; the staves at the end too.
+7. Late parts: the headbands trail.
+8. Silhouettes: the two bodies are distinct in colour, but at the middle of the table the arms and fists make one shape.
+9. City: the cranes, the container ships and the hill of the port of Santos, a gull on the containers, a storm sky.
+10. No plain shapes: the barrel is drawn with staves and hoops; the cracks are simple zigzags.
+11. The end is bigger than the beginning: the third slam brings lightning and the barrel bursts.
+12. The moment to show a friend: the loser upside down over the barrel, legs kicking.
+
+## Weak points
+
+- The faces are small at this size, so the effort reads more from the shaking bodies than from the faces.
+- The three rounds look alike until the third slam; only the cracks in the barrel grow between them.
+- The colour of the arm is the only strength bar. It is clear at the ends (red and purple) and harder to read in between.
+- Because every round is played, a player who wins the first two can still be caught on points by the 800 of the third.
+- I looked at the films and contact sheets; I did not play it with a keyboard and did not listen to the sounds.
+
+## Next
+
+Bigger faces in a closer camera at the slam, sweat and a vein on the arm in the last seconds of a round, and a crowd of dock
+workers that leans with the arm.

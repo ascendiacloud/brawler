@@ -1,0 +1,19 @@
+{
+ "coconut": {"file": "coconut", "size": [35, 42]},
+ "coconut_cracked": {"file": "coconut_cracked", "size": [35, 42]},
+ "coconut_open": {"file": "coconut_open", "size": [72, 48]},
+ "coconut_gold": {"file": "coconut_gold", "size": [38, 42]},
+ "ball": {"file": "ball", "size": [33, 34]},
+ "slipper_1": {"file": "slipper_1", "size": [33, 36]},
+ "slipper_2": {"file": "slipper_2", "size": [33, 36]},
+ "slipper_flying": {"file": "slipper_flying", "size": [40, 37]},
+ "shell": {"file": "shell", "size": [36, 27]},
+ "gull": {"file": "gull", "size": [68, 52]},
+ "goal": {"file": "goal", "size": [352, 160]},
+ "coconut_bunch": {"file": "coconut_bunch", "size": [92, 90]},
+ "kite_red": {"file": "kite_red", "size": [130, 69]},
+ "kite_blue": {"file": "kite_blue", "size": [130, 69]},
+ "kite_torn": {"file": "kite_torn", "size": [116, 70]},
+ "crab_red": {"file": "crab_red", "size": [260, 136]},
+ "crab_blue": {"file": "crab_blue", "size": [260, 136]}
+}

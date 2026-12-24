@@ -1,0 +1,17 @@
+{
+"character": "rocker",
+"move": "kick_medium",
+"defects": [
+{"frame": 4, "kind": "flicker", "box": [272, 185, 42, 40], "what": "the sole of the kicking shoe was almost black; the other kicks show it pale with ridges"},
+{"frame": 5, "kind": "flicker", "box": [285, 154, 36, 43], "what": "the sole of the kicking shoe was almost black; the other kicks show it pale with ridges"},
+{"frame": 7, "kind": "flicker", "box": [323, 107, 12, 20], "what": "the sole of the kicking shoe was almost black; the other kicks show it pale with ridges"},
+{"frame": 8, "kind": "flicker", "box": [299, 118, 41, 42], "what": "the sole of the kicking shoe was almost black; the other kicks show it pale with ridges"},
+{"frame": 3, "kind": "missing part", "box": [51, 70, 5, 5], "what": "see-through spot inside the body: the background showed through; it is closed now"},
+{"frame": 6, "kind": "missing part", "box": [32, 68, 8, 14], "what": "see-through spot inside the body: the background showed through; it is closed now"},
+{"frame": 12, "kind": "missing part", "box": [45, 83, 9, 13], "what": "see-through spot inside the body: the background showed through; it is closed now"},
+{"frame": 13, "kind": "missing part", "box": [46, 84, 8, 13], "what": "see-through spot inside the body: the background showed through; it is closed now"},
+{"frame": 14, "kind": "missing part", "box": [49, 82, 9, 15], "what": "see-through spot inside the body: the background showed through; it is closed now"}
+],
+"added": [],
+"play": [[0, 2], [1, 1], [2, 2], [3, 1], [4, 2], [5, 1], [6, 2], [7, 2], [8, 1], [9, 1], [10, 1], [11, 1], [12, 2], [13, 3], [14, 2]]
+}

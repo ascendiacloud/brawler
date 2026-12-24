@@ -1,0 +1,48 @@
+# The conveyor (bonus, Santos)
+
+Made by Claude (AI).
+
+Two belts run out of two sheds on the quay of Santos and meet at a pallet in the middle. Before each thing comes out, the
+lamp on its shed turns red (a crate with a big red cross: break it) or green (a coffee sack: let it pass). Sacks that ride
+to the end tip over and pile up on the pallet; eight make a full pallet and a crane lifts it away. A crate nobody broke
+falls on the pallet and crushes a sack that was already safe. Punching a sack tears it and the beans pour out. The belts
+speed up twice (sirens at 7 and 14 s, and some crates get steel straps that take two punches or one kick). At 20 s the
+belts die down and a forklift leaves a double load of giant crates; when both burst, a huge cup of hot coffee stands there.
+
+Points: 100 a crate, 50 a whole sack, 200 a full pallet, 500 for ten clean in a row, 20 a hit on the double load and 300
+each time one of its crates bursts, plus 50 for every second left. A torn sack costs 50.
+
+`bash kit.sh check conveyor`: GREEN. The bot scores 2940; standing still scores 450 (the whole sacks still arrive).
+Frame time about 0.7 ms alone and 1.1 ms for two.
+
+## Against BAR.md, honestly (seconds from the two-player film)
+
+1. Readable: yes, 0-2 s: the red lamp and the red cross on pale wood say "break it", the green lamp and the sack say
+   "leave it".
+2. Announced: each thing is announced by its shed lamp before it comes out; the two speed-ups by a siren; the forklift by
+   beeps (about 20 s).
+3. One thing at a time: not quite. Two belts run at once, one on each side, so the eye goes left and right. With two
+   players each takes a side, which helps.
+4. Weight: a crate stops for 4 ticks, flashes, leans away, then throws planks and straw. A torn sack folds and spills beans.
+   I softened the white flash on the giant double load (it hid the red cross for most of the last seconds, 22-26 s).
+5. Motion: rollers and belt turn, sacks sag and wobble, things tip over the end of the belt in an arc.
+6. Shadows: fighters, the forklift and the double load have them; falling sacks squash on the pallet and beans bounce.
+7. Late parts: beans, straw and the empty sack cloth arrive after the hit.
+8. Silhouettes: crates and sacks read well; the coffee leaf printed on the sacks is small.
+9. City: the port of Santos with its cranes and stacked containers, coffee sacks on the quay, the colours of the background.
+10. No plain shapes: crates have planks, a lid and straps; the cup is simple, close to an oval and a handle.
+11. The end is bigger than the beginning: the forklift, the giant double load, the bursts and the cup with its rays.
+12. The moment to show a friend: about 26.7 to 27.3 s, the last crate bursts and the huge steaming cup stands there.
+
+## Weak points
+
+- Standing still still scores 450, because whole sacks reach the pallet on their own. It never finishes the stage, but
+  it is not zero.
+- The fighters stand in front of the belt, so now and then a crate is half hidden behind a body for a moment.
+- The bean drawn on the cup is a plain mark; it is not a brand, but it could be read as a logo.
+- I looked at three films (two players twice, one player once) and the contact sheets; I did not play it with a keyboard.
+
+## Next
+
+A clearer coffee print on the sacks, a little more room between the two belts' things so the eye can rest, and a cup
+with a real saucer pattern and steam that curls.

@@ -1,0 +1,22 @@
+{
+ "crate": {"file": "crate", "size": [70, 70]},
+ "crate_cracked": {"file": "crate_cracked", "size": [70, 70]},
+ "crate_split": {"file": "crate_split", "size": [70, 70]},
+ "crate_open": {"file": "crate_open", "size": [70, 70]},
+ "crate_gold": {"file": "crate_gold", "size": [70, 70]},
+ "crate_gold_cracked": {"file": "crate_gold_cracked", "size": [70, 70]},
+ "crate_fish": {"file": "crate_fish", "size": [74, 67]},
+ "crate_target": {"file": "crate_target", "size": [70, 70]},
+ "coffee_sack": {"file": "coffee_sack", "size": [67, 66]},
+ "coffee_sack_torn": {"file": "coffee_sack_torn", "size": [81, 66]},
+ "plank_1": {"file": "plank_1", "size": [68, 32]},
+ "plank_2": {"file": "plank_2", "size": [42, 23]},
+ "plank_3": {"file": "plank_3", "size": [45, 22]},
+ "pelican": {"file": "pelican", "size": [77, 74]},
+ "container_blue": {"file": "container_blue", "size": [180, 84]},
+ "container_red": {"file": "container_red", "size": [180, 83]},
+ "spreader": {"file": "spreader", "size": [180, 131]},
+ "belt": {"file": "belt", "size": [290, 81]},
+ "belt_middle": {"file": "belt_middle", "size": [113, 81]},
+ "crane": {"file": "crane", "size": [418, 250]}
+}

@@ -1,6 +1,7 @@
 extends Node2D
 ## Shows one piece on its city. bash kit.sh play <id> [players] / bash kit.sh film <id> [players]
 ## Keys: player 1 = arrows, Z punch, X kick, C jump, V guard. Player 2 = I J K L, T punch, Y kick, U jump, H guard.
+## Player 3 = W A S D, Q punch, E kick, R jump, F guard. Player 4 = number pad 8 4 5 6, 7 punch, 9 kick, + jump, 0 guard.
 const Kit := preload("res://kit/kit.gd")
 const Hero := preload("res://kit/hero.gd")
 const Synth := preload("res://kit/synth.gd")
@@ -13,7 +14,9 @@ class Layer extends Node2D:
 
 const KEYS := [
 	{KEY_LEFT: 1, KEY_RIGHT: 2, KEY_UP: 4, KEY_DOWN: 8, KEY_Z: 16, KEY_X: 32, KEY_C: 64, KEY_V: 256},
-	{KEY_J: 1, KEY_L: 2, KEY_I: 4, KEY_K: 8, KEY_T: 16, KEY_Y: 32, KEY_U: 64, KEY_H: 256}]
+	{KEY_J: 1, KEY_L: 2, KEY_I: 4, KEY_K: 8, KEY_T: 16, KEY_Y: 32, KEY_U: 64, KEY_H: 256},
+	{KEY_A: 1, KEY_D: 2, KEY_W: 4, KEY_S: 8, KEY_Q: 16, KEY_E: 32, KEY_R: 64, KEY_F: 256},
+	{KEY_KP_4: 1, KEY_KP_6: 2, KEY_KP_8: 4, KEY_KP_5: 8, KEY_KP_7: 16, KEY_KP_9: 32, KEY_KP_ADD: 64, KEY_KP_0: 256}]
 
 var piece
 var kind := ""
@@ -30,7 +33,7 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	film = args.size() > 0 and args[0] == "film"
 	var id := args[1] if args.size() > 1 else "_example_bonus"
-	players = clampi(int(args[2]), 1, 2) if args.size() > 2 else 2 if film else 1
+	var wanted := int(args[2]) if args.size() > 2 else 2 if film else 1
 	var bad: Array = Scan.piece(id)
 	if not bad.is_empty():
 		printerr("\n".join(bad))
@@ -39,8 +42,9 @@ func _ready() -> void:
 	piece = load("res://pieces/%s/piece.gd" % id).new()
 	info = piece.info()
 	kind = info.kind
-	if kind == "weather":
-		players = 1
+	players = 1 if kind == "weather" else clampi(wanted, 1, clampi(info.get("players", 2), 2, 4) if kind == "bonus" else 2)
+	if kind != "weather" and players != wanted:
+		print("%s takes at most %d players" % [id, players])
 	piece.setup(players, 7)
 	back = ImageTexture.create_from_image(Image.load_from_file(ProjectSettings.globalize_path("res://kit/backgrounds/%s.png" % info.city)))
 	var sounds: Dictionary = piece.make_sounds()
@@ -118,6 +122,11 @@ func _paint_bars(c: CanvasItem) -> void:
 		return
 	if kind == "bonus" and (info.get("versus", false) or piece.s.has("rival")):
 		# a party game: one score for each side, the one ahead is bigger
+		if players > 2:
+			for i in players:
+				var first: bool = piece.s.score[i] > 0 and piece.s.score[i] == piece.s.score.max()
+				Kit.text(c, "%04d" % piece.s.score[i], Vector2(130.0 + 700.0 * i / (players - 1), 44), 38 if first else 28, Hero.CLOTH[i])
+			return
 		var points: Array = [piece.s.score[0], piece.s.score[1] if players > 1 else int(piece.s.get("rival", 0))]
 		for i in 2:
 			var ahead: bool = points[i] > points[1 - i]

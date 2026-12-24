@@ -14,6 +14,7 @@ var view_x := 0.0      # weather only: how far the camera has scrolled, in px
 # ---------------------------------------------------------------- you write these
 
 ## {"kind": "bonus" | "boss" | "weather", "title": "...", "city": one of kit/backgrounds, "seconds": n}
+## A party game for more than two adds "players": 3 or 4, the largest number it takes. Without it: one or two.
 func info() -> Dictionary:
 	return {}
 
@@ -37,7 +38,10 @@ func finished() -> bool:
 	return false
 
 func score() -> int:
-	return s.score[0] + s.score[1]
+	var sum := 0
+	for n in s.score:
+		sum += n
+	return sum
 
 ## The simple automatic player that check and film use: the input mask of player p now.
 func bot(_p: int) -> int:
@@ -51,8 +55,15 @@ func make_sounds() -> Dictionary:
 
 func setup(players: int, seed_value: int) -> void:
 	s = {"t": 0, "rng": (seed_value * 7919 + 12345) & 0x7fffffff, "players": players, "heroes": [], "score": [0, 0]}
-	for i in players:
-		s.heroes.append(Hero.make(i, 300.0 if i == 0 else 660.0, 420.0, 1 if i == 0 else -1))
+	if players > 2:        # three or four stand in a row and look at the middle
+		s.score.resize(players)
+		s.score.fill(0)
+		for i in players:
+			var x := 150.0 + 660.0 * i / (players - 1)
+			s.heroes.append(Hero.make(i, x, 420.0, 1 if x <= 480.0 else -1))
+	else:
+		for i in players:
+			s.heroes.append(Hero.make(i, 300.0 if i == 0 else 660.0, 420.0, 1 if i == 0 else -1))
 	start()
 
 func step(inputs: Array) -> void:

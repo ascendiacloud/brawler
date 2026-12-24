@@ -1,0 +1,14 @@
+{"character": "bouncer", "move": "hurt",
+"defects": [
+{"frame": 6, "kind": "missing part", "box": [122, 155, 7, 11], "what": "a half-transparent smear between the fingers; it is background and is now empty"},
+{"frame": 6, "kind": "changing size", "box": [21, 43, 122, 164], "what": "the whole figure was smaller than in the frames around it; scaled 106 % about the pivot until the head matches"},
+{"frame": 7, "kind": "light edge", "box": [120, 147, 6, 7], "what": "green of the old background left between the thumb and the finger, now dark"},
+{"frame": 19, "kind": "missing part", "box": [73, 184, 4, 6], "what": "a see-through smear between the shoes, now closed by the dark line"},
+{"frame": 20, "kind": "missing part", "box": [71, 187, 4, 5], "what": "the same smear between the shoes"},
+{"frame": 20, "kind": "light edge", "box": [71, 186, 5, 7], "what": "a crumb of the old green background inside the dark line, now dark"},
+{"frame": 20, "kind": "changing size", "box": [23, 46, 126, 161], "what": "the whole figure was bigger than in the frames around it; scaled 94 % about the pivot until the head matches"},
+{"frame": 23, "kind": "changing size", "box": [23, 6, 126, 201], "what": "the whole figure was bigger than in the frames around it; scaled 93 % about the pivot until the head matches"},
+{"frame": 24, "kind": "changing size", "box": [26, 2, 116, 205], "what": "the whole figure was smaller than in the frames around it; scaled 105.5 % about the pivot until the head matches"}
+],
+"added": [],
+"play": [[0, 3], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [7, 3], [8, 3], [9, 3], [10, 3], [11, 3], [12, 3], [13, 3], [14, 3], [15, 3], [16, 3], [17, 3], [18, 3], [19, 3], [20, 3], [21, 3], [22, 3], [23, 3], [24, 3]]}

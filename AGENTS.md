@@ -33,10 +33,28 @@ always give the same result, and everything that changes must be inside `s`.
 - **Chance only through `rand_int` and `rand_float`**, only in tick. In draw use `Kit.noise(n)`.
 - **Count time in ticks** (`s.t`), 60 per second. There is no clock and no delta.
 - **Type what comes from a dictionary**: `var x: float = s.x`, not `var x := s.x` (Godot refuses the second).
-- **Only code**: no images, no sound files, no downloads, no brands, no real people. No words on the screen beyond a
+- **Only code in your folder**: no image files, no sound files, no downloads, no brands, no real people. The shared drawings of the kit are
+  allowed, through `Kit.Art` (below). No words on the screen beyond a
   number or a short shout.
 - A piece cannot use files, network, the system, nodes or the engine: `check` refuses it. It is drawn with
-  `canvas.draw_*` and the helpers of `Kit`.
+  `canvas.draw_*`, the helpers of `Kit` and `Kit.Art`.
+
+## The shared drawings
+
+`art/props/` and `art/bosses/` hold drawings in the style of the game. A piece may show them, only from `draw` and only through `Kit.Art`:
+
+```gdscript
+Kit.Art.put(canvas, "harbour", "crate", Vector2(x, y))                       # a still thing, standing on that point
+Kit.Art.put(canvas, "harbour", "crate", Vector2(x, y), Color(3, 3, 3), 1.2)  # the white flash of a hit; 1.2 times the size
+Kit.Art.boss(canvas, "cuca", "swipe", ticks, Vector2(b.x, b.y), b.dir)       # one frame of a move: 1 looks right, -1 looks left
+```
+
+- The point is on the floor: the middle of the bottom of a thing, the place under the body of a boss. Size 1 is the size of the game.
+- To turn or squash something, call `canvas.draw_set_transform(place, angle, scale)` first, draw at `Vector2.ZERO`, then set it back.
+- `ticks` is how long the move has been going on. A loop starts again by itself; any other move stays on its last frame.
+- **The drawing never decides anything.** Both functions return nothing. Sizes that a rule needs stay written in your code, as now.
+- A name that does not exist paints a grey box and `check` is RED with that name. The names are in the `list.json` of each folder.
+- Do not change, copy or add files in `art/`. If a drawing is missing or wrong, say so in `NOTES.md` and keep the shape made by code there.
 
 ## The numbers of the game
 
@@ -73,6 +91,16 @@ A bonus stage where two friends play against each other: same rules, same 20 to 
 people laugh. A child who never saw it wins sometimes; a good player wins most of the time. `bot(p)` plays both sides with
 small, human mistakes, so the film shows a real match. With one player, move the rival inside `tick` with `rand_int`, and keep
 his points in `s.rival`. Put `"versus": true` in `info()`: the stage then shows one score for each side, in the colour of the fighter. Fighters of the kit have a few poses only: draw what else you need on top or instead, by code.
+
+**Three and four friends.** Add `"players": 4` to `info()` (or 3): the largest number the piece takes. Without it nothing changes: one or two. Then:
+
+- `s.players`, `s.heroes`, `s.score` and `inputs` have one place for each player, and `Hero.CLOTH` and `Hero.TRIM` one colour for each. Write `for i in s.players`, never `1 - i` for "the other one".
+- `check` plays the piece with 1, 2, 3 and 4, with random buttons too, and then 24 games with the bot on every place: each place must win at least once.
+- `film <id> 3` and `film <id> 4`. The keys for `play` are at the top of `kit/stage.gd`.
+- In a game of two against two, both partners get the same points in `s.score`, and a ring on the floor shows who belongs together.
+- Fair places: if one starting place is better than another, turn the places with `rand_int` in `start()`. When two blows meet on one tick, see all of them first and only then let them land, or the first number in the loop always wins. The bot takes its character from a wide random number, never from the number of the player. Two fighters may not stand on the same point: one would hide the other. All of this is in the example.
+- Keep each fighter in **one** list only. The same dictionary in two lists becomes two fighters after `restore`.
+- The worked example is `pieces/_example_party`: the same game for 1, 2, 3 and 4, in one file.
 
 ## A weather
 

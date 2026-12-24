@@ -1,0 +1,84 @@
+# Take the float apart (bonus stage, Rio)
+
+Made by Claude (AI).
+
+A carnival float has broken down in the street and the samba will not wait. The float has four wheels, four sun lamps on
+posts, four plumes of feathers on top of the lamps, a tower painted with the black and white waves of the promenade, and a
+big papier-mache macaw sitting on the tower. Each part wants a different height of blow: a kick for a wheel, a punch for
+a lamp, a jump and a kick for a plume. A gold ring sits on the part nearest each fighter, and a second ring closes on it
+in time with the surdo. A blow on the drum holds the picture 5 ticks instead of 3, does double damage and, if it takes the
+part off, scores double (wheel 100, lamp 150, plume 250).
+
+Every part comes off by itself and flies away spinning. A lost wheel lets that corner of the deck down on a spring, so the
+float sags and tilts. A lost lamp drops the plume it held onto the deck with a thud. The drums speed up at 8 s and again
+at 17 s, and the float rocks more at each step. When the twelve parts are gone (or at 17 s) the tower folds and the
+macaw flaps once, then falls onto the deck, furious. Then the ring jumps between its claws (kick), chest (punch) and
+crest (jump kick). Every fourth drum it lifts its wings for 44 ticks over a red patch of street, then beats them:
+guard, jump or stand clear. A beat knocks you back and costs time, never life. Newspaper shows through its paper as it
+weakens. At the last blow light comes out of the cracks, there is a white blast, the sky fills with confetti, the empty
+deck springs up and the fighters cheer.
+
+One player: a part takes 2 hp (one blow on the drum). Two players: 4 hp (two blows on the drum), so the float lasts about
+as long for a pair as for one. The macaw has 9 hp alone and 14 in pairs, and it cannot fall before 18.2 s.
+
+`bash kit.sh check carnival_float`: GREEN. Frame time 1.13 ms with one player and 1.33 ms with two, on a machine
+where the example bonus takes 0.30 and 0.48 ms. Saved state 15.6 to 18.3 KB. The bot's game lasts 21.3 s.
+
+In the final film (two players): the float comes apart from 0 to 8.5 s, the macaw comes down from 8.5 to 9.3 s, the
+fight with it runs from 9.3 to 18.9 s, it splits from 18.9 to 19.4 s and the cheer runs to 21.3 s.
+
+## Against BAR.md, honestly
+
+1. Readable: yes. At 0.7 s both fighters kick the wheel under their ring and it flashes white. Which blow goes with
+   which height is learnt by trying, but the ring sits at the right height and three tries teach it.
+2. Announced: yes. The ring closes on each drum. The wing beat has 44 ticks of raised wings with a red patch whose inner
+   ring grows (16.3 to 17.0 s). The macaw hovers and flaps for 24 ticks before it falls (8.7 to 9.3 s).
+3. One thing at a time: on the float, yes: one ring per fighter (0 to 8.5 s). In the macaw fight, mostly: the macaw is
+   the big red thing and the ring is on it, but the fighters stand in front of its wings and the score numbers pile up
+   over its head (around 11 to 14 s).
+4. Weight: yes. A blow holds 3 ticks (5 on the drum), the part turns white and leans away, then flies off spinning with
+   paper, and the sound plays on the hit tick (closeups at 0.55 s on a wheel and 10.85 s on the macaw). The fighters
+   themselves do not recoil.
+5. Motion: mostly. Parts fly in arcs and bounce. The deck sinks on springs with overshoot (5.7 to 6.7 s). The tower
+   folds with an ease in. The macaw lands with a squash. The empty deck springs up and settles at the end (19.4 s). The
+   fighters are the kit's stand-ins.
+6. Floor: yes. The float, every loose part and the fighters have shadows. A part that hits the street squashes and
+   throws up paper. A plume that drops onto the deck thuds and throws paper. The macaw's landing shakes the screen and
+   throws up paper at four places.
+7. Loose parts: yes. The hull's fringe swings behind it, the plumes sway, and the macaw's tail and crest trail its
+   pushes and the rocking.
+8. Silhouettes: yes for the macaw (beak, crest, wings), the sun lamps, the spoked wheels and the plumes, all inked and
+   lit from above. The hull is one long pink shape and reads only as "the float".
+9. City: the black and white waves of the promenade on the tower; surdo, tamborim, agogo and shaker playing a samba;
+   pink, teal and gold taken from the bougainvillea, the tram and the sky behind; and a macaw.
+10. No plain shapes: wheels have spokes, a hub and a crack; lamps are suns with faces; plumes have quills and barbs. The
+    tower is still a trapezoid with waves on it, and after the fold it leaves plain triangles.
+11. The end is bigger than the beginning: yes. Faster drums and a rocking float, then a 215 px macaw, then the split,
+    the blast and the confetti (18.9 to 21.3 s).
+12. The moment to show a friend: 18.9 to 19.6 s, light bursting out of the cracked red paper of the macaw, then the
+    white blast and the sky of confetti.
+
+## Weak points
+
+- The macaw fight is long for the bot (about 9.5 s against 8.5 s for the float) and it repeats. It cannot end before
+  18.2 s, so a fast pair spends the last seconds on it.
+- In that fight the fighters stand in front of the macaw's wings when they hit it. I moved the bot back to 134 px, but
+  the picture is still crowded.
+- With two players a part takes four blows off the drum. That rewards the drum, but a pair who ignore the drum may
+  find it slow. I have not seen that played.
+- When time runs out (the macaw not beaten) there is a whistle, but the macaw just stands there and the fighters still
+  cheer.
+- After the macaw is gone the deck is bare, with only the stumps of the tower.
+- The bot clears the float at 8.5 s, so the second step of the drums (the float rocking) shows only briefly before the
+  macaw. A slower player sees more of it.
+- My one-player film was of the code before my changes. Nothing has changed for one player on the float since then.
+  The bot's spot by the macaw, the paper puffs, the spring of the deck and the fading flash did change. The check plays
+  one player (21.3 s) on the final code.
+- I looked at six two-player films, one one-player film, the contact sheets and closeups. I did not play it with a
+  keyboard.
+
+## Next
+
+Make the macaw react to where it is hit (a hop on the claws, the head thrown back on the crest), let it fall earlier
+for a pair, give it a proud flap when time runs out, keep the score numbers clear of its head, and put a little
+something on the bare deck at the end (streamers, a broken crown).

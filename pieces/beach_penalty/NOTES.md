@@ -1,0 +1,63 @@
+# Beach penalty (party game for two, Rio)
+
+Made by Claude (AI).
+
+Sand on the street below the arches, two slippers for a goal, one ball, and the drummers sitting along the wall. One
+kicks, the other keeps, then they change: four kicks each, about three seconds a kick. The kicker holds a direction and a
+button: the longer, the harder, and a ring round the ball grows from white to red while he crouches and shakes. After
+1.3 s he goes anyway. Five running steps; only in the last 13 ticks do the shoulders and the far arm tip to the side of the
+shot. Planted foot, sand jumps, the ball is squeezed on the foot for a few ticks and goes; a direction held now bends it
+in the air. The keeper shuffles with the pad and dives with a button (no side: a jump), long in the air, and lands on
+his belly in a furrow of sand.
+
+Points: 100 for a goal or a save; the last kick of each player is with the golden ball and counts 200. Too much power
+and the slipper leaves the foot and flies beautifully while the ball only trickles; the keeper catches the slipper and
+hugs it while the ball rolls in behind him. At the end the winner keeps the ball up with his head and the slipper comes
+back from the sky onto the loser; a draw has both juggling. Alone, the other side is a rival of the piece, with its points
+in `s.rival`.
+
+`bash kit.sh check beach_penalty`: GREEN. Frame time about 0.5 ms.
+
+## What I changed in this pass
+
+The card asks that a keeper who reads well saves about half. Measured with the bot keeper, he saved only 15% of the kicks:
+he went on the shoulders, but too early and too low, so he was already lying in the sand when a soft ball arrived, and
+under a hard one. Two changes:
+
+- A keeper who dives before the kick now dives higher for a harder shot (the charge ring showed how hard).
+- The bot keeper times his dive from the ring, waiting longer for a soft ball, with a few ticks of human error, and still
+  only guesses one kick in five.
+
+In 40 bot matches after the change the keeper saves 117 of 282 kicks on target (41%); without his guesses he would be
+close to half. A player who presses buttons at random still wins 5 of 40 against the bot, with 2 draws.
+
+## Against BAR.md, honestly
+
+1. Readable: yes in the first second: a ball, a kicker behind it, a keeper between two slippers.
+2. Announced: the ring shows the power, the shoulders show the side 13 ticks before the kick, the golden ball shows the
+   double kick.
+3. One thing at a time: the ball and the kicker, then the keeper. Yes.
+4. Weight: the ball is squeezed on the foot for a few ticks, sand jumps, then it goes. The save holds the ball in the
+   gloves; a goal thumps the wall or a drum.
+5. Motion: the run-up has five steps, the planted foot and a follow-through; the keeper crouches, flies and ploughs.
+6. Shadows: the fighters, the ball and the flying slipper have them; dives leave furrows.
+7. Late parts: the slipper flies after the foot. Hair is the kit's.
+8. Silhouettes: kicker, keeper, ball and slippers read.
+9. City: it plays on the kit's Rio background (the arches, the tram, the drummers); the piece adds the sand street and
+   the slippers for a goal.
+10. No plain shapes: the ball has panels and spins, the slippers have straps.
+11. The end is bigger than the beginning: the golden ball for the last two kicks, then the juggling winner and the slipper
+    from the sky.
+12. The moment to show a friend: 23.3 to 24.7 s, the slipper flies higher than the ball and the keeper hugs it.
+
+## Weak points
+
+- In the film the bot match ends in a draw (500 to 500), so the ending shows both players juggling instead of a winner and
+  a loser. Draws are common: between 2 and 8 in each run of 30 to 40 bot matches.
+- The keeper is drawn smaller (he is further away), so his dive is less clear than the kick.
+- The kicker who goes first wins a little more often in bot matches (22 to 16 in 40).
+- I looked at two films (two players, before and after the change) and the contact sheets; I did not play it with a keyboard.
+
+## Next
+
+A tie-break kick when the score is level, and a bigger, clearer keeper.
