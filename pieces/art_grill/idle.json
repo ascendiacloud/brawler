@@ -1,0 +1,15 @@
+{"character": "grill", "move": "idle",
+"defects": [
+{"frame": 0, "kind": "missing part", "box": [27, 134, 22, 25], "what": "holes in the shorts: the leaves of the pattern were half transparent; now a solid leaf green over the cloth"},
+{"frame": 0, "kind": "missing part", "box": [55, 158, 6, 5], "what": "a see-through smear inside the dark line, now closed"},
+{"frame": 1, "kind": "missing part", "box": [27, 133, 22, 25], "what": "holes in the shorts: the leaves of the pattern were half transparent; now a solid leaf green over the cloth"},
+{"frame": 1, "kind": "missing part", "box": [55, 158, 6, 5], "what": "a see-through smear inside the dark line, now closed"},
+{"frame": 2, "kind": "missing part", "box": [27, 133, 22, 25], "what": "holes in the shorts: the leaves of the pattern were half transparent; now a solid leaf green over the cloth"},
+{"frame": 2, "kind": "missing part", "box": [55, 158, 6, 4], "what": "a see-through smear inside the dark line, now closed"},
+{"frame": 3, "kind": "missing part", "box": [27, 133, 22, 25], "what": "holes in the shorts: the leaves of the pattern were half transparent; now a solid leaf green over the cloth"},
+{"frame": 3, "kind": "missing part", "box": [55, 157, 6, 5], "what": "a see-through smear inside the dark line, now closed"},
+{"frame": 4, "kind": "missing part", "box": [27, 132, 22, 25], "what": "holes in the shorts: the leaves of the pattern were half transparent; now a solid leaf green over the cloth"},
+{"frame": 4, "kind": "missing part", "box": [55, 157, 6, 5], "what": "a see-through smear inside the dark line, now closed"}
+],
+"added": [],
+"play": [[0, 6], [1, 6], [2, 6], [3, 6], [4, 6], [3, 6], [2, 6], [1, 6]]}
