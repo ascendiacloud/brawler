@@ -39,6 +39,7 @@ func start() -> void:
 	s.pace = 0.0       # 0 standing, 1 walking
 	s.foot = 0.0       # phase of the step
 	s.strong = false
+	s.roar = false     # a third lost while she sits in soot: she roars when the soot is paid
 	s.stop = 0         # hit stop, in ticks
 	s.stop_by = 0
 	s.goo = []         # puddles
@@ -159,7 +160,12 @@ func boss_tick() -> void:
 		"singed":
 			if b.t >= 125:
 				_puff("soot", b.x, b.y - 110.0)
-				_rest()
+				if s.roar:          # the third she lost in the soot: first the dazed time in full, now the roar
+					s.roar = false
+					_to("phase")
+					play("roar")
+				else:
+					_rest()
 		"phase":
 			if b.t >= 64:
 				if s.phase == 3:
@@ -285,6 +291,9 @@ func boss_hurt(_kind: String, damage: int, h: Dictionary) -> int:
 
 func phase_changed(_phase: int) -> void:
 	s.strikes.clear()
+	if s.boss.st == "singed":     # the pot blew up in her face: the 125 dazed ticks are paid before the roar
+		s.roar = true
+		return
 	_to("phase")
 	play("roar")
 
@@ -335,8 +344,9 @@ func _landings() -> void:
 	var splash := false
 	for k in s.strikes:
 		var m: Dictionary = table()[k.name]
-		if k.t != m.warn or not k.name in ["potion", "spit", "boil"]:
-			continue
+		if k.t < m.warn or k.get("landed", false) or not k.name in ["potion", "spit", "boil"]:
+			continue          # a freeze can carry a strike past its warning: it still lands, once
+		k["landed"] = true
 		splash = true
 		_puff("splash" if k.name != "boil" else "spout", k.x, k.y)
 		var r: float = {"potion": 82.0, "spit": 58.0, "boil": 92.0}[k.name]

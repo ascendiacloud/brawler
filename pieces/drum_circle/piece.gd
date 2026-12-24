@@ -12,6 +12,7 @@ extends "res://kit/piece.gd"
 ##         the other one bends over laughing.
 ##  17 s   two pandeiros: both play the whole phrase together, the crowd in the beat.
 ##  21 s   the winner dances on his fat drum under streamers; the loser has a foot stuck through his, and hops about.
+##         A draw looks like a draw: both dance on their fat drums.
 const LEAD := 46
 const REST := 36
 const GAPS := [33, 22, 22]
@@ -37,7 +38,7 @@ func start() -> void:
 	s.phrase = []
 	s.rival = 0
 	s.over = -1          # ticks since the end began
-	s.winner = 0
+	s.winner = 0         # -1: a draw, both dance
 	s.shake = 0
 	s.leap = 99          # ticks since the crowd last leapt
 	s.clap = 99
@@ -197,13 +198,14 @@ func _finish() -> void:
 	s.over = 0
 	var a: int = s.score[0]
 	var b: int = s.score[1] if s.players > 1 else s.rival
-	s.winner = 0 if a > b or a == b and s.mood % 2 == 0 else 1
+	s.winner = 0 if a > b else 1 if b > a else -1
 	play("crack")
 	play("ole")
 	s.leap = 0
 	for i in 5:
 		_join(false)
-	s.men[1 - s.winner].skin[1] = 1.0
+	if s.winner >= 0:
+		s.men[1 - s.winner].skin[1] = 1.0
 	for m in s.men:
 		m.shy = 0
 		m.laugh = 0
@@ -216,9 +218,14 @@ func _party() -> void:
 		s.clap = 0
 	if o < 140 and o % 44 == 0:
 		s.leap = 0
-		s.men[s.winner].skin[1] = 1.0
+		for i in 2:
+			if _dances(i):
+				s.men[i].skin[1] = 1.0
 	if o == 66 or o == 132:
 		play("ole")
+
+func _dances(i: int) -> bool:    # up on the fat drum at the end: the winner, or both after a draw
+	return s.over >= 0 and (s.winner < 0 or i == s.winner)
 
 # ---------------------------------------------------------------- the simple player
 
@@ -321,21 +328,19 @@ func _person(c: CanvasItem, p: Dictionary) -> void:
 func _drum(c: CanvasItem, at: Vector2, high: float, top: float, foot: float, col: Color, sink: float, lit: float, glow: Color, t: float, hole := false) -> void:
 	var squash := 1.0 - 0.07 * sink
 	var h := high * squash
-	var belly := top * 1.08
-	var body := PackedVector2Array([at + Vector2(-top, -h), at + Vector2(-belly, -h * 0.68), at + Vector2(-foot, -3), at + Vector2(-foot * 0.5, 5), at + Vector2(foot * 0.5, 5),
-		at + Vector2(foot, -3), at + Vector2(belly, -h * 0.68), at + Vector2(top, -h)])
-	Kit.shape(c, body, col.lerp(glow, lit * 0.35))
-	c.draw_colored_polygon(PackedVector2Array([at + Vector2(top * 0.35, -h + 6), at + Vector2(top - 1, -h + 2), at + Vector2(belly - 1, -h * 0.68), at + Vector2(foot - 1, -4), at + Vector2(foot * 0.35, 2)]), col.darkened(0.28))
-	c.draw_line(at + Vector2(-belly + 7, -h * 0.7), at + Vector2(-foot + 6, -10), col.lightened(0.35), 4)
-	var zig := PackedVector2Array()     # the cord that holds the skin
-	for i in 9:
-		var u := i / 8.0
-		zig.append(at + Vector2(lerpf(-top + 2, top - 2, u), -h + 12 if i % 2 == 0 else -h * 0.45))
-	c.draw_polyline(zig, Color("fbe9cf"), 2.5)
-	c.draw_line(at + Vector2(-foot * 1.02, -h * 0.3), at + Vector2(foot * 1.02, -h * 0.3), Color("ffe36b"), 4)
+	# the shared drawings: the tall one is hand_drum, the fat one drum, and drum_struck while the skin is pressed.
+	# Their skin sits where the old mouth was; the light and the rings that say when to hit stay by code, on that skin.
+	var tall := top < 30.0
+	var sx := (2.0 * top + 2.0) / 52.0 if tall else (2.0 * top + 6.0) / 79.0
+	var sy := 1.1 * squash if tall else 0.95 * squash
+	var skin_up := 82.0 if tall else 64.0
+	var name := "hand_drum" if tall else ("drum_struck" if sink > 0.25 and not hole else "drum")
+	if name == "drum_struck":
+		skin_up = 67.0
+	var tint := Color(1.0 + 0.25 * lit, 1.0 + 0.2 * lit, 1.0) if not hole else Color.WHITE
+	c.draw_set_transform(at + Vector2(0, -h + skin_up * sy), 0.0, Vector2(sx, sy))
+	Kit.Art.put(c, "party", name, Vector2.ZERO, tint)
 	c.draw_set_transform(at + Vector2(0, -h), 0.0, Vector2(1, 0.3))
-	c.draw_circle(Vector2.ZERO, top + 5, Kit.INK)
-	c.draw_circle(Vector2.ZERO, top + 2, Color("c98442"))
 	c.draw_circle(Vector2.ZERO, top - 3, Color("f3e3c0").lerp(glow, lit))
 	if hole:
 		c.draw_circle(Vector2.ZERO, top * 0.68, Kit.INK)
@@ -411,7 +416,7 @@ func _man(c: CanvasItem, i: int) -> void:
 	if s.over >= 0:
 		var u := Kit.ease_io(Kit.span(s.over, 0, 22))
 		var hop := absf(sin(s.over * PI / 22.0))
-		if i == s.winner:      # up on the fat drum
+		if _dances(i):         # up on the fat drum
 			move_x = FAT_AT * way * u
 			z = 66.0 * u + 60.0 * Kit.swell(u) + 26.0 * hop * u
 			var sway := sin(s.over * PI / 22.0) * 14.0
@@ -438,7 +443,7 @@ func _man(c: CanvasItem, i: int) -> void:
 	Kit.shadow(c, foot, 84, z)
 	Kit.shadow(c, tall, 74)
 	var wood: Color = Color("1f9c8d") if i == 0 else Color("d9692a")
-	var on_top: bool = s.over >= 0 and i == s.winner
+	var on_top: bool = _dances(i)
 	if on_top:
 		Kit.shadow(c, fat, 116)
 		_drum(c, tall, 98, 25, 17, wood, m.skin[0], m.lit[0], COLOURS[0], at)
@@ -511,7 +516,7 @@ func _body(c: CanvasItem, m: Dictionary, foot: Vector2, way: float, points: Arra
 		var note := head + Vector2(-24 - 20 * u, -4 - 32 * u)
 		c.draw_line(note, note + Vector2(0, -13), Color(1, 1, 1, 1.0 - u), 3)
 		c.draw_circle(note + Vector2(-3, 0), 4, Color(1, 1, 1, 1.0 - u))
-	elif m.laugh > 8 or s.over >= 0 and i == s.winner:
+	elif m.laugh > 8 or _dances(i):
 		c.draw_colored_polygon(PackedVector2Array([head + Vector2(1, 5), head + Vector2(15, 4), head + Vector2(12, 13), head + Vector2(5, 14)]), Kit.INK)
 	elif s.over >= 0:
 		c.draw_circle(head + Vector2(8, 10), 4.5, Kit.INK)
