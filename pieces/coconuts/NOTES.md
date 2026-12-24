@@ -1,0 +1,34 @@
+# Coconuts
+
+Bonus stage for the sea front of Fortaleza, one or two players, about 29 to 31 seconds with the cheer.
+
+- 0-7 s: one stem trembles and creaks, then lets go. The shadow grows and a ring closes where the nut will land.
+- 7-18 s: the wind bends the palms, blows petals and carries the nuts to one side, then to the other. Golden ones pay five times.
+- 18-22 s: the crowns shake and it rains coconuts.
+- 22 s to the end: the mother coconut bends the palm, falls, and is opened by blows. A fountain, a rainbow, a cheer.
+
+Points: 100 for a hit, 200 with a jump kick, five times for a golden one. The chain adds one to the multiplier every four nuts, up to
+x5; it is shared by both players and a miss ends it. The mother nut pays 200 a blow and 1000 to each player when she opens.
+
+How it is made:
+
+- The background has two painted palms, and they cannot move. The piece lays a soft patch of sky and sea over them and draws its own
+  palms: a trunk on a spring, and leaves that follow the trunk late.
+- All the nuts are listed at the start, one chain for each player. The time between two landings is never less than the walk between
+  them plus a swing, so each nut can be reached by a player who keeps to his own chain.
+- A hit nut stops for 3 ticks (a golden one 5), then two halves and the water fly. All of that is computed from the age of the hit.
+- The music is a soft baiao: triangle, zabumba and stick.
+
+## Weak points
+
+- The patch over the painted palms belongs to this exact background. If the picture of Fortaleza changes, the patch must change too.
+- The hanging nuts are small, and the trembling one is easier to notice by its white marks than by its movement.
+- The fountain goes up as one thick column with a cartoon crown; it could break up more on the way.
+- With two players the rain has many numbers, halves and drops on the screen at once.
+- If nobody opens the mother nut in time, the cheer comes without the fountain.
+- The bot misses some nuts and is sometimes hit on the head: it does not look up.
+- The sounds were made by numbers and not judged by ear. Nobody has played it with a keyboard yet.
+
+## Next
+
+Bigger bunches, a second kind of split for the jump kick, and a small ending for a mother nut that stays closed.
