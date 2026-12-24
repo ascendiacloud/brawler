@@ -47,10 +47,10 @@ func start() -> void:
 	s.wait = 0
 	s.foe = {}
 	if s.players == 1:
-		s.foe = Hero.make(1, 790.0, 440.0, -1)
+		s.foe = Hero.make(1, 730.0, 440.0, -1)
 	else:
-		s.heroes[1].x = 790.0
-	s.heroes[0].x = 170.0
+		s.heroes[1].x = 730.0
+	s.heroes[0].x = 230.0   # 500 px apart, under FAR: a three is earned by walking to the far end
 
 func _folk() -> Array:
 	return s.heroes if s.players > 1 else [s.heroes[0], s.foe]

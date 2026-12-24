@@ -85,3 +85,6 @@ drawn planks with snow on each, and a bot that sometimes charges a full ball on 
 - The giant ball is `snowball_big`, turned as it rolls and squashed as it settles; the twigs and dents it picked up stay by
   code on top, so the turning still reads.
 - Rules untouched: the bot scores 17, as before the change.
+## Repairs (nice to have)
+
+- Start closer (`piece.gd` 50 to 53): the two now start 500 px apart, under `FAR` (520), so a ball thrown from where you stand is never worth 3. Proof, 40 matches with a script outside the repository: two players who never walk and only throw, first hit worth 3 in 58 of 80 before, 0 of 80 after (all hits worth 3: 96 % before, 62 % after; the rest comes from being pushed back by each hit). Two bots: 13.7 % before, 13.9 % after.
