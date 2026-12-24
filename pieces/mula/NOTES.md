@@ -2,9 +2,8 @@
 
 Made by Claude (AI).
 
-A headless mule with a real four-beat gallop, and a fire where the head should be. The fire takes the shape of the head she
-lost (muzzle, eyes, ears, mane), so it can show her mood: it leans back at speed, swells when she is angry, is swallowed
-before the breath, and shrinks to a candle when she is spent.
+A headless mule with a black coat, silver hooves, an iron collar with a broken chain, and fire where the head should be.
+Since the card `boss_art_mula`, her body is the shared frame-by-frame drawings of `art/bosses/mula`, through `Kit.Art.boss`.
 
 Attacks: gallop along a lane, rear kick (she turns her back first), stomp with a ring of sparks, fire breath, burning hoof
 marks (phase 2), and a gallop there and back (phase 3).
@@ -16,22 +15,43 @@ Defeat: the bridle cracks and falls, the fire goes out in one breath, and behind
 
 `bash kit.sh check mula`: GREEN. The simple bot wins 14 of 24 alone (58 %) and 12 of 24 in pairs (50 %), about 70 s.
 
-## Against BAR.md, honestly
+## The shared drawings (card boss_art_mula)
 
-- Good: the gallop gathers, pushes, flies and lands; each attack begins in the body; the end is the moment to show a friend.
-- Good: three ticks of hit stop while she trots or rests. In the middle of an attack there is a flash and a lean, no stop.
-- Weak: she likes to stand close, so her fire head often covers the fighters, or they cover her chest.
-- Weak: when she turns, the drawing is squeezed for a few ticks instead of showing a front view.
-- Weak: near the sides of the screen, the head goes out of the picture during the rear kick and the skid.
-- Weak: the coat is dark and quite flat; the fire carries most of the beauty.
-- Weak: in the defeat she stands where the last blow landed, so the new head is shown on top of the fighters (about 60 s in the film).
-- The sounds were made by numbers and nobody has listened to them yet.
-- I looked at the film and its contact sheets; I did not play it with a keyboard.
-- `step()` is extended only to add sounds to the entrance and the defeat, because the kit does not call `boss_tick()` there.
+Only the pictures changed: `moves()`, the strikes, the life, the weakness, the states and the positions are as before, and
+`check` gives the same bot numbers as before the change (14 of 24 alone, 12 of 24 in pairs).
 
-## Next
+How each state is drawn (`_drawing` in `piece.gd`):
 
-A drawn front view for the turn, more light of the fire on the coat, and people of the market who duck when she passes.
+- idle, proud: `idle`; while she trots, `walk`, with its tick taken from her x (111 px per loop), so the hooves follow the stones.
+- charge: `paw` slowed to end with the warning (`_beat(t, 48, 46)`), then `gallop` at `(t - 46) * 11 / 8`, the speed of the street.
+- double: `stomp` straight with the warning, then `gallop` the same way. spin: `stomp` held on tick 30.
+- brake: `brake`. winded: `winded` (the small fire), with the collar shining by code: this is "hit now".
+- stomp: `stomp` straight, the hooves land on 40 with the ring. The drawing ends 21 px ahead: that step back is put in the blow.
+- breath: `breath` with `_beat(t, 39, 42)` and `fx_breath` from tick 39 of the drawing, so the fire leaves the neck on the first
+  dangerous tick (the card says 37 for the body; with 37 the fire left 2 ticks late, so the body and the fire both use 39).
+  The drawn fire reaches the end of the 250 px danger, so the code fire was dropped; the embers sucked in before it stay.
+- kick: `kick` with `_beat(t, 38, 32)`; she shows her back to the player as before. A gust of dust and sparks by code carries
+  the blow from the hooves to the end of the 210 px danger.
+- trail: three drawn `fx_flame` in each hoof mark, with different ticks, sides and sizes; the glowing horseshoe stays by code.
+- phase: `hurt`, then `idle`. A hit: the drawing flashes white (`Color(3, 3, 3)`) and leans away, as before.
+- intro: `gallop`, `brake`, then `stomp` rearing at the moment the fire bursts open.
+- defeat: `fall` (she lands on 31) and lies; on tick 58 a thick breath of smoke rises, and behind it, on tick 70, the code mule with a
+  real head stands, shakes and walks away, as before. The collar lies on the stones. Her code colours now match the drawn coat.
+- The heroes lose: the rules stop where they were, so she is shown in `idle` instead of a frozen middle of an attack.
+
+Still by code: the light of the fire on the stones, the shadow, the dust, the ring of the stomp, the hoof marks, the embers before
+a gallop, sparks from the fire (many when angry, few when calm, since the drawn fire does not change size).
+
+## Weak points, honestly
+
+- I looked at both films, their sheets and one closeup per attack; I did not play it with a keyboard.
+- The drawn fire is always full; her mood shows only in the sparks and the light on the floor, and the fire is small only in `winded`.
+- `get_up` and `walk` for the way out are not used: the ending keeps the code mule with a real head (the card says to keep it),
+  so the drawn body gives way to it behind the smoke. The change is hidden, not drawn.
+- A turn from one side to the other squeezes the drawing for a few ticks (no front view in the art).
+- Near the sides, the gallop and the kick go partly out of the picture, as before.
+- `dizzy` is not used: no state of hers fits it.
+- She likes to stand close, so the fighters often cover her chest, as before.
 
 ## Poses for the artist
 

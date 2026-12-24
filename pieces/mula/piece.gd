@@ -12,10 +12,12 @@ extends "res://kit/boss.gd"
 ##            open and shines: 170 ticks in which every hit counts double. A gallop that hits you earns no such rest.
 ## Defeat     The bridle cracks and falls, the fire goes out in one breath, and behind the smoke is a mule with a head,
 ##            two long ears and no hurry. She shakes, and walks away.
-## Hits       She freezes for 3 ticks, white, leans away, the fire is blown back.
-const COAT := Color("5b2b3a")
-const FAR := Color("3b1a2a")
-const SHEEN := Color("a05a58")
+## Hits       She freezes for 3 ticks, white, leans away.
+## Drawings   The body, her fire, the breath and the flames on the floor are the shared drawings of art/bosses/mula (see
+##            _drawing). By code: the light on the stones, sparks, dust, the ring, the hoof marks, and the mule with a head.
+const COAT := Color("3c3d58")      # the coat of the shared drawings, for the mule with a head at the end
+const FAR := Color("22222f")
+const SHEEN := Color("6f7aa8")
 const HOOF := Color("2b2430")
 const IRON := Color("8d93a8")
 const RED := Color("ff4b1f")
@@ -514,48 +516,15 @@ func _mark(c: CanvasItem, k: Dictionary) -> void:
 	c.draw_arc(Vector2.ZERO, 17, 0.7, TAU - 0.7, 14, Color(0.16, 0.05, 0.08, 1.0 - gone), 12)
 	c.draw_arc(Vector2.ZERO, 17, 0.7, TAU - 0.7, 14, Color(RED.lerp(PALE, heat), 1.0 - gone), 5)
 	c.draw_set_transform(Vector2.ZERO)
-	if k.t > m.warn - 8:
+	if k.t > m.warn - 8:                   # two or three drawn flames in each mark, never on the same tick
 		var tall := Kit.overshoot(Kit.span(k.t, m.warn - 8, m.warn + 6)) * (1.0 - gone)
-		var list := []
 		for i in 3:
-			list.append([Vector2(k.x + (i - 1) * 15, k.y - 2), Vector2(0, -1), (34.0 + 22.0 * float(i == 1)) * tall, 11.0 * tall, float(i * 2 + k.id)])
-		_flames(c, list, 0.2)
-
-## Tongues of fire: [root, direction, length, width, phase]. Three layers, one ink edge around all.
-func _flames(c: CanvasItem, list: Array, wild: float) -> void:
-	var skins := [[4.0, 1.0, EDGE], [0.0, 1.0, RED], [0.0, 0.66, ORANGE], [0.0, 0.34, PALE]]
-	if s.phase == 3:
-		skins[3][2] = Color("d8f6ff")
-	for skin in skins:
-		var grow: float = skin[0]
-		var k: float = skin[1]
-		var col: Color = skin[2]
-		for one in list:
-			var at: Vector2 = one[0]
-			var d: Vector2 = one[1]
-			var long: float = one[2] * lerpf(1.0, k, 0.5)
-			var wide: float = one[3] * k
-			var ph: float = one[4]
-			var kind: int = one[5] if one.size() > 5 else 0     # 1 mane, never white; 2 muzzle, blunt
-			if kind == 1 and k < 0.5:
+			var size := tall * (0.62 + 0.22 * float(i == 1))
+			if size < 0.05:
 				continue
-			if long < 3.0:
-				continue
-			long *= 0.86 + 0.14 * sin(s.t * 0.31 + ph * 2.1)
-			var last := at
-			var r_last := wide * 0.8 + grow
-			c.draw_circle(at, r_last, col)
-			for i in range(1, 6):
-				var u := i / 5.0
-				var w := sin(s.t * 0.27 - u * 3.6 + ph) * (0.16 + wild) * u
-				var p := last + d.rotated(w) * long / 5.0
-				var r := wide * (1.0 - u) * (1.0 + 0.9 * u) + grow * (1.0 - 0.5 * u) + 0.6
-				if kind == 2:
-					r = wide * (1.0 - 0.42 * u) + grow
-				c.draw_line(last, p, col, r_last + r)
-				c.draw_circle(p, r, col)
-				last = p
-				r_last = r
+			c.draw_set_transform(Vector2(k.x + (i - 1) * 17, k.y - 2 + float(i == 1) * 3), 0.0, Vector2(size, size))
+			Kit.Art.boss(c, "mula", "fx_flame", int(s.t) + int(k.id) * 7 + i * 9, Vector2.ZERO, 1 if (i + int(k.id)) % 2 == 0 else -1)
+		c.draw_set_transform(Vector2.ZERO)
 
 ## Several round masses that share one ink outline: [a, b, ra, rb].
 func _mass(c: CanvasItem, parts: Array, col: Color, line := 3.5) -> void:
@@ -597,9 +566,10 @@ func _foot(c: CanvasItem, at: Vector2, d: Vector2, straight: float) -> void:
 	Kit.shape(c, PackedVector2Array([top - fwd * 7, top + fwd * 8, at + fwd * 14, at - fwd * 8]), HOOF, 3)
 	c.draw_line(at - fwd * 7, at + fwd * 12, ORANGE if s.fire > 0.4 else IRON, 3.5)
 
+const AWAY := 70          # tick of the defeat where the drawn body gives way to the mule with a real head, behind the smoke
+
 func _mule(c: CanvasItem, b: Dictionary) -> void:
 	var t: float = b.t
-	var p := _pose(b)
 	var at := Vector2(b.x, b.y)
 	var fire: float = s.fire
 	if b.st == "intro":
@@ -619,18 +589,139 @@ func _mule(c: CanvasItem, b: Dictionary) -> void:
 		face = lerpf(lerpf(b.dir, _street(b), Kit.ease_io(Kit.span(t, 2, 16))), -_street(b), Kit.ease_io(Kit.span(t, 134, 148)))
 	if absf(face) < 0.4:
 		face = 0.4 * (1.0 if face >= 0.0 else -1.0)
+	var coded: bool = b.st == "defeat" and t >= AWAY
 	# light of the fire on the stones, shadow
 	c.draw_set_transform(at + Vector2(face * 70, 4), 0.0, Vector2(1.0, 0.26))
 	for i in 3:
 		c.draw_circle(Vector2.ZERO, (60 + i * 38) * (0.4 + 0.6 * minf(fire, 1.5)), Color(1.0, 0.88, 0.35, 0.2 * minf(fire, 1.2)))
 	c.draw_set_transform(Vector2.ZERO)
-	Kit.shadow(c, at + Vector2(-10 * face, 0), 200, maxf(p.up, 0.0) * 5.0 + 90.0 * absf(p.tilt))
-	_dust(c, b, at)
+	var p := _pose(b) if coded else {}
+	Kit.shadow(c, at + Vector2(-10 * face, 0), 200, maxf(p.up, 0.0) * 5.0 + 90.0 * absf(p.tilt) if coded else 0.0)
+	var still: bool = s.over != "" and b.st != "defeat"     # the heroes lost: the rules stopped, she stands and burns
+	if not still:
+		_dust(c, b, at)
+	if coded:
+		_coded_body(c, b, at, p, face, push, fire, hurt)
+		_bridle_falls(c, at, face, t, Vector2.ZERO)
+		return
+	# the body: the shared drawings of art/bosses/mula
+	var pick := ["idle", int(s.over_t)] if still else _drawing(b)
+	var side := 1 if face > 0.0 else -1
+	var tint := Color(3, 3, 3) if b.flash > 4 else Color.WHITE
+	if pick[0] == "stomp" and pick[1] >= 40:          # the drawing ends 21 px ahead: the step back is hidden in the blow
+		push -= 21.0 * absf(face) * side
+	c.draw_set_transform(at + Vector2(push, 0), 0.0, Vector2(absf(face), 1.0))
+	Kit.Art.boss(c, "mula", pick[0], pick[1], Vector2.ZERO, side, tint)
+	if b.st == "breath" and pick[1] >= 39:            # the fire that leaves her, from tick 39 of the drawing
+		Kit.Art.boss(c, "mula", "fx_breath", pick[1] - 39, Vector2.ZERO, side, tint)
+	c.draw_set_transform(Vector2.ZERO)
+	var off: Vector2 = HEAD.get(pick[0], Vector2(95, -180))
+	var head := at + Vector2(push + off.x * absf(face) * side, off.y)
+	if b.st != "winded":
+		_sparks(c, head, fire, 1.0 if b.st in ["charge", "double"] and b.t >= table()[b.st].warn else 0.3, side)
+	if b.st == "winded":
+		var beat := 0.5 + 0.5 * sin(b.t * 0.3)
+		var ring := at + Vector2(push + 100.0 * absf(face) * side, -96)
+		for i in 8:                        # the collar shines: hit now
+			var d := Vector2.from_angle(i * TAU / 8.0 + b.t * 0.02)
+			c.draw_line(ring + d * (41 + 6 * beat), ring + d * (57 + 14 * beat), Color(EDGE, 0.3 + 0.5 * beat), 9)
+			c.draw_line(ring + d * (42 + 6 * beat), ring + d * (56 + 14 * beat), Color(PALE, 0.45 + 0.55 * beat), 5)
+	if still:
+		return
+	if b.st == "breath":
+		_blow_fire(c, b, head)
+	if b.st == "stomp":
+		_ring(c, b)
+	if b.st == "kick":
+		_gust(c, b, side, absf(face))
+	if b.st == "defeat":
+		Kit.burst(c, head, t - 26.0, 40, PALE, 3)     # the collar cracks
+		_bridle_falls(c, at, face, t, head)
+
+## Which drawing and which of its ticks, for each state. The numbers of the rules never change here.
+func _drawing(b: Dictionary) -> Array:
+	var t: int = b.t
+	match b.st:
+		"intro":
+			var st: int = s.t
+			if st < 62:
+				return ["gallop", st * 11 / 8]
+			if st < 84:
+				return ["brake", st - 62]
+			if st < 116:
+				return ["stomp", mini(st - 84, 30)]
+			return ["stomp", 30 + (st - 116) * 3 / 2]
+		"idle", "proud":
+			if b.st == "idle" and s.pace > 0.45:     # the hooves follow the stones: 111 px for each turn of the loop
+				return ["walk", int(fposmod(b.x * float(b.dir), 111.0) * 56.0 / 111.0)]
+			return ["idle", t]
+		"charge", "double":
+			var warn: int = table()[b.st].warn
+			if t < warn:
+				return ["paw", _beat(t, 48, warn)] if b.st == "charge" else ["stomp", t]
+			return ["gallop", (t - warn) * 11 / 8]   # she runs 11 px a tick, the drawing 8
+		"brake":
+			return ["brake", t]
+		"spin":
+			return ["stomp", 30]
+		"winded":
+			return ["winded", t]
+		"phase":
+			return ["hurt", t] if t < 24 else ["idle", t - 24]
+		"kick":
+			return ["kick", _beat(t, 38, 32)]
+		"stomp":
+			return ["stomp", t]
+		"breath":
+			return ["breath", _beat(t, 39, 42)]   # the drawn fire leaves the neck on 39, the first tick of fx_breath
+		"defeat":
+			return ["fall", t]
+	return ["idle", t]
+
+## Up to the end of the warning the drawing runs faster or slower, so that its blow lands on the first dangerous tick.
+func _beat(t: int, hit: int, warn: int) -> int:
+	return hit * t / warn if t < warn else hit + t - warn
+
+## Where the fire sits in each drawing, looking right, from the point on the floor (only for sparks and embers).
+const HEAD := {"idle": Vector2(95, -185), "walk": Vector2(95, -185), "paw": Vector2(98, -180), "gallop": Vector2(100, -165),
+	"brake": Vector2(105, -170), "stomp": Vector2(70, -200), "breath": Vector2(95, -185), "hurt": Vector2(80, -170),
+	"kick": Vector2(78, -160), "fall": Vector2(130, -125), "winded": Vector2(70, -132)}
+
+## The drawn fire is always full: her mood is told by sparks, many when she is angry, few when she is calm.
+func _sparks(c: CanvasItem, head: Vector2, size: float, wind: float, side: int) -> void:
+	var n := clampi(int(2.0 + 5.0 * size), 0, 10)
+	for i in n:
+		var u := fmod(s.t * 0.021 + Kit.noise(i + 5), 1.0)
+		var q := head + Vector2((Kit.noise(i) - 0.5) * 50 - side * wind * 150 * u, -20 - 100 * u * minf(size, 1.4))
+		c.draw_circle(q, 3.4 * (1.0 - u) * minf(size + 0.3, 1.3), PALE if i % 2 == 0 else ORANGE)
+
+## The kick: the hooves reach about 140 px behind her, a gust of dust and sparks carries the blow to the end of the danger.
+func _gust(c: CanvasItem, b: Dictionary, side: int, wide: float) -> void:
+	var k: float = b.t - 32.0
+	if k < -1.0 or k > 18.0:
+		return
+	var back := -float(side)
+	var hoof := Vector2(b.x + back * 138.0 * wide, b.y - 62.0)
+	var a := Kit.span(k, -1, 5)
+	c.draw_arc(hoof + Vector2(back * 6, 0), 26 + 30 * a, (0.0 if back > 0 else PI) - 0.9, (0.0 if back > 0 else PI) + 0.9, 12, Color(PALE, 0.9 * (1.0 - Kit.span(k, 2, 9))), 6)
+	for i in 12:
+		var u := (k - i * 0.5) / 12.0
+		if u < 0.0 or u > 1.0:
+			continue
+		var end := Vector2(b.x + back * (200.0 + 16.0 * Kit.noise(i)), b.y - 10.0 - 34.0 * Kit.noise(i + 9))
+		var q := hoof.lerp(end, Kit.ease_out(u))
+		c.draw_circle(q, 6.0 + 16.0 * u, Color(0.97, 0.80, 0.66, 0.65 * (1.0 - u)))
+		if i % 2 == 0:
+			var d := (end - hoof).normalized()
+			c.draw_line(q, q + d * 14.0, Color(PALE if i % 4 == 0 else ORANGE, 1.0 - u), 3.5)
+
+## The ending after the smoke: the mule drawn by code, with a real head, as before.
+func _coded_body(c: CanvasItem, b: Dictionary, at: Vector2, p: Dictionary, face: float, push: float, fire: float, hurt: float) -> void:
+	var t: float = b.t
 	var white: bool = b.flash > 4
 	var coat := Color.WHITE if white else COAT
 	var far := Color.WHITE if white else FAR
 	c.draw_set_transform(at + Vector2(push, 0), 0.0, Vector2(face, 1.0))
-	# the trunk turns around the hips
 	var hips := Vector2(-52.0 + p.shift, -117.0 - p.up)
 	var turn: float = -p.tilt
 	var chest := hips + Vector2(98, -2).rotated(turn)
@@ -639,46 +730,22 @@ func _mule(c: CanvasItem, b: Dictionary) -> void:
 	var neck_turn: float = -0.92 + p.neck + turn * 0.55
 	var nd := Vector2.from_angle(neck_turn)
 	var throat := top + nd * 58.0
-	var straight := 0.0
-	if b.st == "kick":
-		straight = Kit.span(t, 28, 33) * (1.0 - Kit.span(t, 40, 50))
 	_tail(c, hips + Vector2(-25, -14).rotated(turn), p, white)
-	_hind(c, hips + Vector2(4, 8), p.a, far, straight)
+	_hind(c, hips + Vector2(4, 8), p.a, far, 0.0)
 	_front(c, chest + Vector2(4, 12).rotated(turn), p.c, far)
-	var breathe := 2.0 * sin(s.t * (0.185 if b.st == "winded" else 0.08))
+	var breathe := 2.0 * sin(s.t * 0.08)
 	_mass(c, [[hips, belly, 30, 28 + breathe], [belly, chest, 28 + breathe, 30], [chest, top, 28, 23], [top, throat, 23, 14]], coat.darkened(0.3) if not white else coat)
 	if not white:                       # second tone: lit from above, dark under the belly
 		var up := Vector2(1, -7)
 		_mass(c, [[hips + up, belly + up, 22, 20 + breathe], [belly + up, chest + up, 20 + breathe, 22], [chest + up, top + up, 21, 16], [top + up * 0.6, throat + up * 0.3, 17, 11]], coat, 0.0)
-	if not white:
 		var back := (Vector2(0, -20)).rotated(turn)
 		c.draw_line(hips + back + Vector2(-8, 0), belly + back * 1.25, SHEEN, 6)
 		c.draw_line(belly + back * 1.25, chest + back + Vector2(-8, 0), SHEEN, 6)
 		c.draw_line(top.lerp(throat, 0.25) + nd.orthogonal() * -9, throat + nd.orthogonal() * -8, SHEEN.lerp(ORANGE, clampf(fire * 0.6, 0.0, 1.0)), 5)
-		for i in 3:                         # ribs, when she is out of breath
-			if b.st == "winded":
-				c.draw_arc(belly + Vector2(-14 + i * 16, 2).rotated(turn), 17, -0.9, 0.9, 7, FAR, 2.5)
-	_hind(c, hips + Vector2(-4, 6), p.b, coat, straight)
+	_hind(c, hips + Vector2(-4, 6), p.b, coat, 0.0)
 	_front(c, chest + Vector2(-6, 12).rotated(turn), p.d, coat)
-	if b.st == "defeat" and t > 62:
-		_real_head(c, throat, neck_turn, t, white)
-	if fire > 0.03 and not (b.st == "defeat" and t > 70):
-		_head_of_fire(c, b, throat, nd, fire, p.wind + hurt * 0.9, top)
-	elif b.st != "defeat":
-		_bridle(c, throat, nd, 1.0)
+	_real_head(c, throat, neck_turn, t, white)
 	c.draw_set_transform(Vector2.ZERO)
-	var mouth := at + Vector2((throat.x + nd.x * 26) * face, throat.y + nd.y * 26)
-	if b.st == "breath":
-		_blow_fire(c, b, mouth)
-	if b.st == "stomp":
-		_ring(c, b)
-	if b.st == "kick" and t >= 30 and t < 48:
-		for i in 3:
-			var a := (t - 30.0) / 18.0
-			var x: float = b.x - b.dir * (120.0 + i * 8 + 70.0 * Kit.ease_out(a))
-			c.draw_arc(Vector2(x + b.dir * 40.0, b.y - 104 + i * 6), 40 + i * 7, (PI if b.dir > 0 else 0.0) - 0.8, (PI if b.dir > 0 else 0.0) + 0.8, 12, Color(PALE, (1.0 - a) * 0.8), 6 - i * 1.5)
-	if b.st == "defeat":
-		_bridle_falls(c, at, throat, nd, face, t)
 
 ## The side where there is more street: she shows her new head there, and leaves by the other.
 func _street(b: Dictionary) -> float:
@@ -701,42 +768,6 @@ func _tail(c: CanvasItem, root: Vector2, p: Dictionary, white: bool) -> void:
 			c.draw_line(at, q, Color.WHITE if white else FAR.lerp(RED, k * k * minf(s.fire, 1.0)), 8.0 - 6.0 * k)
 			at = q
 
-## The fire has the shape of the head she lost: muzzle, brow, two long ears, a mane down the neck.
-func _head_of_fire(c: CanvasItem, b: Dictionary, n: Vector2, nd: Vector2, size: float, wind: float, top: Vector2) -> void:
-	var low := size < 0.45
-	var back := Vector2(-1.0, -0.12)
-	var fwd := Vector2(nd.y * -0.25 + 0.95, 0.42 + nd.y * 0.18 + nd.x * 0.15).normalized()
-	var skull := n + nd * 13.0 * minf(size, 1.3)
-	if low:
-		_bridle(c, n, nd, 1.0)
-	var list := []
-	if low:
-		list = [[n + nd * 4.0, Vector2(0.1, -1), 95.0 * size, 38.0 * size, 0.0], [n + nd * 3.0 + Vector2(-6, 2), Vector2(-0.5, -1).normalized(), 60.0 * size, 26.0 * size, 2.0]]
-	else:
-		var up := Vector2(0.05, -1).lerp(back, clampf(wind, -0.6, 1.0) * 0.72).normalized()
-		for i in 4:                       # mane
-			var q := top.lerp(n, 0.25 + i * 0.25) + nd.orthogonal() * -12.0
-			list.append([q, up.lerp(back, 0.55).normalized(), (30.0 + i * 9.0) * size, 9.0 + 2.0 * i, 1.0 + i * 1.3, 1])
-		list.append([skull + Vector2(-9, -9), up.rotated(-0.32), 52.0 * size, 11.0 * sqrt(size), 0.4])      # ears
-		list.append([skull + Vector2(4, -11), up.rotated(0.12), 58.0 * size, 11.0 * sqrt(size), 3.1])
-		list.append([skull, fwd, 56.0 * sqrt(size), 20.0 * sqrt(size), 5.0, 2])                                  # muzzle
-	_flames(c, list, 0.05 + 0.06 * size)
-	c.draw_circle(n + nd * 2.0, 10, PALE)
-	if not low and b.st != "breath":
-		for i in 2:                        # eyes: two dark slits that lean with her temper
-			var e := skull + Vector2(1 + i * 14, -5 + i * 3)
-			var slant := 5.0 if b.st in ["charge", "double", "phase", "proud"] or s.phase > 1 else 1.5
-			c.draw_colored_polygon(PackedVector2Array([e + Vector2(-8, -slant - 1), e + Vector2(8, slant * 0.4 - 1), e + Vector2(5, 7), e + Vector2(-5, 4)]), EDGE)
-	for i in 7:                            # sparks that leave the flame
-		var u := fmod(s.t * 0.021 + Kit.noise(i + 5), 1.0)
-		var q := skull + Vector2((Kit.noise(i) - 0.5) * 40 - wind * 130 * u, -30 - 110 * u * size)
-		c.draw_circle(q, 3.4 * (1.0 - u) * minf(size + 0.3, 1.2), PALE if i % 2 == 0 else ORANGE)
-	if low and b.st == "winded":
-		var beat := 0.5 + 0.5 * sin(b.t * 0.3)
-		for i in 8:                        # the bridle shines: hit now
-			var d := Vector2.from_angle(i * TAU / 8.0 + b.t * 0.02)
-			c.draw_line(n + nd * 26.0 + d * (42 + 6 * beat), n + nd * 26.0 + d * (56 + 14 * beat), Color(PALE, 0.35 + 0.6 * beat), 5)
-
 ## Iron straps around a head that is not there.
 func _bridle(c: CanvasItem, n: Vector2, nd: Vector2, glow: float) -> void:
 	var side := nd.orthogonal()
@@ -757,31 +788,27 @@ func _bridle(c: CanvasItem, n: Vector2, nd: Vector2, glow: float) -> void:
 		c.draw_arc(q, 5, 0, TAU, 10, Kit.INK, 6)
 		c.draw_arc(q, 5, 0, TAU, 10, iron, 2.5)
 
-func _bridle_falls(c: CanvasItem, at: Vector2, throat: Vector2, nd: Vector2, face: float, t: float) -> void:
-	if t < 14.0:
-		return
-	var fall := Kit.ease_in(Kit.span(t, 28, 44))
-	var hop := 24.0 * Kit.swell(Kit.span(t, 44, 58)) + 8.0 * Kit.swell(Kit.span(t, 58, 66))
+## The collar is drawn on her until AWAY; behind one breath of smoke it is found on the stones, and the mule has a head.
+func _bridle_falls(c: CanvasItem, at: Vector2, face: float, t: float, mouth: Vector2) -> void:
 	var stay := Vector2(s.boss.x + _street(s.boss) * 104.0, s.boss.y)
-	var from := at + Vector2(throat.x * face, throat.y) if t < 28.0 else stay + Vector2(0, -74)
-	var q := from.lerp(stay + Vector2(0, -12), fall) - Vector2(0, hop)
-	if t > 28.0:
-		Kit.shadow(c, stay, 70, 80.0 * (1.0 - fall) + hop)
-	c.draw_set_transform(q, 0.9 * fall, Vector2(face, 1.0 - 0.35 * fall))
-	_bridle(c, Vector2.ZERO, nd, 1.0 - Kit.span(t, 60, 120))
-	c.draw_set_transform(Vector2.ZERO)
-	Kit.burst(c, q + Vector2(face * 24, -10), t - 26.0, 40, PALE, 3)
-	Kit.burst(c, stay, t - 44.0, 34, ORANGE, 9)
-	var mouth := at + Vector2(throat.x * face, throat.y)
-	for i in 26:                           # one breath of smoke
-		var age := t - 62.0 - Kit.noise(i) * 12.0
-		if age < 0.0 or age > 70.0:
+	if t >= AWAY:
+		Kit.shadow(c, stay, 70, 0.0)
+		c.draw_set_transform(stay + Vector2(0, -12), 0.9, Vector2(face, 0.65))
+		_bridle(c, Vector2.ZERO, Vector2.from_angle(-0.4), 1.0 - Kit.span(t, 60, 120))
+		c.draw_set_transform(Vector2.ZERO)
+		Kit.burst(c, stay, t - AWAY, 34, ORANGE, 9)
+	if t >= AWAY or mouth == Vector2.ZERO:    # where the drawn head lay when the smoke began
+		mouth = at + Vector2(130.0 * face, -125.0)
+	for i in 34:                           # one breath of smoke, thick enough to hide the change
+		var age := t - 58.0 - Kit.noise(i) * 12.0
+		if age < 0.0 or age > 74.0:
 			continue
-		var u := age / 70.0
+		var u := age / 74.0
 		var a := TAU * Kit.noise(i + 70)
-		var r := (14.0 + 26.0 * Kit.noise(i + 31)) * (0.5 + Kit.ease_out(u))
-		var pos := mouth + Vector2(cos(a) * 80 * Kit.ease_out(u) + 20 * face, sin(a) * 44 * Kit.ease_out(u) - 100 * u)
-		c.draw_circle(pos, r, Color(0.86, 0.80, 0.86, 0.75 * (1.0 - u)))
+		var r := (18.0 + 30.0 * Kit.noise(i + 31)) * (0.6 + Kit.ease_out(u))
+		var from := mouth.lerp(at + Vector2(10.0 * face, -80.0), Kit.noise(i + 3) * 0.9)
+		var pos := from + Vector2(cos(a) * 80 * Kit.ease_out(u) + 20 * face, sin(a) * 44 * Kit.ease_out(u) - 90 * u)
+		c.draw_circle(pos, r, Color(0.86, 0.80, 0.86, 0.85 * (1.0 - u * u)))
 
 ## What was under the curse: a calm mule.
 func _real_head(c: CanvasItem, n: Vector2, angle: float, t: float, white: bool) -> void:
@@ -798,9 +825,9 @@ func _real_head(c: CanvasItem, n: Vector2, angle: float, t: float, white: bool) 
 		var w := d.orthogonal()
 		Kit.shape(c, PackedVector2Array([root - w * 6, root + d * 24 - w * 10, root + d * 52, root + d * 24 + w * 9, root + w * 6]), coat if i == 0 else FAR, 3)
 		if i == 0:
-			c.draw_line(root + d * 8, root + d * 38, Color("d99a8c"), 6)
+			c.draw_line(root + d * 8, root + d * 38, Color("8a6f80"), 6)
 	_mass(c, [[n, poll, 16, 21], [poll, nose, 21, 13]], coat)
-	Kit.disc(c, nose, 13, Color("d9b6a4"), 0)
+	Kit.disc(c, nose, 13, Color("8c8ea6"), 0)
 	c.draw_circle(nose + look * 6 + side * 4, 2.6, Kit.INK)
 	c.draw_line(nose - look * 2 - side * 9, nose + look * 8 - side * 7, Kit.INK, 2.5)
 	var e := poll + look * 14 + side * 7
@@ -813,6 +840,7 @@ func _real_head(c: CanvasItem, n: Vector2, angle: float, t: float, white: bool) 
 		c.draw_line(e - look * 6, e + look * 6, Kit.INK, 2.5)
 	c.draw_line(poll + Vector2(-6, -18), poll + look * 10 + side * 17, FAR, 9)      # forelock
 
+## Before the breath the air and the embers go into her neck.
 func _blow_fire(c: CanvasItem, b: Dictionary, mouth: Vector2) -> void:
 	var t: float = b.t
 	if t < 40.0:
@@ -822,23 +850,7 @@ func _blow_fire(c: CanvasItem, b: Dictionary, mouth: Vector2) -> void:
 			var from := mouth + Vector2(cos(a), sin(a)) * 110.0 * (1.0 - u)
 			c.draw_line(from, from + (mouth - from) * 0.25, Color(ORANGE, u * Kit.span(t, 2, 12)), 4)
 		c.draw_circle(mouth, 13.0 * Kit.span(t, 8, 40) + 2.0 * sin(t), PALE)
-		return
-	if t > 86.0:
-		return
-	for layer in 3:
-		var col: Color = [RED, ORANGE, PALE][layer]
-		for i in 22:
-			var u := fmod(t * 0.052 + i / 22.0, 1.0)
-			var born := t - u / 0.052
-			if born < 39.0 or born > 74.0:
-				continue
-			var wide := (Kit.noise(i + 7) - 0.5) * 78.0 * u
-			var end := Vector2(b.x + b.dir * (330.0 - 30.0 * Kit.noise(i)), b.y - 44.0)
-			var q := mouth.lerp(end, u) + Vector2(0, wide - 26.0 * sin(u * PI))
-			var r: float = (9.0 + 30.0 * sin(minf(u * 1.25, 1.0) * PI * 0.62)) * (1.0 - Kit.ease_in(u)) * [1.0, 0.68, 0.36][layer]
-			if layer == 0:
-				c.draw_circle(q, r + 4, Color(EDGE, 0.85))
-			c.draw_circle(q, r, col)
+	# from tick 39 of the drawing the fire thrown along the lane is fx_breath, painted with the body
 
 func _ring(c: CanvasItem, b: Dictionary) -> void:
 	var age: float = b.t - 39.0
