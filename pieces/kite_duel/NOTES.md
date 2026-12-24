@@ -45,6 +45,22 @@ random buttons.
     the head.
 12. The moment to show a friend: 21.3 s, the line flashes white and red under the dive and the other kite falls loose.
 
+## The shared drawings (props_beach)
+
+- A kite whose line was cut is now the shared `kite_torn` (through `Kit.Art.put`), tinted to the colour of its owner,
+  with no code tail, because its tail is in the drawing: one torn kite that swings down like a leaf. The same drawing is
+  the kite caught on the winner's tail, the kite that lands on its owner's head (the code ends that hung over his face
+  are gone, they were a second tail) and the kite the dog runs away with (its dragged code tail is gone for the same reason).
+- The drawn tail turns over with a gust (the drawing is mirrored through a squash), so it still streams down the wind.
+- The kites in the sky stay the paper kites drawn by code, with their code tails. I tried `kite_blue` and `kite_red`
+  (they are still in the code: `FLYING_ART := true` shows them) and filmed both side by side: the drawn tail is short and
+  stiff, it turns with the kite but does not trail behind a dive, does not wave and does not stream half a second before
+  a gust. The code tail does all of that, and the gust warning is a rule the player reads, so the card's own condition
+  applies: the still tail looks dead, keep the kite with its tail.
+- Still by code: the lines, the snap, the glow of a dive (drawn round the paper of the drawing when `FLYING_ART` is on),
+  the "come and take it" ring, the bursts and the numbers.
+- The tint turns the bamboo of the torn kite into the colour of the paper too; the ink outline still shows the frame.
+
 ## Weak points
 
 - The film bot is soft: random button presses do about as well as it does, because a kite that stalls low near the roofs

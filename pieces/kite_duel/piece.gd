@@ -26,6 +26,14 @@ const REAR := 16          # ticks of warning before a dive
 const DIVE := 30
 const PAPER := [Color("14b8a2"), Color("ff7a2c")]
 const SIGN := [Color("ffe14d"), Color("fff4dc")]
+const FLYING_ART := false               # true: the shared kite_blue / kite_red in the sky instead of the paper kites
+const KITE_ART := ["kite_blue", "kite_red"]
+const KITE_CORNERS := [Vector2(-2, -23), Vector2(33, -1), Vector2(7, 39), Vector2(-30, 5)]   # its paper, round the cross
+const KITE_AT := Vector2(32.3, 43.4)   # puts the cross of the shared kite on the point of the kite
+const KITE_TURN := 0.148               # its spine leans a little in the drawing
+const TORN_AT := Vector2(29.0, 47.0)
+const TORN_TURN := 0.076
+const TORN_TINT := [Color(0.18, 1.11, 3.5), Color(2.3, 0.73, 0.96)]   # the green torn kite in the colours of its owner
 
 func info() -> Dictionary:
 	return {"kind": "bonus", "title": "Kite duel", "city": "rio", "seconds": 26}
@@ -473,8 +481,7 @@ func draw(c: CanvasItem) -> void:
 			c.draw_polyline(l, Kit.INK, 6.5)
 			c.draw_polyline(l, PAPER[p].lightened(0.45), 3.2)
 	for l: Dictionary in s.lost:
-		_tail_draw(c, l.tail, l.p, l.at + Vector2(0, 28).rotated(l.a))
-		_kite_draw(c, l.at, l.a, l.p, 0.96 if l.st != "caught" else lerpf(0.96, 0.5, Kit.ease_io(Kit.span(l.t, 6, 30))), 0.0)
+		_kite_draw(c, l.at, l.a, l.p, 0.96 if l.st != "caught" else lerpf(0.96, 0.5, Kit.ease_io(Kit.span(l.t, 6, 30))), 0.0, true)
 		if l.st == "fall" and l.t > 20:          # come and take it
 			var r: float = 44.0 + 5.0 * sin(l.t * 0.25)
 			for i in 6:
@@ -492,7 +499,8 @@ func draw(c: CanvasItem) -> void:
 			for i in 4:                            # the air it leaves behind
 				var o := v.orthogonal().normalized() * (i * 14 - 21)
 				c.draw_line(k.at + o - v * 3.0, k.at + o - v * (6.0 + 3.0 * Kit.noise(i + int(s.t / 3))), Color(1, 1, 1, 0.65), 3)
-		_tail_draw(c, k.tail, p, k.at + Vector2(0, 30).rotated(k.a))
+		if not FLYING_ART:
+			_tail_draw(c, k.tail, p, k.at + Vector2(0, 30).rotated(k.a))
 		var beat: float = 1.0 + 0.16 * Kit.swell(Kit.span(s.t, k.won, k.won + 14)) if k.won > 0 else 1.0
 		_kite_draw(c, k.at, k.a, p, beat, glow)
 	for q: Dictionary in s.pops:
@@ -692,12 +700,7 @@ func _person(c: CanvasItem, p: int) -> void:
 		c.draw_rect(Rect2(r + Vector2(-5, -5), Vector2(10, 10)), SIGN[p])
 	if k.hat > 0:                          # the kite worn as a hat, torn by the head
 		var head := at + Vector2(pose.head.x * dir, -pose.head.y).rotated(tilt)
-		_kite_draw(c, head + Vector2(0, -14), PI + 0.25 * dir + tilt * 2.0, p, 1.0, 0.0)
-		var ends := PackedVector2Array()
-		for i in 8:
-			ends.append(head + Vector2(-dir * (12 + i * 4), -30 + i * 13 + sin(s.t * 0.12 + i) * 3))
-		c.draw_polyline(ends, Kit.INK, 7)
-		c.draw_polyline(ends, SIGN[p], 4)
+		_kite_draw(c, head + Vector2(0, -14), PI + 0.25 * dir + tilt * 2.0, p, 1.0, 0.0, true)   # its tail is in the drawing
 		for i in 3:
 			var a: float = s.t * 0.11 + i * TAU / 3
 			var star := head + Vector2(cos(a) * 44, -34 + sin(a) * 10)
@@ -718,8 +721,26 @@ func _tail_draw(c: CanvasItem, tail: Array, p: int, root: Vector2) -> void:
 		c.draw_polyline(PackedVector2Array([pts[i] + n + hang, pts[i], pts[i] - n + hang]), Kit.INK, 7)
 		c.draw_polyline(PackedVector2Array([pts[i] + n + hang, pts[i], pts[i] - n + hang]), col, 4)
 
+## A kite in the sky: the paper kite drawn by code, with its code tail (see NOTES.md, "The shared drawings"), or, with
+## FLYING_ART, the shared kite_blue / kite_red, whose tail is in the drawing. A kite whose line was cut is always the
+## shared kite_torn, with no code tail: one torn kite.
+func _kite_draw(c: CanvasItem, at: Vector2, a: float, p: int, size: float, glow: float, torn := false) -> void:
+	if not torn and not FLYING_ART:
+		_paper_kite(c, at, a, p, size, glow)
+		return
+	var turn: float = TORN_TURN if torn else KITE_TURN
+	var side := cos(PI * clampf(-s.feel / 0.3, 0.0, 1.0))   # the drawn tail streams down the wind: it turns over with a gust
+	c.draw_set_transform_matrix(Transform2D(a, at) * Transform2D(0.0, Vector2(side * size, size), 0.0, Vector2.ZERO) * Transform2D(turn, Vector2.ZERO))
+	if glow > 0.0:               # the warning of a dive stays by code: a pale glow round the paper of the drawing
+		var big := PackedVector2Array()
+		for q: Vector2 in KITE_CORNERS:
+			big.append(q * (1.0 + 0.3 * glow))
+		c.draw_colored_polygon(big, Color("fff6b0", 0.9 * glow))
+	Kit.Art.put(c, "beach", "kite_torn" if torn else KITE_ART[p], TORN_AT if torn else KITE_AT, TORN_TINT[p] if torn else Color.WHITE)
+	c.draw_set_transform(Vector2.ZERO)
+
 ## Two papers over bamboo: player one's has six sides and a sun, player two's is a ray with a stripe and two eyes.
-func _kite_draw(c: CanvasItem, at: Vector2, a: float, p: int, size: float, glow: float) -> void:
+func _paper_kite(c: CanvasItem, at: Vector2, a: float, p: int, size: float, glow: float) -> void:
 	c.draw_set_transform(at, a, Vector2(size, size))
 	var col: Color = PAPER[p]
 	var out: PackedVector2Array
@@ -760,8 +781,6 @@ func _dog_draw(c: CanvasItem) -> void:
 	var at := Vector2(d.x, 466 - absf(sin(run * 0.5)) * 13)
 	if d.x > 300 and d.x < 680:
 		Kit.shadow(c, Vector2(d.x, 468), 84, 466 - at.y)
-	if d.bite:
-		_tail_draw(c, d.lag, d.p, Vector2(d.x + d.dir * 40, ROOFS + 20))
 	c.draw_set_transform(at, sin(run * 0.5) * 0.12 * d.dir, Vector2(d.dir, 1))
 	for i in 4:
 		var hipx := -26.0 if i < 2 else 22.0
@@ -776,7 +795,7 @@ func _dog_draw(c: CanvasItem) -> void:
 	Kit.shape(c, PackedVector2Array([Vector2(28, -62), Vector2(38, -65), Vector2(24 - 5 * sin(run), -46)]), fur.darkened(0.35), 2.5)
 	c.draw_set_transform(Vector2.ZERO)
 	if d.bite:
-		_kite_draw(c, at + Vector2(d.dir * 66, -36), 1.2 * d.dir + sin(run) * 0.2, d.p, 0.95, 0.0)
+		_kite_draw(c, at + Vector2(d.dir * 66, -36), 1.2 * d.dir + sin(run) * 0.2, d.p, 0.95, 0.0, true)
 
 func make_sounds() -> Dictionary:
 	return {
