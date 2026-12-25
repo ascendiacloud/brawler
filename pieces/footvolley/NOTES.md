@@ -33,9 +33,20 @@ rival plays the same and wins about half.
 8. Silhouettes: ball, net, palms and dog read; the fighters are the kit's.
 9. City: it plays on the kit's Fortaleza sea front; what the piece adds is the sand court, green coconuts as the score
    and the caramel street dog, in the sunset colours of the background.
-10. No plain shapes: the ball has panels and spins, the coconuts have their caps. The court lines are plain lines.
+10. No plain shapes: the ball (shared drawing) spins, the coconuts are the shared drawing. The court lines are plain lines.
 11. The end is bigger than the beginning: golden balls from 19 s, the last point speeds up, confetti and a juggling winner.
 12. The moment to show a friend: 7.0 s, the late dive that ends face down in the sand with the golden ball beside it.
+
+## Shared drawings
+
+From `art/props/beach/`, through `Kit.Art.put`; only the drawing changed, no rule, time or size:
+
+- `ball`: the ball in play and the one the winner juggles (`_ball`). It keeps the spin, the flattening of each touch along its
+  way, the trail, the glow and the shadow drawn by code. There is no golden ball drawing: the golden ball is the same drawing
+  tinted gold.
+- `coconut`: the coconuts of the score behind the court (`_nuts`). They used to have a stem in the colour of the player; the
+  drawing has its own stem, so a small ribbon in that colour is tied on it by code.
+- The net stays by code.
 
 ## Weak points
 

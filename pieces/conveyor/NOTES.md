@@ -13,7 +13,27 @@ Points: 100 a crate, 50 a whole sack, 200 a full pallet, 500 for ten clean in a 
 each time one of its crates bursts, plus 50 for every second left. A torn sack costs 50.
 
 `bash kit.sh check conveyor`: GREEN. The bot scores 2940; standing still scores 450 (the whole sacks still arrive).
-Frame time about 0.7 ms alone and 1.1 ms for two.
+Frame time in check: 0.99 ms alone and 1.25 ms for two with the shared drawings (1.20 ms for two before, same machine).
+
+## Shared drawings (props_harbour)
+
+Used through `Kit.Art`, from `art/props/harbour/`: `crate_target` (whole crate), `crate_split` (a strap crate after one
+punch, and the giant load once it cracks), `coffee_sack` (on the belt and in the pile), `coffee_sack_torn`, `belt`,
+`spreader` (only the part that holds the pallet), `plank_1`, `plank_2`, `plank_3`.
+
+Stayed code, because it tells the player something or moves:
+- the rubber of the belt and its seams that ride along, and the bolts that turn on the rollers (the drawing stands still);
+- the red target painted back over `crate_split`, at the same place as on `crate_target`, so a cracked crate still says
+  "break it"; the steel straps; the extra cracks that count the hits on the giant load;
+- the white flash of a hit (now a bright tint of the drawing, so the red target shows through it);
+- the sag and lean of a sack on the rollers (a squash and a skew of the drawing), the squash of a sack that lands,
+  the flattening of a torn sack, the red bits of target on the flying planks, every shadow, bean, straw and dust;
+- the pallet, the slings and the cable of the crane, the sheds and their lamps, the forklift, the cup.
+- The green bean stencil of the old sacks is gone: the drawing has none, and it told the player nothing that the
+  sack shape does not.
+- The belt drawing is 290 wide; it is scaled to 302 so that it fills the visible belt from the shed to the pallet.
+- In the film the bot kicks the strap crates, so the split crate with its painted target shows on the giant load only;
+  on the belt it shows when a strap crate takes one punch.
 
 ## Against BAR.md, honestly (seconds from the two-player film)
 

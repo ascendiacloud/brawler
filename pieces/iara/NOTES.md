@@ -3,21 +3,49 @@
 Made by Claude (AI).
 
 A river siren fighting from a moving pool. Attacks: tail slap, water needles, wave, song, whirlpool, and two waves at once
-in phase 3. Weakness: hit her while she sings; the song breaks, she sits stranded and takes double.
-`bash kit.sh check iara`: GREEN, the bot wins 75 % with one and with two players.
+in phase 3. Weakness: hit her while she sings; the song breaks, she is thrown out of her pool and takes double.
+`bash kit.sh check iara`: GREEN, the bot wins 18 of 24 with one and with two players, the same as before the drawings.
 
-## Against BAR.md, honestly
+## The shared drawings (card boss_art_iara)
 
-- Good: each attack shows in her body first; hair and tail trail late; dive and rise are one motion; the end is a shell.
-- Weak: the bot interrupts the song early, so the rings are seldom seen in the film. The golden beat that invites the hit is small.
-- Weak: the wave is a narrow crest with little thickness. The needles are thin against the pink sky.
-- Weak: fighters standing at the pool hide much of her.
-- No hit stop: a hit flashes and she leans away, but nothing freezes.
-- The defeat was checked in a separate film with her life lowered, because the bot loses the filmed fight.
+Her body, the running wave and the flying needles are now the frame-by-frame drawings of `art/bosses/iara`, through
+`Kit.Art.boss`. The code-drawn body is gone. No rule moved: `moves()`, strike times, life, weakness, states, places and
+the bot are as they were. `_art()` in `piece.gd` says which drawing and which tick each state shows:
 
-## Next
+- idle: `idle`, or `glide` while the pool is travelling after a hero (the same sum as `boss_tick`, only read).
+- tail `_beat(t, 46, 34)`, wave and tide `_beat(t, 42, 46)`, song `t + 1` (the arm goes out and the mouth opens on the
+  first dangerous ring).
+- needles: `wave` with the blow on 34; after it the rest of the drawing fills the ticks left, so she ends in idle.
+- whirl: the spear is in the floor on 46, the first whirlpool tick; the rest is played 1.5 times faster for the same reason.
+- stranded: `fall` up to 35, then `stranded` from its tick 20. dive `t * 38 / 30`, rise straight, phase `hurt` then idle,
+  defeat `fall`, intro `rise` when she jumps out of the new pool.
+- `fx_wave` for each running wave, its crest turned to where it goes, growing at the end of the street while it warns.
+- `fx_needle` turned to where each needle flies, at the height of the thrust spear. Three small ones grow over the raised
+  spear during the warning, so needles and wave do not look the same before the blow.
 
-A wider curling wave, a louder golden aura while she sings, hit stop, and a pool that keeps the fighters a step further out.
+She stands in the water: the pool is drawn first, then her 8 px deep, then the front half of the pool (`_lip`) over her
+tail, which also hides the cut of `dive` and `rise`. The lip fades as she is thrown onto the sand. The hit flash is the
+tint `Color(3, 3, 3)`. Still by code: pool, lip and foam, song rings and the golden beat on her chest, whirlpool,
+drops, the stars over her head while stranded (placed from her face in the frames), the defeat foam and the shell.
+
+## Weak points, honestly
+
+- Not played by hand, only by the bot in the films and the check.
+- From stranded to dive there is a jump: she sits on the sand, then the dive drawing starts upright in the pool.
+  A `get_up` that ends in the pool would fix it; the card asked for `stranded` until the dive, so it stays.
+- The end of `rise` and the start of `idle` are different poses: a small pop.
+- In the leap of `rise` and the lunges of `wave` and `tail` her tail leaves the water and lies on the sand beyond the pool.
+  It reads as a leap or a slap, but the pool is smaller than her drawing.
+- The drawn tail of the slap reaches about 280 px, a little past the red area (250 wide, centred 90 px in front).
+- The drawn wave is about 150 px wide, wider than its danger (84).
+- The hit flash is a pale wash on these drawings, not pure white.
+- The bot often breaks the song before the rings start, so the golden beat is seldom seen for long in the films.
+- The defeat foam sits where the drawn fall leaves her body (70 px behind the point), placed by eye.
+- She turns from one side to the other in one frame (Iara has no turning state, and none was added).
+
+## Missing in the art
+
+Nothing needed was missing. There is no drawing for the phase shout (hair flaring, arms up): `hurt` then `idle` is used.
 
 ## Poses for the artist
 

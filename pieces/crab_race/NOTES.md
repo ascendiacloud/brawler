@@ -53,3 +53,17 @@ piece (same body, a human rhythm that is sometimes too eager), with its points i
 
 A closer camera or smaller crabs so two lanes really fit, a bigger burst of sand and a hit stop on the gull's snap, and a few
 kinds of shell.
+
+## Shared drawings (props_beach)
+
+- `_shell`: the shells on the sand are now `shell` from `art/props/beach`, at its own size, still popping in, hopping and rocking
+  with the transform. The glow ring that calls the crabs to them stays by code.
+- `_gull`: while it stands on the sand in front of the crab, the gull is now `gull` from `art/props/beach`, turned with a negative
+  x scale to look at the crab, at 1.25 of its size; its angry pecks are a small lunge forward. Flying in and flying away there is
+  no drawing, so that gull stays by code, in the colours of the drawing.
+- `_crab` stays by code. I tried `crab_red` and `crab_blue` (one front drawing with the saddle), with a hop and a rock to the
+  side of the tapped claw on every beat and the ring on the claw to tap. The rhythm read much less clearly: the drawn claws
+  cannot go up, so the claw that is up (the button to press) was lost and only the ring was left; with the legs fixed the crab
+  slid like a sticker even with the hop; the rider sat over the face of the drawing; and the loser's crab could not hold its
+  rider up by the shorts. So the crab, its eight legs, its claws and its eyes stay by code.
+- Check after the change: GREEN, the bot scores 317 (317 before), frame time about 1.0 to 1.3 ms.
