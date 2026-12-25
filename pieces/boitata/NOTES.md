@@ -42,6 +42,13 @@ Defeat: the fire goes out from the tail to the head and every joint leaves firef
 - I looked at three two player films (one with the life lowered to see the defeat early; the final film shows the heroes winning);
   I did not film one player alone and did not play it with a keyboard.
 
+## Repairs (round 2): the long absence
+
+- The head now counts while it runs out for the sweep and while it crosses as a wall, whenever it is in reach (at half
+  damage, as anywhere outside the stun); only the roar of a new phase still refuses blows (`boss_hurt`). Proof, by a script kept outside the repository (48 bot fights, 1 and 2 players):
+  the longest time in which no blow can count (refused, out of the picture or flown up) is 65 ticks, 1.1 s, the roar of a phase
+  (before: 299 ticks, 5.0 s, during the sweep). The head is out of reach for at most 57 ticks (0.95 s), while it runs outside the picture.
+
 ## Next
 
 Joints that overlap with shared outlines instead of capsule ends, a body that keeps its spacing when the head stops,

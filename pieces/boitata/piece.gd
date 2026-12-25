@@ -336,7 +336,7 @@ func _choose(h: Dictionary) -> void:
 			play("roar")
 
 func boss_hurt(_kind: String, damage: int, _hero: Dictionary) -> int:
-	if s.boss.st in ["phase", "out", "sweep"]:
+	if s.boss.st == "phase":           # in the sweep the head counts while it is in reach: no long wait
 		return 0
 	s.hit_at = s.t
 	s.stop = 3                     # the head stops for 3 ticks; on the floor it is already still, and the stun keeps its length
