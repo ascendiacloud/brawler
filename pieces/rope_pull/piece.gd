@@ -39,6 +39,7 @@ const SEAT := [Vector2(-62, 17), Vector2(-94, 50), Vector2(-100, 80), Vector2(-3
 const FLY := [Vector2(0, 86), Vector2(10, 130), Vector2(16, 160), Vector2(62, 172), Vector2(-40, 160), Vector2(26, 34), Vector2(-46, 26)]
 const SOAKED := [Vector2(0, 86), Vector2(0, 132), Vector2(3, 161), Vector2(38, 96), Vector2(-36, 98), Vector2(14, 7), Vector2(-14, 7)]
 const SALUTE := [Vector2(0, 86), Vector2(0, 132), Vector2(3, 161), Vector2(27, 186), Vector2(-36, 92), Vector2(14, 7), Vector2(-14, 7)]
+const LAUGH := [Vector2(-8, 80), Vector2(14, 114), Vector2(30, 132), Vector2(26, 58), Vector2(8, 54), Vector2(24, 7), Vector2(-24, 7)]   # bent over, hands on the knees
 const CHEER := [Vector2(-2, 90), Vector2(0, 138), Vector2(4, 168), Vector2(36, 200), Vector2(-34, 198), Vector2(18, 7), Vector2(-20, 7)]
 
 func info() -> Dictionary:
@@ -58,7 +59,7 @@ func start() -> void:
 	s.rival = 0
 	s.loser = -1
 	s.spot = TUB
-	s.keen = 0         # who heaved well last: decides a dead heat
+	s.keen = -1        # who heaved well last in this pull: decides a dead heat (-1: nobody heaved)
 	s.hold = 0
 	s.shake = 0
 	s.wave = 0.0
@@ -98,6 +99,8 @@ func tick(inputs: Array) -> void:
 			_phase("pull")
 	elif s.ph == "pull":
 		_pull(play_now)
+	elif s.ph == "laugh" or s.loser < 0:
+		_laugh()
 	else:
 		_dive()
 	_rope()
@@ -200,8 +203,11 @@ func _pull(buttons: Array) -> void:
 			_dust(m.x - way * 50.0, -way, 5)
 	s.g = clampf(s.g, -0.95, 0.95)
 	if last and off >= 10:
+		if absf(s.g) < 0.015 and s.keen < 0 and (s.round < 2 or s.wins[0] == s.wins[1]):   # nobody pulled: nobody wins, both laugh
+			_phase("end" if s.round == 2 else "laugh")
+			return
 		if absf(s.g) < 0.015:
-			s.loser = 1 - s.keen
+			s.loser = 1 - s.keen if s.keen >= 0 else (0 if s.wins[0] < s.wins[1] else 1)
 		else:
 			s.loser = 1 if s.g < 0.0 else 0
 		var w: int = 1 - s.loser
@@ -211,7 +217,25 @@ func _pull(buttons: Array) -> void:
 		_state(s.men[s.loser], "slip")
 		play("heave" if w == 0 else "heave2")
 		play("snap")
-		_phase("end" if s.wins[w] == 2 else "fall")
+		_phase("end" if s.wins[w] == 2 or s.round == 2 else "fall")
+
+## Nobody pulled in this pull: no winner, both laugh at it, then the next pull (or, after the third, the end).
+func _laugh() -> void:
+	if s.pt == 1:
+		play("laugh")
+		for m in s.men:
+			_state(m, "laugh")
+	if s.ph == "end" or s.pt < 110:
+		return
+	s.round += 1
+	s.g = 0.0
+	s.keen = -1
+	for m in s.men:
+		m.slack = 0
+		m.rest = 0
+		m.done = 0
+		_state(m, "hold")
+	_phase("ready")
 
 func _trick(m: Dictionary, sly: Dictionary, way: float) -> void:
 	s.g -= way * 0.2
@@ -302,6 +326,7 @@ func _dive() -> void:
 	if t >= FALL:
 		s.round += 1
 		s.loser = -1
+		s.keen = -1
 		s.g = 0.0
 		for one in s.men:
 			one.slack = 0
@@ -357,6 +382,9 @@ func _move(m: Dictionary) -> void:
 		"cheer":
 			goal = CHEER
 			m.z = 34.0 * absf(sin(m.t * 0.125))
+		"laugh":
+			goal = LAUGH
+			m.z = 5.0 * absf(sin(m.t * 0.42))
 	if m.st == "hold" and s.ph != "fall":
 		m.z = 0.0
 	if s.ph == "end" and m.st in ["slip", "hold"] and s.pt < DIVE:
@@ -685,7 +713,7 @@ func _face(c: CanvasItem, m: Dictionary, head: Vector2) -> void:
 		c.draw_circle(head + Vector2(x + 1, 0), 2.0, Kit.INK)
 	if m.st in ["fly", "seat"]:
 		c.draw_circle(head + Vector2(8, 10), 5, Kit.INK)
-	elif m.st in ["cheer", "loose", "salute"]:
+	elif m.st in ["cheer", "loose", "salute", "laugh"]:
 		c.draw_arc(head + Vector2(7, 5), 6, 0.1, PI - 0.1, 8, Kit.INK, 3)
 	else:
 		c.draw_line(head + Vector2(3, 9), head + Vector2(12, 9), Kit.INK, 2.5)
@@ -736,4 +764,5 @@ func make_sounds() -> Dictionary:
 		"splash": Synth.after(Synth.mix([Synth.hiss(0.75, 0.8, 0.55), Synth.tone(150, 38, 0.35, 0.7)]), Synth.mix([Synth.hiss(0.4, 0.3, 0.2), Synth.tone(240, 520, 0.12, 0.25)]), 0.2),
 		"clonk": Synth.mix([Synth.tone(520, 500, 0.5, 0.4, "triangle"), Synth.tone(1387, 1370, 0.35, 0.22), Synth.hiss(0.02, 0.4, 0.1)]),
 		"cheer": Synth.after(hum, hum, 0.28),
+		"laugh": Synth.after(Synth.after(Synth.tone(330, 290, 0.1, 0.3, "triangle"), Synth.tone(300, 262, 0.1, 0.3, "triangle"), 0.16), Synth.tone(270, 230, 0.14, 0.3, "triangle"), 0.32),
 	}
