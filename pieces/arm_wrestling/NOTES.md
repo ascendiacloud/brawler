@@ -67,3 +67,7 @@ workers that leans with the arm.
 - `barrel_broken` is not used: it is a heap of staves, and the ending has the staves flying apart and the loser sitting where the
   barrel was. A heap there would cover the loser and change the moment.
 - Check after the change: GREEN, the bot scores 1800 (1800 before), frame time about 0.5 ms.
+
+## Repairs (nice to have)
+
+- Equal and both resting, player 1 always won (`piece.gd` 187): with equal breath the first nudge of the tired lean now goes to a side drawn with `rand_int`; unequal breath decides as before. Proof, 20 matches of two idle players: rounds won 60 and 0 before (3-0 in all 20), 39 and 21 now (3-0: 7, 2-1: 6, 1-2: 6, 0-3: 1); over 200 matches 312 and 288.

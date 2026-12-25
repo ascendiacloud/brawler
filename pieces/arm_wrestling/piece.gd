@@ -187,7 +187,9 @@ func _fight(keys: Array) -> void:
 	s.lean += s.vel
 	if tired > 60.0:
 		if absf(s.lean) < 0.02:
-			s.lean += 0.02 if s.men[0].wind >= s.men[1].wind else -0.02
+			var a: float = s.men[0].wind
+			var b: float = s.men[1].wind
+			s.lean += 0.02 if a > b or a == b and rand_int(0, 1) == 0 else -0.02   # equal breath: chance decides
 		s.lean += signf(s.lean) * (tired - 60.0) * 0.0005
 	s.tilt = lerpf(s.tilt, s.vel * 2.2 + s.lean * 0.035, 0.25)
 	if s.lean > 0.62:
