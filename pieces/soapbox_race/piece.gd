@@ -28,7 +28,7 @@ func start() -> void:
 	for i in 2:
 		s.carts.append({"d": 0.0, "lane": 0 if i == 0 else 2, "y": LANES[0 if i == 0 else 2], "v": 6.0, "z": 0.0, "hop": 0, "vz": 0.0,
 			"spin": 0, "safe": 0, "hold": 0, "flash": 0, "gone": 0, "loose": 0, "tuck": 0.0, "lean": 0.0, "sq": 0.0, "nod": 0.0,
-			"stand": 0.0, "last": 0, "brake": false, "place": 0, "stop": 0.0, "steer": 0, "end": 0, "off": -1, "paid": false})
+			"stand": 0.0, "last": 0, "brake": false, "place": 0, "stop": 0.0, "steer": 0, "end": 0, "off": -1, "paid": false, "queue": 0})
 	s.cam = -330.0
 	s.rival = 0
 	s.things = []   # what lies on the street
@@ -172,12 +172,14 @@ func _drive(i: int, input: int) -> void:
 		c.v = maxf(c.v - (0.16 if c.brake else 0.05), goal)
 	c.d = maxf(c.d + c.v, o.d - 330.0)
 	# steering: a crouched driver sees little and turns late
+	var turn := -1 if pressed & Kit.UP else 1 if pressed & Kit.DOWN else 0
+	if busy:
+		c.queue = 0
+	elif turn != 0 and c.steer > 0:   # pressed during a change of lane: kept until the cart is free
+		c.queue = turn
 	if not busy and c.steer == 0 and (s.line < 0.0 or s.line > c.d + 420.0):
-		var to: int = c.lane
-		if pressed & Kit.UP:
-			to -= 1
-		elif pressed & Kit.DOWN:
-			to += 1
+		var to: int = c.lane + (turn if turn != 0 else int(c.queue))
+		c.queue = 0
 		if to != c.lane and to >= 0 and to <= 2:
 			c.lane = to
 			c.steer = 9

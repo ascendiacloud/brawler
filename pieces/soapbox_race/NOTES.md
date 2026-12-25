@@ -35,3 +35,7 @@ Two choices about the card:
 ## Next
 
 Different people in the crowd, a second kind of house, a dog that runs beside the carts, and a street that bends before the lake.
+
+## Repairs (nice to have)
+
+- A second change of lane pressed during the first is kept (`piece.gd` 174 to 186, with `queue` in `start()`): a press of UP or DOWN while the cart is still turning is remembered and done on the first tick the cart is free; a spin forgets it. Proof, script outside the repository, DOWN pressed twice from the top lane, the second press 2, 4, 6 or 8 ticks after the first, 10 seeds each: before, the cart ended in the middle lane 40 of 40 times; after, in the bottom lane 38 of 40. The 2 left are one seed where the second press fell in the freeze of a hit, when the piece reads no buttons at all (as before).
