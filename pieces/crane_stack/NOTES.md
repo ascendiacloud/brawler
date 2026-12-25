@@ -26,6 +26,23 @@ in `s.rival`.
 `bash kit.sh check crane_stack`: GREEN. Frame time 0.9 to 1.5 ms here (95 of 100 frames, over several runs), on a busy machine where the
 example bonus takes 0.3 to 0.7 ms. In the film one bot reaches 12 containers before its tower folds under the pelican, the other ends with 14.
 
+## Shared drawings (props_harbour)
+
+- `container_red` and `container_blue` (`_box`): the red and the blue containers are the shared drawings, squeezed to the
+  same 92 x 27 (plus the 1 px outline) as the boxes made by code, so no box changes size or place. Beside the other four
+  colours they read as the same family, a little rustier, so I kept them. Orange, green, purple, cream and the golden
+  ones stay by code (there is no drawing in those colours), and so do the gold shine, the twist locks that light up
+  green, the white flash of a landing, the winner's light and the squash.
+- `spreader` (`_jib`): the drawing is the whole hanging part, rope, hook block, hook and beam, and a picture cannot be cut,
+  so it hangs whole: 52 px wide and 15 % lower than drawn, because the ropes of this crane are short (30 to 54 px from
+  the trolley to the roof of the container). Its claws rest on the container; the two ropes of the trolley meet its own
+  rope. It is smaller than the old bar (80 px).
+- `pelican` (`_pelican`): sitting it is the drawing, at 1.1 times its size, with the same squash when it lands. Flying
+  there is no drawing, so the code bird was redrawn in the drawing's colours (cream body, brown wings with dark fingers,
+  orange bill and pouch, yellow eye, brown tail) and at the same size, so it does not change into another bird.
+- The drawing of the sitting pelican says less than the old code one: it no longer turns its head or opens its bill
+  while it sits. The flying one still opens its bill.
+
 ## Against BAR.md, honestly
 
 1. Readable: yes. At 0 s both containers already swing over their quay stack and the red button on each desk blinks
@@ -76,3 +93,10 @@ example bonus takes 0.3 to 0.7 ms. In the film one bot reaches 12 containers bef
 
 A second, bigger dust cloud on a fold, ropes that sway behind the hook, a drawn desk with levers, a short drum roll in
 the last five seconds, and a tighter camera that follows the higher roof instead of fitting both towers.
+
+## Repairs (round 2)
+
+- The freeze of a drop no longer skips the wind (`piece.gd` 92 to 95): during the hold the clock waits too (`s.t -= 1`).
+  Proof, a freeze beginning 1 to 8 ticks before each of the three winds (6, 13, 20 s), 24 runs, whistle and choice of its
+  side (they are in the same `if`) counted: with a 9-tick freeze, lost in 24 of 24 before, 0 of 24 after; with the piece's own
+  4-tick freeze, lost in 9 of 24 before (offsets 1 to 3 of each wind), 0 of 24 after. `check` GREEN, it lasts 30.1 s.

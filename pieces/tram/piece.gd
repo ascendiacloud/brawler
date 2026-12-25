@@ -14,8 +14,9 @@ const RAIL_FAR := 402.0
 const RAIL_NEAR := 436.0
 const OUT_FAR := 382.0      # a thing beyond these rows is off the line
 const OUT_NEAR := 460.0
-const TREMORS := [470, 950]   # latest tick of each tremor
-const EARLIEST := [240, 620]  # a tremor comes 45 ticks after the rails are clear, but not before these
+const TREMORS := [470, 950, 960]   # latest tick of each tremor
+const EARLIEST := [240, 620, 0]  # a tremor comes 45 ticks after the rails are clear, but not before these
+const EXTRA_BEFORE := 960   # a line cleared before 16 s brings one more, light, wave for the fast ones
 const LATEST := 25 * 60
 const GONE := 165           # from the arrival of the tram to the end
 const TRAM_LONG := 640.0
@@ -45,18 +46,21 @@ func start() -> void:
 	s.bell = 0
 	s.ends = 0
 	s.next = TREMORS.duplicate()   # tick of each tremor, brought forward when the line is clear
+	s.extra = false   # the light wave of the fast ones has been called
 	var first := [["barrel", 610.0], ["tyre", 200.0], ["cart", 400.0], ["barrel", 790.0]]
 	var second := [["sofa", 560.0], ["barrel", 250.0], ["fridge", 760.0]]
 	var third := [["piano", 470.0], ["tyre", 700.0], ["barrel", 190.0]]
+	var fourth := [["barrel", 345.0], ["tyre", 640.0]]   # waits on the pavement; it only comes for the fast ones
 	if s.players == 2:
 		first.append_array([["tyre", 505.0], ["barrel", 90.0]])
 		second.append_array([["tyre", 880.0], ["sofa", 130.0]])
 		third.append_array([["fridge", 860.0], ["barrel", 325.0]])
+		fourth.append_array([["tyre", 915.0], ["barrel", 55.0]])
 	var n := 0
-	for wave in [first, second, third]:
+	for wave in [first, second, third, fourth]:
 		for q in wave:
 			n += 1
-			var w: int = [first, second, third].find(wave)
+			var w: int = [first, second, third, fourth].find(wave)
 			s.junk.append({"id": n, "kind": q[0], "x": q[1] + rand_float(-14, 14), "y": 419.0 + rand_float(-7, 7) if w == 0 else 366.0 + rand_float(-3, 3), "z": 0.0,
 				"vx": 0.0, "vy": 0.0, "vz": 0.0, "roll": 0.0, "wob": 0.0, "vw": 0.0, "squash": 0.0, "hit": 0, "wave": w, "st": "rail" if w == 0 else "wait",
 				"by": -1, "full": 9, "t": 0, "bowled": false, "lie": 0.0, "note": 0})
@@ -75,7 +79,7 @@ func tick(inputs: Array) -> void:
 	s.shake *= 0.88
 	if s.hold > 0:
 		s.hold -= 1
-		s.arrive += 1   # stillness never costs time
+		s.t -= 1   # the clock waits too: stillness never costs time, and no tremor is skipped
 		return
 	_noise()
 	var togo: int = int(s.arrive) - int(s.t)
@@ -107,7 +111,7 @@ func _noise() -> void:
 # ---------------------------------------------------------------- things
 
 func _waves() -> void:
-	for w in 2:
+	for w in 3:
 		if s.t < int(s.next[w]):
 			var done := true
 			for j in s.junk:
@@ -115,6 +119,10 @@ func _waves() -> void:
 					done = false
 			if done:
 				s.next[w] = clampi(s.t + 45, EARLIEST[w], int(s.next[w]))
+				if w == 2 and s.t < EXTRA_BEFORE:
+					s.extra = true
+		if w == 2 and not s.extra:
+			continue
 		var from: int = s.next[w]
 		if s.t == from:
 			play("tremor")
@@ -131,7 +139,7 @@ func _waves() -> void:
 	if not s.sure:
 		var left := 0
 		for j in s.junk:
-			left += int(j.st != "safe")
+			left += int(j.st != "safe" and (j.wave < 3 or s.extra))
 		if left == 0:
 			s.sure = true
 			var spare: int = maxi(int(s.arrive) - int(s.t) - 100, 0)

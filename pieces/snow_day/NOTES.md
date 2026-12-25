@@ -73,3 +73,26 @@ side (12 to 17 in the film); alone, over six seeds the bot player won four, the 
 
 A real throwing pose instead of the kit's punch, a short slide when someone is hit in the face, the bench boards as
 drawn planks with snow on each, and a bot that sometimes charges a full ball on purpose.
+
+## The shared drawings (props_south)
+
+- Every ball is `snowball`, turned and sized to the old ball. A thin dark ring behind it keeps it apart from the white
+  ground; the white trail of a thrown ball stays by code.
+- The covers are `snowman` and `bench_snow`, at the height the rule reads (128 and 86 px), then squashed to the low height
+  after two blows (74 and 48 px), with one crack drawn by code for every blow taken and a white flash on the hit. The drawing
+  cannot lose its head or its back, so the squash and the cracks say how much is left; the fallen head of the snowman stays
+  by code beside it. A cover that is gone is `snow_burst`, with the plank or the carrot by code.
+- The giant ball is `snowball_big`, turned as it rolls and squashed as it settles; the twigs and dents it picked up stay by
+  code on top, so the turning still reads.
+- Rules untouched: the bot scores 17, as before the change.
+## Repairs (nice to have)
+
+- Start closer (`piece.gd` 50 to 53): the two now start 500 px apart, under `FAR` (520), so a ball thrown from where you stand is never worth 3. Proof, 40 matches with a script outside the repository: two players who never walk and only throw, first hit worth 3 in 58 of 80 before, 0 of 80 after (all hits worth 3: 96 % before, 62 % after; the rest comes from being pushed back by each hit). Two bots: 13.7 % before, 13.9 % after.
+## Repairs (round 2)
+
+- The freeze of a blow no longer skips an event (`piece.gd` 65 to 68): during the hit-stop the clock of the stage waits too
+  (`s.t -= 1`). A freeze begun on each of the 8 ticks before the event, one run each (1 and 2 players, seeds 1 and 7):
+  the sound of the avalanche (tick 1320) and both turned to it half a second later now happen in 8 of 8, and so does the
+  tada when the giant ball settles (tick 1530); before, with a freeze long enough to cover the event they failed in 8 of 8,
+  with the freeze of a blow (4 ticks) in 3 of 8. The stage now lasts 30.2 s with one player and 30.5 s with two in `check`.
+  Measured with a probe kept outside the repository.

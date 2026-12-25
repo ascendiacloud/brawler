@@ -53,7 +53,7 @@ func start() -> void:
 	s.low = [0.0, 0.0]     # how far the left and the right end have come down
 	s.low_v = [0.0, 0.0]
 	s.rock = 0.0
-	s.bird = {"st": "up", "t": 0, "z": 172.0, "vz": 0.0, "hp": 9 if s.players == 1 else 14, "full": 9 if s.players == 1 else 14, "spot": 1, "hit": 0, "push": 0.0, "wing": -1, "cling": 0}
+	s.bird = {"st": "up", "t": 0, "z": 172.0, "vz": 0.0, "hp": 9 if s.players == 1 else 14, "full": 9 if s.players == 1 else 14, "spot": 1, "hit": 0, "push": 0.0, "wing": -1, "tried": -1, "cling": 0}
 	s.over = -1
 	s.heroes[0].x = 130.0
 	s.heroes[0].y = 430.0
@@ -264,13 +264,16 @@ func _bird() -> void:
 				b.t = 0
 				s.shake = 16
 				s.hold = 4
+				b.tried = int(s.bar)     # the wings wait for the next fourth drum
 				play("crash")
 				for x in [-170.0, -60.0, 60.0, 170.0]:
 					_burst_paper(MID + x, 40.0, 11, 8.0)
 		return
 	# every fourth drum the wings
-	if b.wing < 0 and s.beat == 0 and int(s.bar) % 4 == 0:
-		b.wing = 0
+	# the drums never wait, so a freeze can cover the drum itself: compare the number of the drum, not s.beat == 0
+	if b.wing < 0 and int(s.bar) != int(b.tried) and int(s.bar) % 4 == 0:
+		b.tried = int(s.bar)
+		b.wing = int(s.beat)     # a late start catches up, so the beat of the wings stays on the drums
 		play("squawk")
 	elif b.wing >= 0:
 		b.wing += 1
@@ -425,7 +428,7 @@ func draw(c: CanvasItem) -> void:
 		var fade := 1.0 - Kit.span(o.t, 84, 100)
 		Kit.shadow(c, Vector2(o.x, LINE + 18), 60 * fade, o.z)
 		if fade > 0.3:
-			_piece(c, o.kind, o.slot, Vector2(o.x, LINE + 14 - o.z), o.a, fade, false, 0.0, 0.05 * float(o.get("sq", 0)))
+			_piece(c, o.kind, o.slot, Vector2(o.x, LINE + 14 - o.z), o.a, fade, false, 0.0, 0.05 * float(o.get("sq", 0)), true)
 	_rings(c)
 	var order: Array = s.heroes.duplicate()
 	order.sort_custom(func(a, b): return a.y < b.y)
@@ -502,10 +505,8 @@ func _float(c: CanvasItem, jolt: Vector2) -> void:
 			_piece(c, "wheel", p.slot, Vector2(x0 + p.x + p.push * 0.3, LINE + 12 - 27), p.push * 0.03 + s.rock * 0.03, 1.0, p.hit > 3, p.full - p.hp)
 	var deck := Vector2(x0, LINE + 12 - DECK + mid_low + bounce * 0.4) + jolt
 	c.draw_set_transform(deck, tilt, Vector2.ONE)
-	# the hull: a boat of mirrors and ribbons
-	var hull := PackedVector2Array([Vector2(-236, -22), Vector2(236, -22), Vector2(250, -34), Vector2(240, 6), Vector2(214, 24), Vector2(-214, 24), Vector2(-240, 6), Vector2(-250, -34)])
-	Kit.shape(c, hull, PINK, 4)
-	c.draw_colored_polygon(PackedVector2Array([Vector2(-236, 4), Vector2(236, 4), Vector2(212, 22), Vector2(-212, 22)]), PINK.darkened(0.3))
+	# the hull: the shared drawing of the deck, made as wide as the old one (about 500 px); mirrors and fringe stay on top
+	Kit.Art.put(c, "party", "float_deck", Vector2(0, 40), Color.WHITE, 1.19)
 	for i in 23:         # mirror tiles that take turns to shine
 		var p := Vector2(-220 + i * 20, -6)
 		var shine := 0.5 + 0.5 * sin(s.t * 0.14 + i * 1.9)
@@ -538,10 +539,10 @@ func _float(c: CanvasItem, jolt: Vector2) -> void:
 				var w := (wide - 6 - row * 2.6) * (j / 6.0 - 1.0)
 				pts.append(Vector2(w, -22 - tall * (0.16 + row * 0.23) + sin(j * 1.05 + row * 0.0) * 6.0 * (1.0 - fold)))
 			c.draw_polyline(pts, Kit.INK, 9 * (1.0 - fold) + 1)
-	else:                # what is left of it
-		for i in 5:
-			var x := -110.0 + i * 52
-			Kit.shape(c, PackedVector2Array([Vector2(x - 26, -20), Vector2(x - 6, -34 - 8 * Kit.noise(i)), Vector2(x + 24, -20)]), CREAM if i % 2 == 0 else Color("40344e"), 3)
+	else:                # what is left of it: broken boards of the deck
+		Kit.Art.put(c, "party", "deck_broken", Vector2(-58, -16), Color.WHITE, 0.8)
+		c.draw_set_transform(deck, tilt, Vector2(-1, 1))
+		Kit.Art.put(c, "party", "deck_broken", Vector2(-52, -16), Color.WHITE, 0.7)
 	c.draw_set_transform(Vector2.ZERO)
 	for p in s.parts:
 		if p.kind != "wheel":
@@ -554,19 +555,16 @@ func _float(c: CanvasItem, jolt: Vector2) -> void:
 		var foot := Vector2(x0 + b.push, ground - b.z + (mid_low - 0.0 if b.st == "up" else 0.0) - bounce)
 		_macaw(c, foot + jolt, tilt * 0.6 + b.push * 0.008)
 
-func _piece(c: CanvasItem, kind: String, slot: int, at: Vector2, turn: float, fade: float, flash: bool, hurt: float, squash := 0.0) -> void:
+func _piece(c: CanvasItem, kind: String, slot: int, at: Vector2, turn: float, fade: float, flash: bool, hurt: float, squash := 0.0, loose := false) -> void:
 	c.draw_set_transform(at + Vector2(0, 30.0 * squash), turn, Vector2(1.0 + squash, 1.0 - squash) * (0.55 + 0.45 * fade))
 	match kind:
-		"wheel":
-			var hue: Color = [TEAL, BLUE, BLUE, TEAL][slot]
-			c.draw_circle(Vector2.ZERO, 31, Kit.INK)
-			c.draw_circle(Vector2.ZERO, 27, Color.WHITE if flash else Color("4a3558"))
-			c.draw_circle(Vector2.ZERO, 20, Color.WHITE if flash else hue)
-			for i in 6:
-				var d := Vector2.from_angle(i * TAU / 6.0)
-				c.draw_line(d * 5, d * 20, CREAM, 5)
-			Kit.disc(c, Vector2.ZERO, 8, GOLD, 2.5)
-			c.draw_arc(Vector2.ZERO, 24, 3.4, 5.0, 8, Color(1, 1, 1, 0.5), 3)
+		"wheel":          # the shared drawings: whole and cracked on the float, in two halves once it has fallen
+			var tint := Color(3, 3, 3) if flash else Color(1, 1, 1, fade)
+			if loose:
+				Kit.Art.put(c, "party", "wheel_half_1", Vector2(-20, 31), tint, 0.75)
+				Kit.Art.put(c, "party", "wheel_half_2", Vector2(24, 31), tint, 0.75)
+			else:
+				Kit.Art.put(c, "party", "wheel", Vector2(0, 31.5), tint, 0.75)
 			if hurt >= 1.0:
 				c.draw_polyline(PackedVector2Array([Vector2(-24, -10), Vector2(-10, -6), Vector2(-14, 6), Vector2(2, 14), Vector2(4, 26)]), Kit.INK, 4)
 			if hurt >= 2.0:
@@ -589,22 +587,18 @@ func _piece(c: CanvasItem, kind: String, slot: int, at: Vector2, turn: float, fa
 				c.draw_polyline(PackedVector2Array([Vector2(-15, -9), Vector2(-3, -12), Vector2(-7, 2), Vector2(9, 4), Vector2(6, 16)]), Kit.INK, 3)
 			if hurt >= 2.0:
 				c.draw_polyline(PackedVector2Array([Vector2(14, -10), Vector2(4, -6), Vector2(8, 6)]), Kit.INK, 3)
-		"plume":          # ostrich feathers, `at` is the root
-			var hue: Color = [Color("8a3ad8"), TEAL, Color("ff7a1e"), BLUE][slot]
+		"plume":          # ostrich feathers, `at` is the root: three shared drawings, the fourth colour by tint
+			var name: String = ["feather_1", "feather_2", "feather_3", "feather_2"][slot]
+			var tint: Color = Color(3, 3, 3) if flash else [Color(0.85, 0.7, 1.25), Color.WHITE, Color(1.05, 0.8, 0.6), Color(0.55, 0.75, 1.45)][slot]
 			for i in [0, 4, 1, 3, 2]:
 				var a: float = -PI * 0.5 + (i - 2) * 0.27
-				var wave := sin(s.t * 0.1 + i * 0.8 + slot) * 5.0
+				var wave := sin(s.t * 0.1 + i * 0.8 + slot) * 0.06
 				var far := 84.0 - 8.0 * absf(i - 2.0)
-				var tip := Vector2.from_angle(a) * far + Vector2(wave, 0)
-				var side := Vector2.from_angle(a).orthogonal()
-				var body := PackedVector2Array([Vector2.ZERO, tip * 0.45 + side * 12, tip * 0.8 + side * 13, tip + side * 4, tip - side * 5, tip * 0.8 - side * 13, tip * 0.45 - side * 12])
-				Kit.shape(c, body, Color.WHITE if flash else hue.lightened(0.18 * (i % 2)), 3)
-				c.draw_line(tip * 0.1, tip * 0.92, CREAM, 2.5)
-				for j in 3:
-					var m := tip * (0.4 + j * 0.17)
-					c.draw_line(m, m + side * 9 + tip * 0.06, hue.darkened(0.3), 2)
-					c.draw_line(m, m - side * 9 + tip * 0.06, hue.darkened(0.3), 2)
-				Kit.disc(c, tip * 0.9, 6, GOLD, 2)
+				var k := far / 70.0 * (0.55 + 0.45 * fade)
+				# the drawn feather leans 38 degrees to the right: turn it back, then along its own line
+				c.draw_set_transform(at + Vector2(0, 30.0 * squash), turn + a + PI * 0.5 - 0.66 + wave, Vector2(k, k) * Vector2(1.0 + squash, 1.0 - squash))
+				Kit.Art.put(c, "party", name, Vector2(14, 4), tint)
+			c.draw_set_transform(at + Vector2(0, 30.0 * squash), turn, Vector2(1.0 + squash, 1.0 - squash) * (0.55 + 0.45 * fade))
 			Kit.disc(c, Vector2(0, -2), 10, GOLD if hurt < 1.0 else RED, 3)
 	c.draw_set_transform(Vector2.ZERO)
 
@@ -627,59 +621,31 @@ func _macaw(c: CanvasItem, at: Vector2, turn: float) -> void:
 		lift = 0.7 + 0.3 * sin(s.t * 0.7)
 	else:
 		lift = 0.12 + 0.12 * float(s.pulse)
-	var flash: bool = b.hit > 4 and cling == 0.0
-	var red := Color.WHITE if flash else RED
-	c.draw_set_transform(at, turn, Vector2(big * (1 + squash), big * (1 - squash)))
-	for i in 4:               # tail, late behind the body
-		var sway: float = -float(s.rock) * 0.8 - float(b.push) * 0.8 + sin(s.t * 0.08 + i) * 3
-		Kit.limb(c, Vector2(-30 + i * 13, -52), Vector2(-88 + i * 14 + sway, -4 - i * 4), 10, 5, [BLUE, RED, GOLD, BLUE][i], 3)
-	for e in [-1.0, 1.0]:     # wings of three feather rows
-		var root := Vector2(e * 44, -132)
-		for i in 5:
-			var a: float = lerpf(1.35, -0.75, lift) + (i - 2) * 0.24
-			var d := Vector2(cos(a) * e, sin(a))
-			var far := 104.0 - 11.0 * absf(i - 1.0)
-			Kit.limb(c, root + d * 12, root + d * far, 13, 9, Color.WHITE if flash else [BLUE, BLUE, TEAL, GOLD, GOLD][i], 3)
-		Kit.limb(c, root, root + Vector2(cos(lerpf(1.35, -0.75, lift)) * e, sin(lerpf(1.35, -0.75, lift))) * 44.0, 21, 16, red, 3)
-	for e in [-1.0, 1.0]:     # claws
-		for k in 3:
-			Kit.limb(c, Vector2(e * 24, -18), Vector2(e * 24 + (k - 1) * (13 + 6 * cling), -3 + 5 * cling), 7, 4, Color("6b5a66"), 3)
-	if cling > 0.0:
-		c.draw_arc(Vector2(0, -100), 96 + 26 * (1.0 - cling), 0, TAU, 40, Color(GOLD, cling), 7)
-		for e in [-1.0, 1.0]:   # splinters of the deck under the claws
-			for k in 3:
-				c.draw_line(Vector2(e * (30 + k * 12), 0), Vector2(e * (40 + k * 16), -10 - 8 * k * cling), Color("c9a46a"), 3)
-	var body := PackedVector2Array()
-	for i in 20:
-		var a := TAU * i / 20.0
-		body.append(Vector2(cos(a) * (50 + 6 * sin(a)), -88 + sin(a) * 74))
-	Kit.shape(c, body, red, 4)
-	c.draw_colored_polygon(PackedVector2Array([Vector2(24, -148), Vector2(46, -118), Vector2(52, -84), Vector2(42, -46), Vector2(18, -22), Vector2(28, -84)]), red.darkened(0.22))
-	for row in 3:             # paper scales on the chest
-		for i in 4:
-			c.draw_arc(Vector2(-27 + i * 17 + (row % 2) * 7, -106 + row * 22), 9, 0.2, PI - 0.2, 7, GOLD if row == 0 else red.darkened(0.35), 4)
-	# head, always looking at the nearest fighter
+	var flash: bool = b.hit > 4 and cling == 0.0   # holding on shows the gold ring, not the white flash
+	# the shared drawing, with open wings, is the whole bird: folded is narrow and low, raised is wide and high,
+	# the beat throws it down and wide. It looks at the nearest fighter by turning round.
 	var look := 1.0 if s.heroes[0].x > MID else -1.0
 	if s.players > 1 and s.t % 240 > 120:
 		look = 1.0 if s.heroes[1].x > MID else -1.0
-	var head := Vector2(look * 5 - float(b.push) * 0.7, -178 - 3 * float(s.pulse))
-	for i in 3:               # crest
-		Kit.limb(c, head + Vector2(-look * 6, -22), head + Vector2(-look * (16 + i * 13) + sin(s.t * 0.12 + i) * 2, -50 + i * 11), 7, 4, [GOLD, TEAL, BLUE][i], 3)
-	Kit.disc(c, head, 35, red, 4)
-	var cry: float = 13.0 if b.wing >= 0 or b.st in ["falling", "splitting"] else 3.0
-	Kit.shape(c, PackedVector2Array([head + Vector2(look * 20, 8 + cry * 0.4), head + Vector2(look * 44, 12 + cry), head + Vector2(look * 30, 25 + cry), head + Vector2(look * 14, 22 + cry * 0.6)]), Color("3a2b44"), 3)
-	Kit.shape(c, PackedVector2Array([head + Vector2(look * 18, -22), head + Vector2(look * 44, -20), head + Vector2(look * 62, 0), head + Vector2(look * 60, 24), head + Vector2(look * 46, 9), head + Vector2(look * 18, 11)]), CREAM, 4)
-	c.draw_circle(head + Vector2(look * 5, -5), 17, Color.WHITE)
-	for i in 3:
-		c.draw_arc(head + Vector2(look * 5, -5), 15 - i * 3, 1.4, 3.4 if look > 0 else 2.6, 7, Color(RED, 0.6), 1.5)
-	c.draw_circle(head + Vector2(look * 9, -7), 8, Kit.INK)
-	c.draw_circle(head + Vector2(look * 7, -10), 3, Color.WHITE)
-	if b.st != "up":          # an iron brow when it is angry
-		c.draw_line(head + Vector2(-look * 9, -28), head + Vector2(look * 20, -15), Kit.INK, 8)
+	var wide := lerpf(0.62, 1.0, clampf(lift, 0.0, 1.0)) + 0.3 * clampf(-lift, 0.0, 1.0)
+	var up := 1.0 + 0.16 * clampf(lift, 0.0, 1.0) - 0.18 * clampf(-lift, 0.0, 1.0)
+	var rise := 26.0 * clampf(lift, 0.0, 1.0) - 14.0 * clampf(-lift, 0.0, 1.0)
+	c.draw_set_transform(at + Vector2(0, -rise * big).rotated(turn), turn, Vector2(big * (1 + squash) * wide * look, big * (1 - squash) * up) * 1.25)
+	Kit.Art.put(c, "party", "macaw", Vector2.ZERO, Color(3, 3, 3) if flash else Color.WHITE)
+	if b.st != "up":          # an iron brow when it is angry, over the drawn eye
+		c.draw_line(Vector2(76, -122), Vector2(102, -108), Kit.INK, 6)
+	c.draw_set_transform(at, turn, Vector2(big * (1 + squash), big * (1 - squash)))
+	if cling > 0.0:           # it holds on: a gold ring around it, and splinters of the deck where the claws dig in
+		c.draw_arc(Vector2(0, -100), 112 + 26 * (1.0 - cling), 0, TAU, 40, Color(GOLD, cling), 7)
+		for e in [-1.0, 1.0]:
+			for k in 3:
+				c.draw_line(Vector2(e * (30 + k * 12), 0), Vector2(e * (40 + k * 16), -10 - 8 * k * cling), Color("c9a46a"), 3)
 	# the paper gives way: newspaper shows, then light
 	var worn: float = 1.0 - float(b.hp) / b.full
-	for i in int(worn * 9.0):
-		var p := Vector2(-34 + 68 * Kit.noise(i * 3 + 5), -138 + 108 * Kit.noise(i * 5 + 2))
+	for i in int(worn * 9.0):   # on the belly and the wings only: the face of the drawing stays clean
+		var p := Vector2(-26 + 52 * Kit.noise(i * 3 + 5), -104 + 68 * Kit.noise(i * 5 + 2))
+		if i % 2 == 1:
+			p = Vector2((1.0 if i % 4 == 1 else -1.0) * (62.0 + 46.0 * Kit.noise(i * 7 + 1)) * wide, -112 + 40 * Kit.noise(i * 11 + 3))
 		var r := 11.0 + 5.0 * Kit.noise(i)
 		c.draw_colored_polygon(PackedVector2Array([p + Vector2(-r, -r * 0.5), p + Vector2(r * 0.2, -r), p + Vector2(r, 0), p + Vector2(r * 0.3, r), p + Vector2(-r * 0.7, r * 0.6)]), Color("e9e2cf"))
 		for k in 3:

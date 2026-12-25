@@ -47,10 +47,10 @@ func start() -> void:
 	s.wait = 0
 	s.foe = {}
 	if s.players == 1:
-		s.foe = Hero.make(1, 790.0, 440.0, -1)
+		s.foe = Hero.make(1, 730.0, 440.0, -1)
 	else:
-		s.heroes[1].x = 790.0
-	s.heroes[0].x = 170.0
+		s.heroes[1].x = 730.0
+	s.heroes[0].x = 230.0   # 500 px apart, under FAR: a three is earned by walking to the far end
 
 func _folk() -> Array:
 	return s.heroes if s.players > 1 else [s.heroes[0], s.foe]
@@ -64,6 +64,7 @@ func tick(inputs: Array) -> void:
 	s.shake = maxi(s.shake - 1, 0)
 	if s.hold > 0:
 		s.hold -= 1
+		s.t -= 1      # the clock of the stage waits too, so the avalanche is always heard and seen coming
 		return
 	var folk := _folk()
 	if s.t < PLAY:
@@ -334,10 +335,13 @@ func _blob(at: Vector2, r: float, a: float, n: int, corners: int, rough := 0.3) 
 		out.append(at + Vector2(cos(b), sin(b)) * r * (1.0 - rough * Kit.noise(n + i * 7)))
 	return out
 
-func _snowball(c: CanvasItem, at: Vector2, r: float, a: float, n: int, corners := 9) -> void:
-	c.draw_colored_polygon(_blob(at, r + 3.5, a, n, corners), Kit.INK)
-	c.draw_colored_polygon(_blob(at, r, a, n, corners), SHADE)
-	c.draw_colored_polygon(_blob(at + Vector2(-0.14, -0.18) * r, r * 0.76, a, n, corners), SNOW)
+func _snowball(c: CanvasItem, at: Vector2, r: float, a: float, n: int, _corners := 9) -> void:
+	# the shared drawing, turned and sized to the old ball with its outline; a thin dark ring keeps it apart from the snow
+	var k := (r + 3.5) * 2.0 / 24.0
+	c.draw_circle(at, r + 2.5, Color(Kit.INK, 0.55))
+	c.draw_set_transform(at, a + n * 0.7, Vector2(k, k))
+	Kit.Art.put(c, "south", "snowball", Vector2(0, 12))
+	c.draw_set_transform(Vector2.ZERO)
 
 func draw(c: CanvasItem) -> void:
 	var jolt := Vector2(0, sin(s.t * 2.6)) * float(s.shake) * 0.4
@@ -438,68 +442,41 @@ func _pines(c: CanvasItem, jolt: Vector2) -> void:
 				Kit.shape(c, cap, SNOW, 2.5)
 
 func _cover(c: CanvasItem, k: Dictionary) -> void:
+	# the shared drawings, as tall as the rule says (the old shapes were as tall): the full height, then the low one
+	# after two blows (no head, no back), cracks for every blow taken, and the snow burst when it is gone
 	var lean: float = sin(k.hit * 1.4) * k.hit * 0.9
 	var at := Vector2(k.x + lean, k.y)
+	var man: bool = k.kind == "man"
+	var flash := Color(3, 3, 3) if k.hit > 6 else Color.WHITE
 	if k.hp <= 0:
 		Kit.shadow(c, at, 90)
-		_snowball(c, at + Vector2(-20, -6), 19, 0.4, 31, 8)
-		_snowball(c, at + Vector2(16, -3), 15, 1.4, 57, 8)
-		_snowball(c, at + Vector2(-2, -18), 11, 2.4, 83, 7)
-		if k.kind == "bench":
+		Kit.Art.put(c, "south", "snow_burst", at + Vector2(0, 6), Color.WHITE, 1.1)
+		if not man:
 			c.draw_line(at + Vector2(-34, 2), at + Vector2(18, -14), Kit.INK, 13)
 			c.draw_line(at + Vector2(-34, 2), at + Vector2(18, -14), WOOD, 7)
 		else:
 			Kit.shape(c, PackedVector2Array([at + Vector2(24, -4), at + Vector2(46, 0), at + Vector2(24, 5)]), Color("ff8a2c"), 2.5)
 		return
-	if k.kind == "bench":
-		Kit.shadow(c, at, 124)
-		for x in [-44.0, 44.0]:
-			c.draw_line(at + Vector2(x, 0), at + Vector2(x * 0.92, -36), Kit.INK, 10)
-			if k.hp > 2:
-				c.draw_line(at + Vector2(x * 0.92, -34), at + Vector2(x, -72), Kit.INK, 9)
-		if k.hp > 2:
-			for i in 2:
-				Kit.box(c, Rect2(at.x - 54, at.y - 74 + i * 16, 108, 9), WOOD.lightened(0.1 * i), 2.5)
-			Kit.shape(c, PackedVector2Array([at + Vector2(-57, -73), at + Vector2(-46, -85), at + Vector2(-10, -89), at + Vector2(26, -84), at + Vector2(52, -86), at + Vector2(58, -73)]), SNOW, 2.5)
-		Kit.box(c, Rect2(at.x - 58, at.y - 40, 116, 10), WOOD, 2.5)
-		Kit.shape(c, PackedVector2Array([at + Vector2(-56, -39), at + Vector2(-40, -49), at + Vector2(0, -47), at + Vector2(38, -51), at + Vector2(56, -39)]), SNOW, 2.5)
-		return
-	Kit.shadow(c, at, 96)
-	_snowball(c, at + Vector2(0, -28), 40, 0.2, 11, 13)
-	if k.hp <= 2:   # no head any more: the stick arms still wave, the head lies in the snow beside it
-		for x in [-1.0, 1.0]:
-			var a := at + Vector2(x * 26, -42)
-			c.draw_line(a, a + Vector2(x * 34, -22 + 8 * sin(s.t * 0.2 + x)), Kit.INK, 6)
-		_snowball(c, at + Vector2(0, -66), 13, 0.7, 29, 9)
+	var full := 5.0 if man else 4.0
+	var tall := (128.0 if k.hp > 2 else 74.0) if man else (86.0 if k.hp > 2 else 48.0)
+	var size := Vector2(127.0, 130.0) if man else Vector2(160.0, 98.0)
+	var wide := 1.0 if man else 116.0 / 160.0
+	Kit.shadow(c, at, 96 if man else 124)
+	c.draw_set_transform(at, 0.0, Vector2(wide, tall / size.y))
+	Kit.Art.put(c, "south", "snowman" if man else "bench_snow", Vector2.ZERO, flash)
+	c.draw_set_transform(Vector2.ZERO)
+	# cracks: one for each blow taken, on the body of the drawing
+	for i in int(full) - k.hp:
+		var m := at + Vector2((Kit.noise(i * 13 + int(k.x)) - 0.5) * size.x * wide * 0.55, -tall * (0.25 + 0.45 * Kit.noise(i * 7 + 3)))
+		var d := Vector2(cos(i * 2.1 + 0.4), sin(i * 2.1 + 0.4))
+		c.draw_polyline(PackedVector2Array([m - d * 12.0, m + d.orthogonal() * 4.0, m + d * 11.0 + d.orthogonal() * -3.0, m + d * 18.0]), DEEP.darkened(0.35), 3.0)
+	if man and k.hp <= 2:   # the head lies in the snow beside it
 		var fell := at + Vector2(-48 if k.x > 480.0 else 48, 4)
 		Kit.shadow(c, fell + Vector2(0, 10), 50)
 		_snowball(c, fell + Vector2(0, -12), 21, 0.6, 47, 12)
 		for x in [-8.0, 6.0]:
 			c.draw_circle(fell + Vector2(x, -16), 3.2, Kit.INK)
 		Kit.shape(c, PackedVector2Array([fell + Vector2(-2, -10), fell + Vector2(12, -32), fell + Vector2(4, -8)]), Color("ff8a2c"), 2.5)
-		return
-	for x in [-1.0, 1.0]:
-		var a := at + Vector2(x * 22, -70)
-		var e := a + Vector2(x * 34, -18)
-		c.draw_line(a, e, Kit.INK, 6)
-		c.draw_line(e, e + Vector2(x * 10, -10), Kit.INK, 4)
-		c.draw_line(e, e + Vector2(x * 13, 2), Kit.INK, 4)
-	_snowball(c, at + Vector2(0, -68), 29, 0.9, 23, 12)
-	var head := at + Vector2(lean * 0.6, -106)
-	_snowball(c, head, 23, 0.1, 47, 12)
-	c.draw_line(head + Vector2(-19, 18), head + Vector2(18, 18), Kit.INK, 13)
-	c.draw_line(head + Vector2(-18, 18), head + Vector2(17, 18), Color("d8334a"), 8)
-	c.draw_line(head + Vector2(12, 20), head + Vector2(17, 42), Kit.INK, 12)
-	c.draw_line(head + Vector2(12, 20), head + Vector2(17, 41), Color("d8334a"), 7)
-	for x in [-9.0, 5.0]:
-		c.draw_circle(head + Vector2(x, -5), 3.4, Kit.INK)
-	Kit.shape(c, PackedVector2Array([head + Vector2(-3, -1), head + Vector2(-27, 4), head + Vector2(-3, 7)]), Color("ff8a2c"), 2.5)
-	# a branch of pine for hair, as everybody makes it here
-	for i in 7:
-		var a := -PI * 0.88 + PI * 0.76 * i / 6.0
-		var tip := head + Vector2(0, -15) + Vector2(cos(a), sin(a)) * 22.0
-		c.draw_line(head + Vector2(0, -14), tip, Kit.INK, 8)
-		c.draw_line(head + Vector2(0, -14), tip, Color("3f7a4f"), 4)
 
 func _person(c: CanvasItem, h: Dictionary, i: int) -> void:
 	var body := h.duplicate()
@@ -586,10 +563,10 @@ func _giant(c: CanvasItem, folk: Array, jolt: Vector2) -> void:
 	if out and set_t < 30.0:   # still climbing: the ball hides the legs
 		_winner(c, folk, at, r, squash, set_t, win, tie, false)
 	c.draw_set_transform(at, 0.0, Vector2(1.0 + squash, 1.0 - squash))
-	c.draw_colored_polygon(_blob(Vector2.ZERO, r + 5.0, g.a, 300, 26, 0.09), Kit.INK)
-	c.draw_colored_polygon(_blob(Vector2.ZERO, r, g.a, 300, 26, 0.09), DEEP.lightened(0.25))
-	c.draw_colored_polygon(_blob(Vector2(-0.05, -0.06) * r, r * 0.92, g.a, 300, 26, 0.09), SHADE.lightened(0.3))
-	c.draw_colored_polygon(_blob(Vector2(-0.14, -0.17) * r, r * 0.76, g.a, 300, 22, 0.12), SNOW)
+	var big := (r + 5.0) * 2.0 / 60.0
+	c.draw_set_transform(at, g.a, Vector2((1.0 + squash) * big, (1.0 - squash) * big))
+	Kit.Art.put(c, "south", "snowball_big", Vector2(0, 30))
+	c.draw_set_transform(at, 0.0, Vector2(1.0 + squash, 1.0 - squash))
 	for i in 12:   # dents, twigs and leaves that it picked up on the way turn with it
 		var a: float = g.a + i * 2.4
 		var m := Vector2(cos(a), sin(a)) * r * (0.25 + 0.58 * Kit.noise(i + 60))

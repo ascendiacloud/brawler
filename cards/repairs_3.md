@@ -1,0 +1,118 @@
+# repairs_3: what the reading of December 24 found
+
+**Kind** repairs. **Guide** [AGENTS.md](../AGENTS.md). **Start** with "One pull request to join again", then the pieces already merged, then the others.
+
+**The idea.** The same as [repairs](repairs.md): good pieces, small things. The first round of repairs was exactly right, with proof for every item. Do these the same way.
+
+**How to work.** One piece, one small pull request, from a new branch of `kit/main` (`git fetch kit` first). Every piece of this page is merged now. If two changes touch the same
+piece, put them in one pull request.
+
+**These were found by reading and by watching the films.** The line numbers are those of your last version. If the code proves an item wrong, say why in
+`NOTES.md` and leave it.
+
+**Proof, for every item.** `check` GREEN, the film looked at, and one line in `NOTES.md`.
+
+---
+
+## One pull request to join again
+
+**`carnival_float` (#62)**, the macaw that holds on and the shrug. It is good and we want it, but it now collides with #81 and #69, which are merged: all three
+change `s.bird`, and the macaw is a drawing now. On the same branch: `git fetch kit`, `git merge kit/main`, keep the shared drawing of the macaw **and** `tried`
+**and** `cling`. The gold ring, the shake of the head and the splinters go on top of the drawing.
+While you are there: the pale paper patches cover the face of the new macaw after a few blows. Put them on the wings and the body only; the face stays clean.
+
+---
+
+## Pieces already merged
+
+**`weather_fortaleza_moon`**
+1. **Two moons** (needed). The moon is tied to the street, once per panel. When the street scrolls, two moons stand in the sky at the same time, one at each
+   edge (second 9.8 of the film). The moon is far away: draw **one**, in a fixed place of the screen, and let the road of light on the sea follow it.
+   *Proof:* a film that walks along three panels, one moon in every frame.
+2. The foam vanishes in one frame when the next wave comes between 300 and 329 ticks (`piece.gd` 87 and 401 to 407). Let the old foam finish.
+
+**`weather_rio_rain`**
+1. **The cloud** (needed). It is one flat white shape, cut hard by the top of the screen, and it hides part of the tram and of its wires. Put it **behind** the
+   tram and the wires, give it a shaded belly and soft lumps like the small clouds of the backdrop, and make it smaller.
+2. The splashes in front fall at y 492 to 534 (`piece.gd` 705), below the floor where the fighters stand (356 to 485). Each splash belongs on the floor, at the depth of its drop.
+3. `_sky()` (212) is never called: use it or take it away.
+
+**`weather_salvador_lanterns`**, a small one: in the light version the lanterns are lit from the start, but the match still sounds and they still shiver (`piece.gd` 74 and 145 to 147).
+
+**`cuca`**
+1. **Paper thin** (needed, and it came from our card, sorry). When she turns round, the width goes through zero and for one frame she is a sheet of paper. Never let it
+   go under half: `maxf(absf(face), 0.5)`, and change the side in the middle. **The same in `curupira`, `saci`, `mula`, `iara` and any boss with a drawing that turns.**
+2. When a blow interrupts `stir`, `_nearer` (572) drops to zero at once and she jumps 40 px. Let it fade in 8 ticks.
+3. The second paw lands at tick 50 but the red floor already hurts at 46. Make them the same.
+
+**`conveyor`**, one sign: in `look.gd` 150 the sack leans to the wrong side since the new drawing. `var lean := -wob * 34.0 / 66.0`.
+
+---
+
+## Merged later on December 24
+
+**`fish_market`** (#98)
+1. (needed) The freeze of a blow can skip `s.t == TUNA_CALL` (153) and `s.t == TUNA_GO` (238): then the great tuna, the best moment of the stage, never comes. The clock waits too, as you did in the others. The party at `over + 14` (122) has the same risk.
+2. (needed) Breaking a crate makes the other seller sad even while he is winding up (513 to 515): the throw is lost, and a crate can stay "ready" in the street for ever.
+3. When both hit the same fish on the same tick, player 1 always gets it (433 to 456). Take turns.
+
+**`clay_pot`** (#84)
+1. (needed) `s.t == PLAY` (94) can be skipped by a freeze: no bell, no confetti, no party.
+2. (needed) The knock on the head (319 to 327) does not ask whether the pot is coming towards the fighter, nor whether he has just hit it. Standing close, you can be knocked by your own blow.
+3. On the same tick the last blow, worth 300 to 1500, always goes to player 1 (310 to 318), and so does the candy (433). Take turns.
+
+**`mapinguari`** (#97)
+1. (needed) If the blow that chokes him also takes the last of a third, the roar cancels the choking at once (513 to 517): the double damage is lost and the swallowed cone never comes back. Let the choking end first, as in `cuca`.
+2. (needed) Any flying kick on the body chokes him while the belly is open, even from behind (505 to 507). Only the mouth counts.
+3. While one player is frozen, `_cones_hit` stops but the other one's punch goes on and can miss the cone (158 to 161).
+4. A choking by flying kick spits a cone that was never swallowed, and does not respect the limit of two (263 to 267).
+
+**`marbles`** (#99)
+1. (needed) The wall at y 172 is outside the ring of 170 (417 to 423, 321 to 324): a marble that leaves by the top or the bottom comes back in and passes through the others.
+2. (needed) When both shooters touch the same marble in the same step, player 2 always gets it, and the big one is worth 300 (366 to 369). Take turns.
+3. While they aim, the marbles still falling hang in the air for 3 seconds (152, 153, with 32 and 33).
+4. The double last round is guessed with `s.t + 250` (202 and 547): there can be two of them, or none. Decide it once.
+
+**`boto`** (#83)
+1. (needed) Knocking the hat off during `dance` leaves the blow alive without its body (526): it hits a player with no warning.
+2. (needed) Near the edge he lands on the other side and the back kick goes the wrong way, away from the player and from the red floor (334 to 336).
+3. Kicking the hat along the floor again and again can keep him from attacking for ever, while he takes double damage (476 to 480). After 5 seconds he gets it back.
+
+**`tapioca_flip`** (#85)
+1. (needed) A freeze of 4 ticks can skip `s.t == PLAY` and the tock of every second (126 to 138).
+2. The left side always starts 4 ticks before the right one (74). Draw lots, or start together.
+3. A burnt one dropped on the counter or on the head is not eaten, so there is no penalty (257 to 261, 285 to 292). It pays to drop it. Close that door.
+
+**`iara`** (#94)
+1. (needed, the most important of this page) When she is stranded, the drawn body lies 93 to 148 px behind her point, but the box that takes the blows stays at her point (279 to 283, 341): a punch on the face you see misses. Move **only the drawing** so that the body lies on the box.
+
+**`mula`** (#92)
+1. The breath of fire has 37 ticks of drawing and its last frame stays on the screen from 79 to 92, when it no longer hurts (616). Let it fade.
+2. Walking only in depth, she slides with her hooves still: the frame of the walk depends on `x` alone (656). Count the depth too.
+
+**`laundry`** (#104)
+1. (needed) `s.t == PLAY` can be skipped by a freeze (182 to 190): no bell, no cheer, and the ghost is not cleared.
+2. (needed) A pair of socks can be lost: the pair is looked for only at the moment of the catch, among those already on the pile (374 to 379, 414, 415). If the second sock is caught while the first is still flying, there is no PAIR and no 250. Look for the pair when a sock lands.
+3. When both reach the same piece, player 1 always takes it (334 to 351). The nearest one takes it; on a tie, take turns.
+
+**`lobisomem`** (#106)
+1. (needed) In the dark the card says he shrinks, does not attack and takes double. Now the shadow only stops the first ticks of an attack (203, 238, 279), and later he goes on attacking in the dark and takes plain damage (483). He looks 35 ticks ahead (200) for attacks of up to 110: look as far as the attack lasts, or let the shadow break it.
+
+**`boi_bumba`** (#103)
+1. (needed) After he turns round (214), a blow on the side that was the front a moment ago still opens the tangle (391). Ask for `b.t < flip` too.
+2. When the charge begins close to the edge he is going to (beyond x 730, or before 230), he warns for 44 ticks, does not run, and shows his back for free (297). Choose the other side, or another attack.
+
+**`mechanical_bull`** (#105)
+1. (needed) Two players who never lift the hat draw every round at the bell, 380 to 380, and the match ends with no winner (276 to 279). Let the bull get wilder until one falls.
+2. The champion can slide down again at the end, because `push` is not cleared for him (379 to 384, 416).
+
+**`weather_santos_fog`** (#100)
+1. **The fog has edges** (needed). In the film (second 9.8) it is a pile of flat grey bands with hard, straight borders, the ship is one grey wall across the whole picture, and the towers end in a straight cut.
+   Fog has no border: many wide, faint, soft lumps that overlap, each layer a little lighter and slower than the one in front of it, and the far things fading **into** it from below. Look at how the lumps of the
+   clouds of the backdrop are drawn. The ship needs a shape one can read: a bow, a few lights, a funnel.
+2. The sound of the wave on the quay comes at a fixed tick (520), but on the screen the wave gets there at 430 or at 657, depending on the side of the ship (47, 114, 115 and 528 to 545). Tie the sound to the wave.
+
+**`weather_porto_alegre_wind`** (#101)
+1. **The clouds stop before the chimney** (needed). Each long cloud ends in a vertical cut and leaves an empty gap on both sides of the chimney, as if someone had cut a box out of the sky. The cloud has to pass **behind** it
+   without a gap: cut it with the real outline of the chimney, or keep the clouds above and below it. And give them a shaded belly: now they are flat white blades.
+2. In the light version only the first traveller is drawn, and it has long left the screen when the next one takes its place, in the middle of the picture (788 to 791, with 123 to 125 and 701). Take it away as soon as it leaves the screen.

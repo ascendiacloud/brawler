@@ -69,6 +69,7 @@ func tick(inputs: Array) -> void:
 	s.shake *= 0.86
 	if s.hold > 0:
 		s.hold -= 1
+		s.t -= 1      # the clock of the stage waits too: the double load always lands, and the belts empty before they stop
 		return
 	for i in s.players:
 		var h: Dictionary = s.heroes[i]

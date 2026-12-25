@@ -30,6 +30,11 @@ const PLANT := Vector2(441, 494)
 const FAR := 0.86         # size of the keeper
 const FULL := 56.0        # ticks to full power
 const SAND := Color("f0cf8e")
+const GOLD := Color("ffd84a")    # the golden ball: the shared ball, tinted
+const POST_SIZE := 1.5           # the shared slippers in the sand, as tall as the old posts
+const POST_FOOT := 9.0           # the sand under them sits on the goal line
+const SLIP_SIZE := 1.4           # the shared flying slipper, as long as the old sole
+const SLIP_TURN := 0.6
 
 func info() -> Dictionary:
 	return {"kind": "bonus", "title": "Beach penalty", "city": "rio", "seconds": 28}
@@ -489,7 +494,10 @@ func draw(c: CanvasItem) -> void:
 		return
 	for l: Dictionary in s.slips:
 		Kit.shadow(c, Vector2(l.x, LINE + 2), 40, l.z)
-		_slipper(c, Vector2(l.x, LINE - 6 - l.z), -1.35 + l.a if l.x < MID else -1.8 - l.a, 0.95, Color("ff5a7a"))
+		if l.z > 0.0:              # knocked up by the ball: it turns in the air
+			_slipper(c, Vector2(l.x, LINE - 6 - l.z), -1.35 + l.a if l.x < MID else -1.8 - l.a, 0.95, Color.WHITE)
+		else:                      # a post of the goal, standing in the sand
+			Kit.Art.put(c, "beach", "slipper_1" if l.x < MID else "slipper_2", Vector2(l.x, LINE + POST_FOOT), Color.WHITE, POST_SIZE)
 	if s.ph == "swap":
 		_swap_draw(c)
 		_dust_draw(c)
@@ -574,37 +582,19 @@ func _ball(c: CanvasItem) -> void:
 	_leather(c, pos, r, b.a, Vector2(1.28, 0.76) if b.hit > 0 else Vector2.ONE)
 
 func _leather(c: CanvasItem, pos: Vector2, r: float, a: float, squash: Vector2) -> void:
+	# the shared ball, as wide as the old one with its ink; it turns with a, squashed in the world, not with the turn
 	var gold: bool = s.n >= KICKS - 2
-	var base := Color("ffd84a") if gold else Color("fdfbf2")
-	var patch := Color("a4560f") if gold else Color("2b2440")
-	c.draw_set_transform(pos, 0.0, squash)
-	c.draw_circle(Vector2.ZERO, r + 3, Kit.INK)
-	c.draw_circle(Vector2.ZERO, r, base.darkened(0.18))
-	c.draw_circle(Vector2(-r * 0.12, -r * 0.14), r * 0.84, base)
-	var mid := PackedVector2Array()
-	for i in 5:
-		var d := Vector2.from_angle(a + i * TAU / 5)
-		mid.append(d * r * 0.4)
-		c.draw_line(d * r * 0.4, d * r * 0.78, patch, 2)
-		c.draw_arc(Vector2.ZERO, r * 0.86, a + i * TAU / 5 - 0.3, a + i * TAU / 5 + 0.3, 4, patch, r * 0.26)
-	c.draw_colored_polygon(mid, patch)
-	c.draw_circle(Vector2(-r * 0.4, -r * 0.5), r * 0.16, Color.WHITE)
+	var k := (2.0 * r + 6.0) / 33.0
+	c.draw_set_transform_matrix(Transform2D(0.0, squash * k, 0.0, pos) * Transform2D(a, Vector2.ZERO))
+	Kit.Art.put(c, "beach", "ball", Vector2(0, 17), GOLD if gold else Color.WHITE)
 	c.draw_set_transform(Vector2.ZERO)
 
 func _slipper(c: CanvasItem, at: Vector2, a: float, size: float, col: Color, solid := true) -> void:
-	c.draw_set_transform(at, a, Vector2(size, size))
-	var sole := PackedVector2Array([Vector2(-26, -7), Vector2(-18, -10), Vector2(2, -8), Vector2(18, -12), Vector2(28, -6), Vector2(29, 4), Vector2(20, 11), Vector2(2, 8), Vector2(-18, 9), Vector2(-26, 6)])
-	if solid:
-		Kit.shape(c, sole, col, 6)
-		var inner := PackedVector2Array()
-		for q in sole:
-			inner.append(q * 0.78)
-		c.draw_colored_polygon(inner, col.lightened(0.35))
-		for tip in [Vector2(-3, -8), Vector2(-3, 8)]:
-			c.draw_line(Vector2(17, 0), tip, Kit.INK, 7)
-			c.draw_line(Vector2(17, 0), tip, Color("fff4dc"), 3.5)
-	else:
-		c.draw_colored_polygon(sole, col)
+	# the shared flying slipper, turned around its middle; its toe looks up and right, so turn it by SLIP_TURN
+	# to keep the old meaning of a (toe along +x). A ghost of the trail is the same drawing, see-through.
+	var k := size * SLIP_SIZE
+	c.draw_set_transform(at, a + SLIP_TURN, Vector2(k, k))
+	Kit.Art.put(c, "beach", "slipper_flying", Vector2(0, 18.5), Color.WHITE if solid else Color(1, 1, 1, col.a))
 	c.draw_set_transform(Vector2.ZERO)
 
 func _keeper(c: CanvasItem) -> void:

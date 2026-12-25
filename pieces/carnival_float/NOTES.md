@@ -83,7 +83,28 @@ Make the macaw react to where it is hit (a hop on the claws, the head thrown bac
 for a pair, give it a proud flap when time runs out, keep the score numbers clear of its head, and put a little
 something on the bare deck at the end (streamers, a broken crown).
 
+## The shared drawings (props_party)
+
+- The hull is `float_deck`, made as wide as the old one (1.19 times); the mirrors that shine and the fringe that moves stay
+  by code on top of it. What is left of the wave tower is two boards of `deck_broken`.
+- A wheel on the float is `wheel` (62 px wide, as before), with the cracks that count the hits by code on top; a wheel that
+  has fallen is `wheel_half_1` and `wheel_half_2` side by side: whole, cracked, halves on the floor.
+- The plumes are five feathers of `feather_1`, `feather_2` and `feather_3`, fanned and waving as before; the fourth plume is
+  `feather_2` tinted blue. The lamps stay by code, as the card asks.
+- The macaw is `macaw`, the whole bird: narrow and low with the wings folded, wide and high as it raises them (the warning,
+  with the red floor ring by code), thrown down and wider on the beat. It turns round to look at the nearest fighter. The
+  worn paper, the iron brow and the light of the end stay by code.
+- Rules untouched: the bot scores 7000, as before the change.
+## Repairs (round 2)
+
+- Wings after a freeze (`piece.gd` 264, 270 to 273): the macaw now remembers the last drum it tried (`b.tried`) and lifts its
+  wings on the first tick of a fourth drum it has not tried yet, instead of only when `s.beat == 0`. A late start begins at
+  `s.beat`, so the flap still falls on the drums. Proof (script outside the repository, no buttons, a 5-tick freeze begun on each
+  of the 5 ticks before the drum, drums 28, 32 and 36, one and two players): wings opened 0 of 5 before, 5 of 5 after, at every drum.
+  In the two-player film the bot lands drum blows right before drums 16 and 24 (11.3 s and 16.3 s): the wings open both times.
+
 ## Repairs (nice to have)
 
 - The macaw holds on (`piece.gd` 293 and 294): before 18 s a blow that would take her last life now shows it: she shakes her head, digs her claws into the deck, a gold ring shines in place of the white flash, a clack is heard, and the blow is worth no points. Proof, 30 seeds with the bots, script outside the repository: she holds on about 7 times a match with one player and 10 with two (225 and 307 in all); before, those blows looked and scored like any other. Film of a fast pair: the score stops while the ring shows.
 - The macaw that got away (`piece.gd` 338 to 341): when the samba ends first, both make a small shrug (`_shrug`) for 46 ticks, then cheer; a won ending is as before. Proof: the usual film, and one where for that film only the bot left the macaw alone.
+- Joined again with main (#69 and #81): the shared drawing of the macaw, `tried` and `cling` all stay; while it holds on, the gold ring and the splinters are drawn on top of the drawing and the white flash waits. The pale paper patches now sit on the belly and the wings only, so the face of the drawing stays clean (looked at in a two-player film, 12 frames of the fight after many blows).

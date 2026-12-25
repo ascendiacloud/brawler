@@ -91,6 +91,7 @@ func tick(inputs: Array) -> void:
 	s.zoom = lerpf(s.zoom, minf(1.0, (FLOOR - 62.0) / (FLOOR - top + 36.0)), 0.035)
 	if s.hold > 0:
 		s.hold -= 1
+		s.t -= 1     # the clock waits too, so no event written as s.t == n is skipped by a freeze
 		return
 	_weather()
 	for i in 2:
@@ -436,25 +437,24 @@ func draw(c: CanvasItem) -> void:
 	_rain(c)
 	c.draw_set_transform(Vector2.ZERO)
 
+## The two colours that have a shared drawing: name, width and height in list.json.
+const BOX_ART := {0: ["container_red", 180.0, 83.0], 1: ["container_blue", 180.0, 84.0]}
+## How wide the spreader drawing is on the hook, in game px.
+const SPREAD := 52.0
+## The pelican is drawn at this size of its shared drawing, sitting or flying.
+const BIRD := 1.1
+
 func _box(c: CanvasItem, form: Transform2D, col: int, gold: bool, lock: int, flash := 0, tint := Color(0, 0, 0, 0)) -> void:
 	c.draw_set_transform_matrix(_cam() * form)
 	var paint: Color = PAINT[col] if not gold else Color("ffd23f")
 	var half := WIDE * 0.5
-	c.draw_rect(Rect2(-half - 1, -TALL - 1, WIDE + 2, TALL + 2), Kit.INK)
-	c.draw_rect(Rect2(-half + 2, -TALL + 2, WIDE - 4, TALL - 4), paint.darkened(0.12))
-	for j in 11:   # the folds of the steel
-		c.draw_line(Vector2(-half + 9 + j * 5.6, -TALL + 5), Vector2(-half + 9 + j * 5.6, -5), paint.darkened(0.38), 2.2)
-		c.draw_line(Vector2(-half + 11.2 + j * 5.6, -TALL + 5), Vector2(-half + 11.2 + j * 5.6, -5), paint.lightened(0.18), 1.4)
-	c.draw_rect(Rect2(half - 21, -TALL + 4, 16, TALL - 8), paint.darkened(0.05))   # the doors and their bars
-	for j in 3:
-		c.draw_line(Vector2(half - 18 + j * 5, -TALL + 4), Vector2(half - 18 + j * 5, -4), Color("efe6e2") if j != 1 else Kit.INK, 1.6)
-	c.draw_line(Vector2(-half + 2, -TALL + 3), Vector2(half - 2, -TALL + 3), paint.lightened(0.42), 3.0)
-	c.draw_line(Vector2(-half + 2, -3), Vector2(half - 2, -3), paint.darkened(0.42), 3.0)
-	c.draw_line(Vector2(-half + 14, -7), Vector2(-half + 17, -13), Color("7a3a22"), 2.5)
-	for x in [-half + 3.5, half - 3.5]:
-		for y in [-TALL + 3.5, -3.5]:
-			c.draw_rect(Rect2(x - 3.5, y - 3.5, 7, 7), Kit.INK)
-			c.draw_rect(Rect2(x - 2, y - 2, 4, 4), Color("cfc6d2"))
+	var art: Array = [] if gold else BOX_ART.get(col, [])
+	if not art.is_empty():   # red and blue: the shared drawing, squeezed to the same 92 x 27 as the boxes made by code
+		c.draw_set_transform_matrix(_cam() * form * Transform2D(0.0, Vector2((WIDE + 2.0) / art[1], (TALL + 2.0) / art[2]), 0.0, Vector2(0, 1)))
+		Kit.Art.put(c, "harbour", art[0], Vector2.ZERO)
+		c.draw_set_transform_matrix(_cam() * form)
+	else:
+		_painted_box(c, paint)
 	if gold:
 		var shine := fmod(s.t * 2.2, 190.0) - 46.0
 		if shine < 34.0:
@@ -471,6 +471,25 @@ func _box(c: CanvasItem, form: Transform2D, col: int, gold: bool, lock: int, fla
 	if flash > 0:   # the tick it lands, it flashes white
 		c.draw_rect(Rect2(-half, -TALL, WIDE, TALL), Color(1, 1, 0.95, 0.16 * flash))
 	c.draw_set_transform_matrix(_cam())
+
+## A container made by code: four of the six colours and the golden ones.
+func _painted_box(c: CanvasItem, paint: Color) -> void:
+	var half := WIDE * 0.5
+	c.draw_rect(Rect2(-half - 1, -TALL - 1, WIDE + 2, TALL + 2), Kit.INK)
+	c.draw_rect(Rect2(-half + 2, -TALL + 2, WIDE - 4, TALL - 4), paint.darkened(0.12))
+	for j in 11:   # the folds of the steel
+		c.draw_line(Vector2(-half + 9 + j * 5.6, -TALL + 5), Vector2(-half + 9 + j * 5.6, -5), paint.darkened(0.38), 2.2)
+		c.draw_line(Vector2(-half + 11.2 + j * 5.6, -TALL + 5), Vector2(-half + 11.2 + j * 5.6, -5), paint.lightened(0.18), 1.4)
+	c.draw_rect(Rect2(half - 21, -TALL + 4, 16, TALL - 8), paint.darkened(0.05))   # the doors and their bars
+	for j in 3:
+		c.draw_line(Vector2(half - 18 + j * 5, -TALL + 4), Vector2(half - 18 + j * 5, -4), Color("efe6e2") if j != 1 else Kit.INK, 1.6)
+	c.draw_line(Vector2(-half + 2, -TALL + 3), Vector2(half - 2, -TALL + 3), paint.lightened(0.42), 3.0)
+	c.draw_line(Vector2(-half + 2, -3), Vector2(half - 2, -3), paint.darkened(0.42), 3.0)
+	c.draw_line(Vector2(-half + 14, -7), Vector2(-half + 17, -13), Color("7a3a22"), 2.5)
+	for x in [-half + 3.5, half - 3.5]:
+		for y in [-TALL + 3.5, -3.5]:
+			c.draw_rect(Rect2(x - 3.5, y - 3.5, 7, 7), Kit.INK)
+			c.draw_rect(Rect2(x - 2, y - 2, 4, 4), Color("cfc6d2"))
 
 func _tower(c: CanvasItem, i: int, jolt: Vector2) -> void:
 	var k: Dictionary = s.cranes[i]
@@ -542,16 +561,18 @@ func _jib(c: CanvasItem, i: int) -> void:
 	var held: bool = k.fall.is_empty() and k.wait == 0 and s.t < PLAY
 	var hook := _hook(i)
 	var lean := (hook.x - pivot.x) / 260.0
-	var grip := hook - Vector2(0, TALL + 6.0)
-	if k.open > 0:   # freed of the weight, it springs up
-		grip.y -= 9.0 * Kit.swell(k.open / 18.0)
+	# the spreader is the shared drawing, made small; its claws rest on the roof of the container and the two ropes
+	# of the trolley meet its own rope
+	var turn := -lean * 0.6
+	var feet := hook + Vector2(0, -TALL + 1.0).rotated(turn)
+	if k.open > 0:
+		feet.y -= 9.0 * Kit.swell(k.open / 18.0)
+	var top := feet + Vector2(0, -SPREAD * 131.0 / 180.0 * 0.85).rotated(turn)   # a little lower than drawn: the ropes are short
 	for side in [-1.0, 1.0]:
-		c.draw_line(pivot + Vector2(9 * side, 2), grip + Vector2(28 * side, -2), Kit.INK, 4.5)
-		c.draw_line(pivot + Vector2(9 * side, 2), grip + Vector2(28 * side, -2), Color("cfc6d2"), 1.6)
-	c.draw_set_transform_matrix(_cam() * Transform2D(-lean * 0.6, grip))
-	Kit.box(c, Rect2(-40, -4, 80, 7), Color("ffd23f"), 2.5)
-	for j in 5:
-		c.draw_line(Vector2(-34 + j * 16, 3), Vector2(-28 + j * 16, -4), Kit.INK, 4.0)
+		c.draw_line(pivot + Vector2(9 * side, 2), top, Kit.INK, 4.5)
+		c.draw_line(pivot + Vector2(9 * side, 2), top, Color("cfc6d2"), 1.6)
+	c.draw_set_transform_matrix(_cam() * Transform2D(turn, Vector2(1.0, 0.85), 0.0, feet))
+	Kit.Art.put(c, "harbour", "spreader", Vector2.ZERO, Color.WHITE, SPREAD / 180.0)
 	c.draw_set_transform_matrix(_cam())
 	if held:
 		var grow := Kit.overshoot(Kit.span(k.load, 0, 12))
@@ -635,41 +656,51 @@ func _pelican(c: CanvasItem) -> void:
 	var plop := Kit.swell(Kit.span(b.t, 0, 12)) * 0.22 if not fly else 0.0
 	var base := _cam() if s.win < 0 else Transform2D()   # on a tower it lives in the camera, on a head it does not
 	var lift := 16.0 * Kit.swell(1.0 - b.hop / 16.0) if b.hop > 0 else 0.0
-	c.draw_set_transform_matrix(base * Transform2D(0.0, Vector2(dir * 1.15 * (1.0 + plop), 1.15 * (1.0 - plop)), 0.0, Vector2(b.x, b.y - lift)))
-	var white := Color("fbf3ea")
-	var grey := Color("8d8399")
-	var bill := Color("ffa53a")
-	for x in [-5.0, 5.0]:
-		var foot := Vector2(x, 0) if not fly else Vector2(x - 14, -8)
-		c.draw_line(Vector2(x, -13), foot, Kit.INK, 6.5)
-		c.draw_line(Vector2(x, -13), foot, bill, 3.0)
-		if not fly:
-			c.draw_line(foot + Vector2(-2, -1), foot + Vector2(8, -1), Kit.INK, 6.0)
-			c.draw_line(foot + Vector2(-1, -1), foot + Vector2(7, -1), bill, 3.0)
-	Kit.shape(c, PackedVector2Array([Vector2(-34, -20), Vector2(-26, -31), Vector2(-8, -39), Vector2(11, -36), Vector2(19, -25), Vector2(12, -13), Vector2(-6, -9), Vector2(-22, -13)]), white, 3.0)
-	c.draw_line(Vector2(-22, -14), Vector2(10, -13), Color("d9cbd6"), 4.0)
-	var look := 0.0 if fly else (6.0 if int(b.t) % 90 > 60 else 0.0)
-	var head := Vector2(17 - look * 0.4, -63 + look * 0.4)
-	Kit.limb(c, Vector2(12, -29), Vector2(21, -46), 7.0, 5.0, white)
-	Kit.limb(c, Vector2(21, -46), head, 5.0, 5.0, white)
-	Kit.disc(c, head, 8.5, white)
-	c.draw_line(head + Vector2(-6, -7), head + Vector2(-15, -12 + look), Kit.INK, 4.0)
-	# the great bill and its loose pouch
-	var gape := 4.0 + 7.0 * Kit.swell(Kit.span(int(b.t) % 80, 20, 46))
-	Kit.shape(c, PackedVector2Array([head + Vector2(6, 1), head + Vector2(43, 11), head + Vector2(31, 14 + gape), head + Vector2(15, 14 + gape), head + Vector2(5, 7)]), Color("ffcf6b"), 2.5)
-	Kit.shape(c, PackedVector2Array([head + Vector2(5, -4), head + Vector2(28, 1), head + Vector2(46, 9), head + Vector2(42, 13), head + Vector2(6, 3)]), bill, 2.5)
-	c.draw_circle(head + Vector2(2, -2), 3.0, Kit.INK)
-	c.draw_circle(head + Vector2(3, -3), 1.1, Color.WHITE)
-	if fly:
-		var beat := sin(b.t * 0.42)
-		if absf(beat) < 0.35:
-			beat = 0.35 if beat >= 0.0 else -0.35
-		Kit.shape(c, PackedVector2Array([Vector2(10, -33), Vector2(6, -36 - 34 * beat), Vector2(-18, -36 - 62 * beat), Vector2(-40, -35 - 50 * beat), Vector2(-28, -34 - 22 * beat), Vector2(-20, -33)]), white, 3.0)
-		c.draw_line(Vector2(-18, -36 - 56 * beat), Vector2(-36, -35 - 47 * beat), grey.darkened(0.4), 7.0)
-	else:
-		Kit.shape(c, PackedVector2Array([Vector2(7, -33), Vector2(-10, -35), Vector2(-37, -21), Vector2(-22, -16), Vector2(0, -19)]), grey.lightened(0.45), 2.5)
-		c.draw_line(Vector2(-13, -23), Vector2(-32, -20), grey.darkened(0.3), 4.0)
+	c.draw_set_transform_matrix(base * Transform2D(0.0, Vector2(dir * BIRD * (1.0 + plop), BIRD * (1.0 - plop)), 0.0, Vector2(b.x, b.y - lift)))
+	if not fly:   # sitting, it is the shared drawing; it looks to +x like the one made by code
+		Kit.Art.put(c, "harbour", "pelican", Vector2.ZERO)
+		c.draw_set_transform(Vector2.ZERO)
+		return
+	# Flying there is no drawing: the same bird by code, in the colours and the size of the drawing (77 x 74, feet at 0)
+	var cream := Color("fdf4e3")
+	var brown := Color("954629")
+	var dark := Color("522a23")
+	var light := Color("b46d4e")
+	var bill := Color("e57b2c")
+	for x in [-6.0, 5.0]:   # the feet tucked back
+		c.draw_line(Vector2(x, -14), Vector2(x - 15, -9), Kit.INK, 6.5)
+		c.draw_line(Vector2(x, -14), Vector2(x - 15, -9), bill, 3.0)
+	Kit.shape(c, PackedVector2Array([Vector2(-37, -14), Vector2(-28, -24), Vector2(-10, -31), Vector2(10, -32), Vector2(19, -24), Vector2(15, -14), Vector2(-4, -10), Vector2(-24, -11)]), cream, 3.0)
+	Kit.shape(c, PackedVector2Array([Vector2(-38, -14), Vector2(-28, -24), Vector2(-20, -18), Vector2(-26, -11)]), dark, 2.5)   # the brown tail
+	c.draw_line(Vector2(-18, -13), Vector2(12, -14), Color("fae1b5"), 4.0)
+	var head := Vector2(8, -61)
+	Kit.limb(c, Vector2(13, -26), Vector2(16, -44), 7.5, 6.0, cream)
+	Kit.limb(c, Vector2(16, -44), head, 6.0, 6.0, cream)
+	Kit.disc(c, head, 8.5, cream)
+	c.draw_line(head + Vector2(-6, -6), head + Vector2(-12, -11), Color("fae1b5"), 4.0)   # the tuft
+	# the long bill and its pouch, as in the drawing
+	var gape := 2.0 + 4.0 * Kit.swell(Kit.span(int(b.t) % 80, 20, 46))
+	Kit.shape(c, PackedVector2Array([head + Vector2(4, 2), head + Vector2(30, 15), head + Vector2(22, 15 + gape), head + Vector2(10, 11 + gape), head + Vector2(3, 7)]), Color("edb76c"), 2.5)
+	Kit.shape(c, PackedVector2Array([head + Vector2(3, -4), head + Vector2(18, 2), head + Vector2(30, 13), head + Vector2(27, 16), head + Vector2(4, 4)]), bill, 2.5)
+	c.draw_circle(head + Vector2(1, -3), 3.2, Kit.INK)
+	c.draw_circle(head + Vector2(1, -3), 2.2, Color("ffd23f"))
+	c.draw_circle(head + Vector2(1.5, -3), 1.0, Kit.INK)
+	var beat := sin(b.t * 0.42)
+	if absf(beat) < 0.35:
+		beat = 0.35 if beat >= 0.0 else -0.35
+	for f: Vector4 in [Vector4(-12, 47, -23, 68), Vector4(-16, 45, -31, 61), Vector4(-20, 41, -38, 50)]:   # three dark fingers
+		Kit.limb(c, _up(f.x, -31.0, f.y, beat), _up(f.z, -31.0, f.w, beat), 4.5, 2.5, dark, 2.0)
+	var wing := PackedVector2Array([_up(9, -28, 0, beat), _up(4, -31, 30, beat), _up(-8, -31, 50, beat), _up(-20, -31, 46, beat),
+			_up(-27, -30, 32, beat), _up(-29, -29, 20, beat), _up(-22, -28, 10, beat), _up(-14, -28, 0, beat)])   # the brown arm
+	Kit.shape(c, wing, brown, 2.5)
+	c.draw_line(_up(5, -30, 8, beat), _up(-5, -31, 44, beat), light, 4.5)   # the pale edge in front, as on the drawing
+	for j in 3:
+		c.draw_line(_up(-12 - j * 5, -30, 38 - j * 4, beat), _up(-20 - j * 3, -29, 18 - j * 3, beat), dark, 2.0)
 	c.draw_set_transform(Vector2.ZERO)
+
+## A point of the flying wing: z is how far it goes up (beat 1) or down (beat -1).
+func _up(x: float, y: float, z: float, beat: float) -> Vector2:
+	return Vector2(x, y - z * beat)
 
 ## The wind sock between the towers says it before the wind comes.
 func _sock(c: CanvasItem) -> void:

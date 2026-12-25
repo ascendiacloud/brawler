@@ -45,6 +45,22 @@ random buttons.
     the head.
 12. The moment to show a friend: 21.3 s, the line flashes white and red under the dive and the other kite falls loose.
 
+## The shared drawings (props_beach)
+
+- A kite whose line was cut is now the shared `kite_torn` (through `Kit.Art.put`), tinted to the colour of its owner,
+  with no code tail, because its tail is in the drawing: one torn kite that swings down like a leaf. The same drawing is
+  the kite caught on the winner's tail, the kite that lands on its owner's head (the code ends that hung over his face
+  are gone, they were a second tail) and the kite the dog runs away with (its dragged code tail is gone for the same reason).
+- The drawn tail turns over with a gust (the drawing is mirrored through a squash), so it still streams down the wind.
+- The kites in the sky stay the paper kites drawn by code, with their code tails. I tried `kite_blue` and `kite_red`
+  (they are still in the code: `FLYING_ART := true` shows them) and filmed both side by side: the drawn tail is short and
+  stiff, it turns with the kite but does not trail behind a dive, does not wave and does not stream half a second before
+  a gust. The code tail does all of that, and the gust warning is a rule the player reads, so the card's own condition
+  applies: the still tail looks dead, keep the kite with its tail.
+- Still by code: the lines, the snap, the glow of a dive (drawn round the paper of the drawing when `FLYING_ART` is on),
+  the "come and take it" ring, the bursts and the numbers.
+- The tint turns the bamboo of the torn kite into the colour of the paper too; the ink outline still shows the frame.
+
 ## Weak points
 
 - The film bot is soft: random button presses do about as well as it does, because a kite that stalls low near the roofs
@@ -56,3 +72,14 @@ random buttons.
 ## Next
 
 Keep the kites higher by default so the people stay clear, and a sharper bot for the film.
+
+## Repairs (round 2)
+
+- The freeze of a cut no longer skips the bell (`piece.gd` 73 to 77): during the stop the clock waits too (`s.t -= 1`), so the
+  snap and its points always come before the bell. Proof, the cut's freeze beginning 1 to 8 ticks before the bell, 1 and 2
+  players: with the piece's own 7-tick freeze, bell lost in 6 of 8 runs before (and points given after the bell time in the same
+  6), 0 of 8 after; with a 9-tick freeze, 8 of 8 before, 0 of 8 after. `check` GREEN, 29.3 / 29.4 s.
+- No points after the bell, and one winner (`piece.gd` 91 and 317 to 326, with 102): a lost kite can only be caught before the
+  bell, and the winner is decided once at the bell and kept in `s.win`. Proof: player 0 leads 1000 to 900 at the bell, then a
+  lost kite is put beside player 1's kite (and beside player 0's, and both): before, player 1 caught it, 1000 to 1300, and the
+  winner changed (1 and 2 players); after, 0 catches, the score and the winner never move until the end (6 of 6 runs).

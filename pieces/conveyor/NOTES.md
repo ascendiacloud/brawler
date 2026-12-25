@@ -13,7 +13,27 @@ Points: 100 a crate, 50 a whole sack, 200 a full pallet, 500 for ten clean in a 
 each time one of its crates bursts, plus 50 for every second left. A torn sack costs 50.
 
 `bash kit.sh check conveyor`: GREEN. The bot scores 2940; standing still scores 450 (the whole sacks still arrive).
-Frame time about 0.7 ms alone and 1.1 ms for two.
+Frame time in check: 0.99 ms alone and 1.25 ms for two with the shared drawings (1.20 ms for two before, same machine).
+
+## Shared drawings (props_harbour)
+
+Used through `Kit.Art`, from `art/props/harbour/`: `crate_target` (whole crate), `crate_split` (a strap crate after one
+punch, and the giant load once it cracks), `coffee_sack` (on the belt and in the pile), `coffee_sack_torn`, `belt`,
+`spreader` (only the part that holds the pallet), `plank_1`, `plank_2`, `plank_3`.
+
+Stayed code, because it tells the player something or moves:
+- the rubber of the belt and its seams that ride along, and the bolts that turn on the rollers (the drawing stands still);
+- the red target painted back over `crate_split`, at the same place as on `crate_target`, so a cracked crate still says
+  "break it"; the steel straps; the extra cracks that count the hits on the giant load;
+- the white flash of a hit (now a bright tint of the drawing, so the red target shows through it);
+- the sag and lean of a sack on the rollers (a squash and a skew of the drawing), the squash of a sack that lands,
+  the flattening of a torn sack, the red bits of target on the flying planks, every shadow, bean, straw and dust;
+- the pallet, the slings and the cable of the crane, the sheds and their lamps, the forklift, the cup.
+- The green bean stencil of the old sacks is gone: the drawing has none, and it told the player nothing that the
+  sack shape does not.
+- The belt drawing is 290 wide; it is scaled to 302 so that it fills the visible belt from the shed to the pallet.
+- In the film the bot kicks the strap crates, so the split crate with its painted target shows on the giant load only;
+  on the belt it shows when a strap crate takes one punch.
 
 ## Against BAR.md, honestly (seconds from the two-player film)
 
@@ -46,3 +66,14 @@ Frame time about 0.7 ms alone and 1.1 ms for two.
 
 A clearer coffee print on the sacks, a little more room between the two belts' things so the eye can rest, and a cup
 with a real saucer pattern and steam that curls.
+
+## Repairs (round 2)
+
+- The freeze of a blow no longer skips an event (`piece.gd` 70 to 73): during the hit-stop the clock of the stage waits too
+  (`s.t -= 1`). A freeze begun on each of the 8 ticks before the event, one run each (1 and 2 players, seeds 1 and 7):
+  the double load becoming solid (tick 1330) and the motor of the forklift (tick 1235) now happen in 8 of 8, and the bots
+  then break both crates in 8 of 8; before, with a freeze long enough to cover the event they failed in 8 of 8, with the
+  freeze of a blow (4 ticks) in 3 of 8. The belts no longer leave a crate halfway: with a blow every 12 ticks between the
+  last thing out (1130) and the stop of the belts (1235), something stayed on the belts in 50 of 100 games before (55
+  things), 0 of 100 after (plain bot games: 0 of 100 before and after). The stage now lasts 29.3 s with one player and
+  31.1 s with two in `check`. Measured with a probe kept outside the repository.

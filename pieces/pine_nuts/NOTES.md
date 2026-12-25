@@ -58,3 +58,24 @@ from the nuts that happen to fall on the spot.
 
 Make jays come sooner to whoever stands still, give the cone a more pointed shape with open scales after the burst, and a
 short stop with a puff of feathers when a jay is scared.
+
+## The shared drawings (props_south)
+
+- The cone is now `cone`, then `cone_swollen` from half of the swelling, then `cone_bursting` from three quarters, the tick
+  where the old heart turned white. It also brightens toward white over the last quarter, as before. The stalk, the halo of
+  orange light and the shaking stay by code; the size still follows the old radius.
+- Nuts on the road, in a jay's beak and in the pile are `pine_nut`, turned to the old angle. The glowing trail of a falling
+  nut stays by code.
+- The pile is `pine_nut_heap`, stacked in smaller heaps as it grows, as high as before (`_pile`).
+- The basket is `basket`, and `basket_full` once it holds a nut. The point is still the rim; the drawing goes down by its height.
+- The jay is `jay` when it sits and `jay_flying` in the air, with a small squash on the beat of the old wings and a nod when
+  it pecks. The crest that stood up when it was scared is gone with the old jay: a scared jay now flashes a little brighter,
+  shakes and keeps its long complaint by code.
+- Rules untouched: the bot scores 570, as before the change.
+## Repairs (round 2)
+
+- The freeze of a blow no longer skips an event (`piece.gd` 74 to 77): during the hit-stop the clock of the stage waits too
+  (`s.t -= 1`). A freeze begun on each of the 8 ticks before the event, one run each (1 and 2 players, seeds 1 and 7):
+  the bell with a winner (tick 1440) and the giant cone (tick 1080, hung and burst) now happen in 8 of 8; before, with a
+  freeze long enough to cover the event they failed in 8 of 8, with a freeze of a blow (4 ticks) in 3 of 8. The stage now
+  lasts 27.7 s in `check` (the freezes add about a second). Measured with a probe kept outside the repository.

@@ -19,10 +19,30 @@ How it is made:
 - A hit nut stops for 3 ticks (a golden one 5), then two halves and the water fly. All of that is computed from the age of the hit.
 - The music is a soft baiao: triangle, zabumba and stick.
 
+## Shared drawings
+
+From `art/props/beach/`, through `Kit.Art.put`; only the drawing changed, no rule, time or size:
+
+- `coconut_bunch`: the bunch in each crown (`_bunch`). It shakes, turned by the transform, while one of its nuts works loose.
+- `coconut`, `coconut_gold`: every whole nut (`_nut`): the one that works loose, the falling ones (they turn around the middle
+  of the nut), the one held on the fist, the mother nut and its hanging start.
+- `coconut_cracked`: a nut that hit the street and nobody drank (`_fallen`).
+- `coconut_open`: the first 5 ticks of a split (`_split`), then the two halves made by code fly apart. The halves are now green
+  like the drawings.
+
+Kept by code, because the drawing says less:
+
+- The bunch is one fixed picture, so it cannot show which nut will drop: that nut is still drawn alone in front, on its stem that
+  stretches, with the white marks. A slot that has dropped its nut no longer shows empty.
+- There is no golden `coconut_open` and no golden `coconut_cracked`: a golden nut opens straight into the halves made by code, and a
+  golden nut on the street keeps the crack drawn by code.
+- The mother nut uses `coconut_gold` and not `coconut` as the card says: she was always golden, and her two halves are golden.
+- The white light of a hit stays as a white disc over the drawing, since a tint cannot make a green drawing white.
+
 ## Weak points
 
 - The patch over the painted palms belongs to this exact background. If the picture of Fortaleza changes, the patch must change too.
-- The hanging nuts are small, and the trembling one is easier to notice by its white marks than by its movement.
+- The bunch is partly hidden by the front leaves, and the trembling nut is easier to notice by its white marks than by its movement.
 - The fountain goes up as one thick column with a cartoon crown; it could break up more on the way.
 - With two players the rain has many numbers, halves and drops on the screen at once.
 - If nobody opens the mother nut in time, the cheer comes without the fountain.
@@ -32,3 +52,13 @@ How it is made:
 ## Next
 
 Bigger bunches, a second kind of split for the jump kick, and a small ending for a mother nut that stays closed.
+
+## Repairs (round 2)
+
+- With two players, one nut in each group of five now falls from the other palm (`piece.gd` 106), as the comment says. No crossing is planned
+  later than 270 ticks before the rain, so nobody walks across while it rains, and the rain falls on each player's own palm again.
+  Proof (script outside the repository, `start()` only): seed 7 (the film) lists player 1 with 7 nuts on palm 0 and 1 on palm 1, player 2 with
+  1 on palm 0 and 9 on palm 1; over seeds 1 to 60 both players have nuts on both palms in 60 of 60 (before: 0 of 60). The longest crossing
+  walk is 192.5 ticks and every walk of more than 84 px still has at least 29 ticks of room before its nut lands (the same as before).
+  The two long walks cost each player about 4 nuts: 18.7 per player on average instead of 22.5. In the film the two pass through each
+  other for a moment, around second 10.4.
