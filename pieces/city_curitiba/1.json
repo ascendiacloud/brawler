@@ -21,6 +21,56 @@
     205
    ],
    "what": "two road arrows, one mirrored and half faded, over seam 1-2, and the row of paint above them; one run of clean road"
+  },
+  {
+   "kind": "seam",
+   "box": [
+    2118,
+    14,
+    54,
+    42
+   ],
+   "what": "up close the big tuft of the first pine was cut straight at the seam: it ends now in its own round edge of needles, taken from the outer rim of a tuft on the other side of the same crown, turned round and matched to its colours"
+  },
+  {
+   "kind": "mirrored copy",
+   "box": [
+    2120,
+    50,
+    52,
+    62
+   ],
+   "what": "the small tuft at the seam was a mirrored half with a smeared middle, and the lower branch ended in needles cut straight at the seam: now one whole tuft at the end of that branch, taken from the outer tuft of the same pine and turned round, with clean sky around it"
+  },
+  {
+   "kind": "repeated thing",
+   "box": [
+    2149,
+    334,
+    23,
+    70
+   ],
+   "what": "the same pink blossoms stood twice side by side across the seam: the pink bush ends with its own last blossoms, and the bush behind it goes on from panel 2"
+  },
+  {
+   "kind": "seam",
+   "box": [
+    2128,
+    452,
+    44,
+    27
+   ],
+   "what": "a smeared band in the grass at the seam: the grass of panel 2 runs on into it"
+  },
+  {
+   "kind": "broken outline",
+   "box": [
+    2128,
+    468,
+    44,
+    44
+   ],
+   "what": "the little plant on the curb had a dirty edge, pink specks between the leaves and a dark mark at its foot: one clean plant on clean curb stones"
   }
  ]
 }
