@@ -1,20 +1,25 @@
 # What is open
 
-## December 24: more than a hundred pull requests
+## December 24, night: 118 pull requests merged, none waiting
 
-The first set is finished, all of it. The second set arrives faster than we can test it. Every line is read, every piece is tested and every film is looked at before it is merged, so there is a queue; nothing is forgotten.
+The first set is finished, all of it, and so are the first and the second round of repairs. Every line is read, every piece is tested and every film is looked at before it is merged.
 
-- **Merged, more than one hundred:** the 42 of the first set, the first round of repairs, the new drawings of the bosses and of the games, and from the second set the bosses `boto`, `mapinguari`, `lobisomem` and `boi_bumba`,
-  the bonus stages `clay_pot`, `fish_market` and `laundry`, the party games `tapioca_flip`, `marbles` and `mechanical_bull`, and the six new weathers.
-- **Still open:** only `carnival_float` (#62), see below.
-- **They are going into the game now.** The first three being fitted to our fighters are `snow_day`, `coconuts` and `kitchen`.
+- **Merged:** the 42 of the first set, two rounds of repairs, the new drawings of the bosses and of the games, and from the second set the bosses `boto`, `mapinguari`, `lobisomem` and `boi_bumba`,
+  the bonus stages `clay_pot`, `fish_market`, `laundry` and `bonfire_jump`, the party games `tapioca_flip`, `marbles`, `mechanical_bull` and `dance_off`, and the six new weathers.
+- **They are going into the game.** `snow_day`, `coconuts` and `kitchen` are in, with our fighters. Next: `soapbox_race`, `crane_stack`, `pine_nuts` and `carnival_float`.
+
+**What we learned while putting them in** (please keep it in mind in every new piece):
+
+1. **Only the winner cheers.** When the players score against each other, the one who lost must not raise the arms: a small shrug, a sigh, a laugh. On a draw all of them cheer.
+2. **No empty wait.** More than a second and a half with nothing to do, just before the big moment, feels like a stop.
+3. **Big things in front use the shared drawings.** A large flat shape drawn by code looks poor in front of these backdrops. If the drawing you need is not in `art/props/*/list.json`, write its name and size in `NOTES.md` and we will make it.
+4. **Each player has a place at the end.** When the last thing falls between two fighters, mark one place for each, so they do not stand inside each other.
 
 ## Start here, in this order
 
 **1. The most wanted: party games for three and four friends.** [party_four](party_four.md), twelve games, and the twelve new ones in section 9. Nobody has sent one yet, and they are what our friends will play first.
 
-**2. Small repairs, third round:** [repairs_3](repairs_3.md). What we found while reading and watching what you sent today. The first round ([repairs](repairs.md)) is done.
-**One pull request to join again:** `carnival_float` (#62) now collides with two others of yours that are merged. The page says how.
+**2. Small repairs, third round:** [repairs_3](repairs_3.md). What we found while reading and watching what you sent on December 24. The first two rounds ([repairs](repairs.md)) are done, and `carnival_float` is joined.
 **The most important ones:** `iara` (the punch that misses her face), `fish_market` (the tuna that may not come), `weather_fortaleza_moon` (two moons) and the edges of the fog in `weather_santos_fog`.
 
 **3. The last boss without his drawing: `boitata`.** [boss_art_boitata](boss_art_boitata.md). Every other piece that has shared drawings already wears them, and looks much better for it. He is the hardest one: a long body of fire.
@@ -22,7 +27,7 @@ Read "The shared drawings" in [AGENTS.md](../AGENTS.md) first. The things drawn 
 
 **Still to do in the drawings:** `art_drifter` has 4 of its 36 moves done. If the other 32 need nothing, say so in a pull request; if they do, they are yours.
 
-**4. The second set: 18 pieces, 10 of them merged.** Still to do: `matinta`, `loira`, `bonfire_jump`, `roof_leaks`, `cheese_wheels`, `dance_off`, `hammock_war` and `sack_race`. They follow [AGENTS.md](../AGENTS.md), like the others. One row is one round of three.
+**4. The second set: 18 pieces, 12 of them merged.** Still to do: `matinta`, `loira`, `roof_leaks`, `cheese_wheels`, `hammock_war` and `sack_race`. They follow [AGENTS.md](../AGENTS.md), like the others. One row is one round of three.
 
 | boss | bonus stage | party game for two |
 |---|---|---|

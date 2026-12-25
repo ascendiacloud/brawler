@@ -1,6 +1,6 @@
 # repairs_3: what the reading of December 24 found
 
-**Kind** repairs. **Guide** [AGENTS.md](../AGENTS.md). **Start** with "One pull request to join again", then the pieces already merged, then the others.
+**Kind** repairs. **Guide** [AGENTS.md](../AGENTS.md). **Start** with the items marked (needed).
 
 **The idea.** The same as [repairs](repairs.md): good pieces, small things. The first round of repairs was exactly right, with proof for every item. Do these the same way.
 
@@ -14,16 +14,9 @@ piece, put them in one pull request.
 
 ---
 
-## One pull request to join again
-
-**`carnival_float` (#62)**, the macaw that holds on and the shrug. It is good and we want it, but it now collides with #81 and #69, which are merged: all three
-change `s.bird`, and the macaw is a drawing now. On the same branch: `git fetch kit`, `git merge kit/main`, keep the shared drawing of the macaw **and** `tried`
-**and** `cling`. The gold ring, the shake of the head and the splinters go on top of the drawing.
-While you are there: the pale paper patches cover the face of the new macaw after a few blows. Put them on the wings and the body only; the face stays clean.
-
----
-
 ## Pieces already merged
+
+(`carnival_float` was here; it is joined and merged.)
 
 **`weather_fortaleza_moon`**
 1. **Two moons** (needed). The moon is tied to the street, once per panel. When the street scrolls, two moons stand in the sky at the same time, one at each
@@ -44,6 +37,10 @@ While you are there: the pale paper patches cover the face of the new macaw afte
    go under half: `maxf(absf(face), 0.5)`, and change the side in the middle. **The same in `curupira`, `saci`, `mula`, `iara` and any boss with a drawing that turns.**
 2. When a blow interrupts `stir`, `_nearer` (572) drops to zero at once and she jumps 40 px. Let it fade in 8 ticks.
 3. The second paw lands at tick 50 but the red floor already hurts at 46. Make them the same.
+
+**`bonfire_jump`** (#107), a small one: `_panic` (`piece.gd` 301 to 310) promises to keep the jump pressed during the scare, but a press at k = 18 to 20 is forgotten before the scare ends. Keep it 11 ticks or more.
+
+**`weather_curitiba`**, after your repair of the nuts, which is right: the branches at the top of the screen are flat green stars. Give them needles, a dark underside and two or three tones, like the araucarias of the backdrop.
 
 **`conveyor`**, one sign: in `look.gd` 150 the sack leans to the wrong side since the new drawing. `var lean := -wob * 34.0 / 66.0`.
 
