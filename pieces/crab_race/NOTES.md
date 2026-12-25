@@ -67,3 +67,8 @@ kinds of shell.
   slid like a sticker even with the hop; the rider sat over the face of the drawing; and the loser's crab could not hold its
   rider up by the shorts. So the crab, its eight legs, its claws and its eyes stay by code.
 - Check after the change: GREEN, the bot scores 317 (317 before), frame time about 1.0 to 1.3 ms.
+
+## Repairs (nice to have)
+
+- A dead heat went to player 1 (`piece.gd` 90, 155): `s.first` is 2 when both cross the line on the same tick, or when the time runs out with both at the same distance; then both get the 200 of the winner, both crabs dance, each in its own lane, and nobody is carried off (`_won`, `_ending`). Proof, one forced dead heat (both 3 px before the ribbon at the same speed): before `first` 0, scores 417 and 317, one crab dancing; now `first` 2, 417 and 417, two dancing. The same at the time limit with both level: before `first` 0, now 2.
+- The ring was gold from 10 to 16 ticks, but full speed is 9 to 12 (`piece.gd` 677 with 175, 186): the ring is now gold exactly on the frames where a tap gives full speed (`_gold`: a tap on the next tick comes after since + 1 ticks). Proof, by gap between taps: full speed 9 to 12; gold on the frame before the tap, before 11 to 17, now 9 to 12.
