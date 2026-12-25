@@ -69,3 +69,11 @@ pull won.
 
 A short shared hit stop on the beat itself for both bodies at once (so the rhythm stays), a winner who walks to the tub
 and points at the pot, a drawn flag with a pattern, and tuning the rival to miss more in the first pull.
+
+## The shared drawings (props_party)
+
+- The tub is `okra_tub`, drawn in front of whoever stands in it, as wide and as tall as the old clay wall. The back of the
+  tub (`_tub_back`) stays by code behind the diver. The stew that moves, the oil, the okra, the shrimp and the steam are
+  painted by code over the drawing, so the wave still runs when someone falls in. The diver stays visible from the waist up.
+- The pot that ends on a head, and the one floating in the stew, is `pot_hat`. The rope stays by code: it bends and trembles.
+- Rules untouched: the bot scores 210, as before the change.

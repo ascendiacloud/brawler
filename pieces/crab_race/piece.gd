@@ -30,6 +30,7 @@ const SHELL := [Color("3f7fd6"), Color("e4502f")]
 const BELLY := [Color("bfe0f2"), Color("ffcf9a")]
 const SAND := Color("f0c78d")
 const GOLD := Color("ffd23f")
+const GULL := 1.25   # the shared gull is 68 x 52; at this size it stands as tall as the flying one
 
 func info() -> Dictionary:
 	return {"kind": "bonus", "title": "Crab race", "city": "fortaleza", "seconds": 26}
@@ -492,14 +493,7 @@ func _shell(c: CanvasItem, k: Dictionary) -> void:
 	var at := Vector2(k.x, k.y - 3 - hop)
 	c.draw_set_transform(at, 0.12 * sin(k.t * 0.09), Vector2(u, u))
 	c.draw_arc(Vector2(0, -13), 24 + 3 * sin(k.t * 0.2), 0, TAU, 20, Color(1, 0.9, 0.4, 0.55), 4)
-	var fan := PackedVector2Array([Vector2(-6, 0)])
-	for i in 9:
-		var a := PI + PI * i / 8.0
-		fan.append(Vector2(0, -8) + Vector2(cos(a) * 19, sin(a) * (17 + 2 * (i % 2))))
-	fan.append(Vector2(6, 0))
-	Kit.shape(c, fan, Color("ffb7a0"), 3)
-	for i in 5:
-		c.draw_line(Vector2(0, -2), Vector2(-14 + i * 7, -21 + absf(i - 2) * 3), Color("e2607a"), 2)
+	Kit.Art.put(c, "beach", "shell", Vector2.ZERO)   # the shared shell; the ring that calls the crabs stays by code
 	c.draw_set_transform(Vector2.ZERO)
 
 func _gull(c: CanvasItem, i: int) -> void:
@@ -521,25 +515,32 @@ func _gull(c: CanvasItem, i: int) -> void:
 		spot.x += way * t * 3.0
 	Kit.shadow(c, spot, 46, lift)
 	var at := spot - Vector2(0, lift)
+	if r.gull == 1 and flap < 0.5:   # on the sand: the shared gull, turned to look at the crab; an angry peck is a lunge forward
+		var lunge := 0.1 * absf(sin(t * 0.5)) if t > 30 else 0.0
+		c.draw_set_transform(at, lunge, Vector2(-GULL, GULL))
+		Kit.Art.put(c, "beach", "gull", Vector2.ZERO)
+		c.draw_set_transform(Vector2.ZERO)
+		return
+	# flying in and away there is no drawing: this one is by code, in the colours of the drawing
 	var ink := Kit.INK
-	var white := Color("fff8ec")
+	var white := Color("f6eade")
 	var bob := 3.0 * sin(t * 0.25)
 	if flap < 0.5:
-		c.draw_line(at + Vector2(-5, -14), at + Vector2(-6, 0), Color("f08a2c"), 4)
-		c.draw_line(at + Vector2(6, -14), at + Vector2(5, 0), Color("f08a2c"), 4)
+		c.draw_line(at + Vector2(-5, -14), at + Vector2(-6, 0), Color("ee9f0a"), 4)
+		c.draw_line(at + Vector2(6, -14), at + Vector2(5, 0), Color("ee9f0a"), 4)
 	Kit.limb(c, at + Vector2(-19, -21), at + Vector2(9, -25), 7, 14, white)
 	Kit.limb(c, at + Vector2(12, -34), at + Vector2(16, -50 + bob), 7, 9, white)
 	var head := at + Vector2(17, -52 + bob)
 	var angry := 4.0 * absf(sin(t * 0.5)) if r.gull == 1 and t > 30 else 0.0
-	Kit.shape(c, PackedVector2Array([head + Vector2(7, -5), head + Vector2(27, -2 - angry), head + Vector2(7, 1)]), Color("ffb52e"), 2)
-	Kit.shape(c, PackedVector2Array([head + Vector2(7, 1), head + Vector2(22, 4 + angry), head + Vector2(6, 6)]), Color("f08a2c"), 2)
+	Kit.shape(c, PackedVector2Array([head + Vector2(7, -5), head + Vector2(27, -2 - angry), head + Vector2(7, 1)]), Color("ee9f0a"), 2)
+	Kit.shape(c, PackedVector2Array([head + Vector2(7, 1), head + Vector2(22, 4 + angry), head + Vector2(6, 6)]), Color("d0860a"), 2)
 	c.draw_circle(head + Vector2(3, -2), 2.8, ink)
 	c.draw_line(head + Vector2(-2, -8), head + Vector2(8, -5), ink, 3)
 	var beat := sin(t * 0.7) * flap
 	var tip := at + Vector2(-34, -24 - 44 * beat) if flap > 0.05 else at + Vector2(-27, -18)
-	Kit.limb(c, at + Vector2(2, -28), tip, 9, 3, Color("9fb0c4"))
+	Kit.limb(c, at + Vector2(2, -28), tip, 9, 3, Color("9b8fa2"))
 	if flap > 0.05:
-		Kit.limb(c, at + Vector2(4, -30), at + Vector2(34, -34 - 40 * beat), 8, 3, Color("9fb0c4"))
+		Kit.limb(c, at + Vector2(4, -30), at + Vector2(34, -34 - 40 * beat), 8, 3, Color("8a7f96"))
 
 func _crab(c: CanvasItem, i: int) -> void:
 	var r: Dictionary = s.r[i]

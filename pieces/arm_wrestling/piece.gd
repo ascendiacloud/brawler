@@ -23,8 +23,10 @@ const TOP := 82.0
 const SKIN := Color("d9a074")
 const HOT := Color("e2352f")
 const SPENT := Color("8a3f86")
-const WOOD := Color("a8642f")
-const IRON := Color("5c6172")
+const WOOD := Color("c25a1f")   # the staves of the burst, in the colours of the shared barrel
+const IRON := Color("54456a")
+const GULL := 0.68   # 68 x 52 drawing, the size of the old gull
+const BARREL_WIDE := 1.55   # the drawing is 68 px wide; the old barrel was about 105
 
 func info() -> Dictionary:
 	return {"kind": "bonus", "title": "Arm wrestling", "city": "santos", "seconds": 28}
@@ -319,7 +321,7 @@ func draw(c: CanvasItem) -> void:
 	var broken: bool = s.round == 3
 	if not broken or s.hold > 0:
 		c.draw_set_transform(base, s.tilt, Vector2(ZOOM, ZOOM))
-		_barrel(c)
+		_barrel(c, base)
 	c.draw_set_transform(base, 0.0, Vector2(ZOOM, ZOOM))
 	var men := [_pose(0), _pose(1)]
 	var order := [0, 1]
@@ -568,32 +570,11 @@ func _arm(c: CanvasItem, i: int, p: Dictionary) -> void:
 		var knuckle := hand + Vector2(d * (3 + k * 2), -6 + k * 5)
 		c.draw_line(knuckle, knuckle + Vector2(d * 6, 1), Kit.INK, 1.8)
 
-func _barrel(c: CanvasItem) -> void:
-	var pts := PackedVector2Array()
-	for k in 9:
-		var u := k / 8.0
-		pts.append(Vector2(-(44 + 11 * sin(u * PI)), -TOP + TOP * u))
-	for k in 9:
-		var u := 1.0 - k / 8.0
-		pts.append(Vector2(44 + 11 * sin(u * PI), -TOP + TOP * u))
-	Kit.shape(c, pts, WOOD, 4)
-	for k in 7:   # staves, dark to the right
-		var a := -0.86 + k * 0.29
-		var line := PackedVector2Array()
-		for j in 7:
-			var u := j / 6.0
-			line.append(Vector2(a * (44 + 11 * sin(u * PI)), -TOP + 4 + (TOP - 6) * u))
-		c.draw_polyline(line, WOOD.lightened(0.16) if k < 3 else WOOD.darkened(0.25), 8 if k < 2 else 5)
-		c.draw_polyline(line, WOOD.darkened(0.5), 1.6)
-	for h: float in [0.16, 0.8]:
-		var wide := 45 + 11 * sin(h * PI)
-		var y := -TOP + TOP * h
-		c.draw_polyline(PackedVector2Array([Vector2(-wide, y), Vector2(-wide * 0.5, y + 5), Vector2(0, y + 7), Vector2(wide * 0.5, y + 5), Vector2(wide, y)]), Kit.INK, 12)
-		c.draw_polyline(PackedVector2Array([Vector2(-wide, y), Vector2(-wide * 0.5, y + 5), Vector2(0, y + 7), Vector2(wide * 0.5, y + 5), Vector2(wide, y)]), IRON, 7)
-		c.draw_line(Vector2(-wide * 0.7, y + 1), Vector2(-wide * 0.3, y + 4), IRON.lightened(0.4), 2.5)
-	c.draw_colored_polygon(_ring(Vector2(0, -TOP), 49, 11).slice(0, 20), Kit.INK)
-	c.draw_colored_polygon(_ring(Vector2(0, -TOP - 1), 45, 8).slice(0, 20), WOOD.lightened(0.3))
-	c.draw_line(Vector2(-34, -TOP - 1), Vector2(34, -TOP - 1), WOOD.darkened(0.1), 1.6)
+func _barrel(c: CanvasItem, base: Vector2) -> void:
+	# The shared barrel, stretched to the width of the old one; at height 1 the middle of its lid sits at -TOP, the elbows.
+	c.draw_set_transform(base, s.tilt, Vector2(ZOOM * BARREL_WIDE, ZOOM))
+	Kit.Art.put(c, "south", "barrel", Vector2.ZERO)
+	c.draw_set_transform(base, s.tilt, Vector2(ZOOM, ZOOM))
 	var hurt: int = s.cracks * 3 + (int(clampf(s.pt / 110.0, 0.0, 3.0)) if s.phase == "fight" else 0)
 	for k in mini(hurt, 9):   # it opens a little more with the fight
 		var a := Vector2(-34 + 68 * Kit.noise(k * 7 + 2), -TOP + 6 + 30 * Kit.noise(k * 5 + 1))
@@ -617,20 +598,29 @@ func _gull(c: CanvasItem) -> void:   # it watches from the iron bollard, and lea
 	if flying:
 		var back: float = Kit.ease_io(Kit.span(s.gull, 90, 150))
 		at = home + Vector2(150, -170) * Kit.ease_out(u) * (1.0 - back)
+	var peck: float = maxf(sin(s.t * 0.08), 0.0)
+	if not flying:   # the shared gull while it sits; it looks to the left already. A peck is a small nod forward.
+		c.draw_set_transform(at + Vector2(0, 12), -0.12 * peck, Vector2(GULL, GULL))
+		Kit.Art.put(c, "beach", "gull", Vector2.ZERO)
+		c.draw_set_transform(Vector2.ZERO)
+		return
+	# There is no drawing of it flying: this one is by code, in the colours and the size of the drawing.
 	c.draw_set_transform(at, 0.0, Vector2(-1, 1))
-	var white := Color("f4f1ea")
-	c.draw_line(Vector2(-2, 0), Vector2(-3, 12), Color("ff9a3c"), 2.5)
-	c.draw_line(Vector2(4, 0), Vector2(5, 12), Color("ff9a3c"), 2.5)
+	var white := Color("f6eade")
+	var wing := Color("6f6d8b")
+	var gold := Color("ee9f0a")
+	var flap := sin(s.gull * 0.5) * 24.0
+	Kit.limb(c, Vector2(2, -12), Vector2(-14, -17 - flap * 0.8), 7, 3, wing.darkened(0.3), 2.0)   # the far wing
+	c.draw_line(Vector2(-2, 0), Vector2(-3, 12), gold, 2.5)
+	c.draw_line(Vector2(4, 0), Vector2(5, 12), gold, 2.5)
+	Kit.shape(c, PackedVector2Array([Vector2(-12, -9), Vector2(-27, -11), Vector2(-25, -3), Vector2(-12, -3)]), white, 2.0)   # the tail, dark at the tip
+	c.draw_line(Vector2(-25, -10), Vector2(-24, -4), Kit.INK, 3.0)
 	Kit.limb(c, Vector2(-15, -5), Vector2(6, -8), 4, 9, white, 2.0)
-	var peck: float = 3.0 * maxf(sin(s.t * 0.08), 0.0)
-	Kit.disc(c, Vector2(14, -20 + peck), 7, white, 2.0)
-	Kit.shape(c, PackedVector2Array([Vector2(20, -22 + peck), Vector2(31, -18 + peck), Vector2(20, -16 + peck)]), Color("ffb13c"), 1.5)
-	c.draw_circle(Vector2(16, -22 + peck), 1.8, Kit.INK)
-	if flying:
-		var flap := sin(s.gull * 0.5) * 24.0
-		Kit.shape(c, PackedVector2Array([Vector2(-8, -10), Vector2(6, -11), Vector2(-8, -20 - flap), Vector2(-30, -16 - flap)]), Color("b9bfcc"), 2.0)
-	else:
-		Kit.limb(c, Vector2(-16, -7), Vector2(2, -9), 2.5, 5, Color("b9bfcc"), 1.5)
+	Kit.disc(c, Vector2(14, -20), 7, white, 2.0)
+	Kit.shape(c, PackedVector2Array([Vector2(20, -22), Vector2(31, -18), Vector2(20, -16)]), gold, 1.5)
+	c.draw_circle(Vector2(16, -22), 1.8, Kit.INK)
+	Kit.shape(c, PackedVector2Array([Vector2(-8, -10), Vector2(6, -11), Vector2(-8, -20 - flap), Vector2(-30, -16 - flap)]), wing, 2.0)
+	c.draw_line(Vector2(-8, -20 - flap), Vector2(-30, -16 - flap), Kit.INK, 4.0)   # dark tips, as in the drawing
 	c.draw_set_transform(Vector2.ZERO)
 
 func make_sounds() -> Dictionary:

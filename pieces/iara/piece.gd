@@ -10,12 +10,12 @@ extends "res://kit/boss.gd"
 ##   tide     phase 3: both arms high, two waves in different lanes, one from each end
 ## Weakness   Hit her WHILE SHE SINGS: the song cracks, the pool splashes away and she sits stranded, taking double.
 ## Defeat     The pool dries, she turns to foam that floats off, and one shell is left, which shines.
+## Drawings   Her body, the running wave and the needles are the shared drawings of art/bosses/iara (Kit.Art.boss, see _art).
+##            She stands IN her pool: the pool first, then her, then the front half of the water over her tail (_lip).
+##            By code: the pool, the lip, the song rings and the golden beat, the whirlpool, drops, stars, foam and the shell.
 const WATER := Color("1fa7b8")
 const DEEP := Color("0d5f86")
 const FOAM := Color("e9fbf4")
-const SKIN := Color("b9744f")
-const HAIR := Color("173b45")
-const SCALE := Color("2fbf8f")
 const FIN := Color("ff8f6b")
 const GOLD := Color("ffd25e")
 
@@ -212,7 +212,8 @@ func draw(c: CanvasItem) -> void:
 		else:
 			_strike(c, one[2])
 	var age: int = s.t - s.hit_at
-	Kit.burst(c, Vector2(b.x - b.dir * -26.0, b.y - 120.0), age, 40.0, GOLD if b.st == "stranded" else FOAM, s.hit_at)
+	var spot := Vector2(b.x - b.dir * 60.0, b.y - 70.0) if b.st == "stranded" and b.t >= 30 else Vector2(b.x + b.dir * 26.0, b.y - 120.0)   # on her body, also lying
+	Kit.burst(c, spot, age, 40.0, GOLD if b.st == "stranded" else FOAM, s.hit_at)
 
 func _oval(at: Vector2, rx: float, ry: float, wob := 0.0) -> PackedVector2Array:
 	var p := PackedVector2Array()
@@ -260,111 +261,30 @@ func _drops(c: CanvasItem, at: Vector2, age: float, size: float, n: int) -> void
 			var r := (6.0 - 4.0 * age / 34.0) * (0.6 + Kit.noise(i))
 			Kit.disc(c, p, r, FOAM if i % 3 == 0 else WATER.lightened(0.2), 1.5)
 
+## How deep the drawing stands in the pool: the foam in front covers her down from here.
+const SINK := 8.0
+## Size of the drawn wave (art/bosses/iara/fx_wave), and the height of the flying needles: only for the picture.
+const WAVE := 0.72
+const NEEDLE_UP := 70.0
+
 func _iara(c: CanvasItem, b: Dictionary) -> void:
 	var t: float = b.t
-	var bob := sin(s.t * 0.055) * 4.0
-	var rise := 0.0                # px out of the water above the waist
-	var sink := 0.0                # 0 out, 1 fully under
-	var lean := sin(s.t * 0.04) * 4.0
-	var head_up := 0.0
-	var mouth := 0.0
-	var hand_a := Vector2(46, -58 + bob)
-	var hand_b := Vector2(-40, -52 - bob)
-	var tail := Vector2(-112, -54 + sin(s.t * 0.07) * 12)
-	var flare := 0.0
-	match b.st:
-		"intro":
-			var up := Kit.overshoot(Kit.span(s.t, 62, 92))
-			sink = 1.0 - up
-			rise = 40.0 * Kit.swell(Kit.span(s.t, 66, 112))
-			tail = tail.lerp(Vector2(-60, -196), Kit.swell(Kit.span(s.t, 104, 140)))
-			head_up = 8.0 * Kit.swell(Kit.span(s.t, 70, 130))
-		"tail":
-			var back := Kit.ease_io(Kit.span(t, 0, 28))
-			var hit := Kit.ease_in(Kit.span(t, 30, 36))
-			var home := Kit.ease_io(Kit.span(t, 46, 72))
-			tail = tail.lerp(Vector2(-48, -228 + sin(t * 0.8) * 4), back).lerp(Vector2(152, -8), hit).lerp(Vector2(-112, -54), home)
-			lean += -16.0 * back + 34.0 * hit * (1.0 - home)
-		"needles":
-			var up := Kit.ease_out(Kit.span(t, 0, 20))
-			var go_ := Kit.ease_out(Kit.span(t, 32, 38)) * (1.0 - Kit.ease_io(Kit.span(t, 48, 70)))
-			hand_a = hand_a.lerp(Vector2(-12, -184), up).lerp(Vector2(88, -96), go_)
-			lean += -12.0 * up + 30.0 * go_
-		"wave", "tide":
-			var low := Kit.ease_io(Kit.span(t, 0, 24))
-			var high := Kit.ease_out(Kit.span(t, 34, 48)) * (1.0 - Kit.ease_io(Kit.span(t, 70, 96)))
-			var top := -196.0 if b.st == "tide" else -130.0
-			hand_a = hand_a.lerp(Vector2(34, -12), low).lerp(Vector2(76, top), high)
-			hand_b = hand_b.lerp(Vector2(-30, -10), low).lerp(Vector2(-64 if b.st == "tide" else 40, top), high)
-			lean += 20.0 * low * (1.0 - high) - 14.0 * high
-		"song":
-			var up := Kit.overshoot(Kit.span(t, 0, 36)) * (1.0 - Kit.ease_io(Kit.span(t, 146, 170)))
-			rise = 56.0 * up
-			head_up = 10.0 * up
-			mouth = up * (0.75 + 0.25 * sin(t * 0.35))
-			hand_a = hand_a.lerp(Vector2(84, -118 + sin(t * 0.09) * 14), up)
-			hand_b = hand_b.lerp(Vector2(-78, -112 - sin(t * 0.09) * 14), up)
-			lean += sin(t * 0.08) * 12.0 * up
-			tail = tail.lerp(Vector2(-126, -96), up)
-		"whirl":
-			var out := Kit.ease_io(Kit.span(t, 0, 20)) * (1.0 - Kit.ease_io(Kit.span(t, 70, 92)))
-			hand_a = hand_a.lerp(Vector2(86, -92) + Vector2(cos(t * 0.4), sin(t * 0.4)) * 20, out)
-			lean += 20.0 * out
-		"stranded":
-			var fall := Kit.overshoot(Kit.span(t, 0, 18))
-			rise = 14.0 * Kit.swell(Kit.span(t, 0, 16))
-			lean = lerpf(lean, -22.0 + sin(t * 0.11) * 8.0, fall)
-			head_up = -12.0 * fall
-			mouth = 0.35
-			hand_a = hand_a.lerp(Vector2(34, -14), fall)
-			hand_b = hand_b.lerp(Vector2(-62, -10), fall)
-			tail = tail.lerp(Vector2(-134, -10 - absf(sin(t * 0.16)) * 46 * (1.0 - Kit.span(t, 20, 150) * 0.6)), fall)
-		"dive":
-			var bend := Kit.ease_io(Kit.span(t, 0, 14))
-			sink = Kit.ease_in(Kit.span(t, 8, 26))
-			lean += 46.0 * bend
-			hand_a = hand_a.lerp(Vector2(92, -30), bend)
-			hand_b = hand_b.lerp(Vector2(66, -20), bend)
-			tail = tail.lerp(Vector2(10, -214), Kit.swell(Kit.span(t, 4, 30)))
-		"rise":
-			sink = 1.0 - Kit.overshoot(Kit.span(t, 0, 18))
-			rise = 34.0 * Kit.swell(Kit.span(t, 4, 26))
-			hand_a = Vector2(30, -176).lerp(hand_a, Kit.ease_io(Kit.span(t, 10, 26)))
-			hand_b = Vector2(-30, -170).lerp(hand_b, Kit.ease_io(Kit.span(t, 12, 26)))
-		"phase":
-			flare = Kit.swell(Kit.span(t, 6, 62))
-			rise = 40.0 * flare
-			head_up = 12.0 * flare
-			mouth = flare
-			hand_a = hand_a.lerp(Vector2(96, -186), flare)
-			hand_b = hand_b.lerp(Vector2(-96, -186), flare)
-		"defeat":
-			head_up = -10.0 * Kit.span(t, 0, 30)
-			sink = Kit.ease_in(Kit.span(t, 40, 130)) * 0.9
-			hand_a = hand_a.lerp(Vector2(20, -40), Kit.ease_io(Kit.span(t, 0, 30)))
-			hand_b = hand_b.lerp(Vector2(-18, -40), Kit.ease_io(Kit.span(t, 6, 36)))
-			tail = tail.lerp(Vector2(-116, -4), Kit.ease_io(Kit.span(t, 10, 40)))
-	var recoil: float = maxf(b.flash - 2, 0.0) * 3.0
-	lean -= recoil
-	var base := Vector2(b.x, b.y - 4.0)
-	var show := clampf(1.0 - sink, 0.0, 1.0)
-	if b.st == "defeat":
+	if b.st == "defeat" and t > 130:
 		_foam_and_shell(c, b)
-		if t > 130:
-			return
-	if show > 0.04:
-		var fade := 1.0 if b.st != "defeat" else 1.0 - Kit.span(t, 100, 130)
-		c.draw_set_transform(base, 0.0, Vector2(b.dir * (1.0 + sink * 0.25), show))
-		_body(c, b, lean, rise + bob * 0.6, head_up, mouth, hand_a, hand_b, tail, flare, fade)
-		c.draw_set_transform(Vector2.ZERO)
-		# the water closes in front of her waist
-		if b.st != "stranded" and _pool_size(b) > 0.5:
-			var lip := PackedVector2Array()
-			for i in 19:
-				var a := PI * i / 18.0
-				lip.append(Vector2(b.x + cos(a) * 58, b.y - 8 + sin(a) * 19 + sin(s.t * 0.12 + i) * 2.0))
-			c.draw_colored_polygon(lip, Color(WATER, 0.94))
-			c.draw_polyline(lip, FOAM, 4)
+		return
+	var art := _art(b)
+	var wet := _in_water(b)
+	if art[0] != "":
+		var recoil: float = maxf(b.flash - 2, 0.0) * 3.0
+		var at := Vector2(b.x - b.dir * recoil, b.y + SINK * wet)
+		var tint := Color(3, 3, 3) if b.flash > 4 else Color.WHITE
+		if b.st == "defeat":
+			tint.a = 1.0 - Kit.span(t, 100, 130)
+		Kit.Art.boss(c, "iara", art[0], art[1], at, 1 if b.dir > 0 else -1, tint)
+	if wet > 0.0 and _pool_size(b) > 0.5:
+		_lip(c, b, wet)
+	if b.st == "defeat":                  # the foam rises over her lying body, in front of it
+		_foam_and_shell(c, b)
 	match b.st:
 		"intro":
 			for i in 9:
@@ -378,9 +298,12 @@ func _iara(c: CanvasItem, b: Dictionary) -> void:
 			_drops(c, Vector2(b.x, b.y), t - 2, 80, 22)
 		"stranded":
 			_drops(c, Vector2(b.x, b.y), t, 100, 28)
-			for i in 4:
-				var a: float = t * 0.12 + i * TAU / 4
-				Kit.disc(c, Vector2(b.x + cos(a) * 46, b.y - 186 + sin(a) * 12), 6, GOLD, 2)
+			if t >= 35:                     # stars over her head once she is down: hit her now
+				var head := _stranded_head(int(t) - 15)
+				head = Vector2(b.x - b.dir * head.x, b.y + head.y - 34.0)
+				for i in 4:
+					var a: float = t * 0.12 + i * TAU / 4
+					Kit.disc(c, head + Vector2(cos(a) * 40, sin(a) * 11), 6, GOLD, 2)
 		"tail":
 			_drops(c, Vector2(b.x + b.dir * 140, b.y), t - 35, 110, 34)
 			var age := t - 35.0
@@ -389,147 +312,151 @@ func _iara(c: CanvasItem, b: Dictionary) -> void:
 					var x: float = b.x + b.dir * 110.0 + (i - 4) * (18.0 + age * 2.2)
 					c.draw_circle(Vector2(x, b.y - 6 - age * Kit.noise(i)), 13.0 * (1.0 - age / 22.0) + 3, Color(0.95, 0.82, 0.6, 1.0 - age / 22.0))
 		"needles":
-			if t < 34:
-				var g := Kit.ease_out(Kit.span(t, 6, 30))
-				var at: Vector2 = base + Vector2((hand_a.x) * b.dir, hand_a.y)
+			if t < 34:                      # three needles grow over the raised spear, pointing at the heroes
+				var g := Kit.ease_out(Kit.span(t, 4, 26))
+				var tip: Vector2 = _spear_tip(art[1])
 				for i in [-1, 0, 1]:
-					_blade(c, at + Vector2(i * 30, -40 - (12 if i == 0 else 0)), Vector2(b.dir, i * 0.25).normalized(), g * 1.6)
+					var p := Vector2(b.x + b.dir * (tip.x + i * 4.0), b.y + SINK + tip.y - 18.0 + absf(i) * 14.0)
+					_needle(c, p, Vector2(b.dir, -0.9 + i * 0.45).normalized(), g * 0.8)
 		"song":
 			if t > 24 and t < 150:
 				var beat := fmod(t, 24.0) / 24.0
-				var heart := Vector2(b.x, b.y - 138)
+				var heart := Vector2(b.x + b.dir * HEART.x, b.y + SINK + HEART.y)
+				c.draw_arc(heart, 16 + 40 * beat, 0, TAU, 32, Color(Kit.INK, 0.8 * (1.0 - beat)), 10)
 				c.draw_arc(heart, 16 + 40 * beat, 0, TAU, 32, Color(GOLD, 1.0 - beat), 6)
 				for i in 6:
 					var d := Vector2.from_angle(i * TAU / 6 + t * 0.04)
+					c.draw_line(heart + d * 51, heart + d * 67, Color(Kit.INK, 0.8), 8)
 					c.draw_line(heart + d * 52, heart + d * 66, Color(GOLD, 0.9), 4)
 			for i in 7:
 				var u := fmod(t * 0.014 + i / 7.0, 1.0)
-				if t > 14 and t < 160:
-					var p := Vector2(b.x + b.dir * (20 + u * 150), b.y - 190 - rise * 0.3 - sin(u * 7 + i) * 24 - u * 40)
+				if t > 54 and t < 160:      # the notes leave the open mouth
+					var p := Vector2(b.x + b.dir * (40 + u * 150), b.y - 200 - sin(u * 7 + i) * 24 - u * 40)
 					var col := Color(GOLD if i % 2 == 0 else FIN, 1.0 - u)
 					c.draw_circle(p, 7, col)
 					c.draw_line(p + Vector2(6, 0), p + Vector2(6, -24), col, 4)
 					c.draw_line(p + Vector2(6, -24), p + Vector2(16, -18), col, 4)
 
-func _strand(c: CanvasItem, root: Vector2, dir: Vector2, long: float, phase: float, width: float, col: Color) -> void:
-	var p := PackedVector2Array([root])
-	var at := root
-	var d := dir.normalized()
-	for i in 8:
-		var w := sin(s.t * 0.085 - i * 0.7 + phase) * (0.1 + i * 0.045)
-		at += d.rotated(w) * long / 8.0
-		p.append(at)
-		d = d.slerp(Vector2(-0.5, 0.87), 0.09).normalized()
-	for i in 8:
-		var k := 1.0 - i / 9.0
-		c.draw_line(p[i], p[i + 1], col, width * k)
-		c.draw_circle(p[i + 1], width * k * 0.5, col)
+## Her face in the stranded drawing, as far behind the point under her as it is, and up (measured on the frames).
+func _stranded_head(tick: int) -> Vector2:
+	if tick < 44 or (tick >= 84 and tick < 94):
+		return Vector2(148, -76)            # lying back
+	return Vector2(93, -122)                # sitting up on her hands
+## The hand on her chest in the song drawing, looking right, from the point under her.
+const HEART := Vector2(52, -150)
 
-func _body(c: CanvasItem, b: Dictionary, lean: float, rise: float, head_up: float, mouth: float, hand_a: Vector2, hand_b: Vector2, tail: Vector2, flare: float, fade: float) -> void:
-	var white: bool = b.flash > 4
-	var ink := Color(Kit.INK, fade)
-	var hip := Vector2(lean * 0.2, -6 - rise * 0.75)
-	var chest := Vector2(lean * 0.75, -70 - rise)
-	var head := Vector2(lean + 4, -118 - rise - head_up * 0.5)
-	# tail first: it is behind her. A curve from the hip, up and over to the tip.
-	var mid := Vector2(minf(tail.x, -20) * 0.75 - 14, (tail.y - 6) * 0.3 + 16)
-	var pts := []
-	for i in 13:
-		var u := i / 12.0
-		var q := Vector2(-18, -4).lerp(mid, u).lerp(mid.lerp(tail, u), u)
-		pts.append(q + Vector2(0, sin(s.t * 0.11 - u * 4.0) * 5.0 * u))
-	for i in 12:
-		var r0 := lerpf(27, 8, i / 12.0)
-		var r1 := lerpf(27, 8, (i + 1) / 12.0)
-		Kit.limb(c, pts[i], pts[i + 1], r0, r1, _tint(SCALE.darkened(0.12), white, fade), 3)
-	for i in range(1, 12):
-		var r := lerpf(27, 8, i / 12.0)
-		c.draw_arc(pts[i], r * 0.62, -0.4, 2.0, 8, _tint(SCALE.lightened(0.3), white, fade), 2)
-	var end: Vector2 = pts[12]
-	var dir: Vector2 = (end - pts[10]).normalized()
-	var side := dir.orthogonal()
-	var flick := sin(s.t * 0.14) * 7.0
-	var fin := PackedVector2Array([end, end + dir * 24 + side * (34 + flick), end + dir * 52 + side * (24 + flick), end + dir * 26 + side * 4,
-		end + dir * 50 - side * (28 - flick), end + dir * 22 - side * (34 - flick)])
-	c.draw_colored_polygon(fin, _tint(FIN, white, fade))
-	fin.append(end)
-	c.draw_polyline(fin, ink, 3)
-	for i in [-1, 0, 1]:
-		c.draw_line(end, end + dir * 36 + side * i * 20, _tint(GOLD, white, fade), 2)
-	# back hair
-	for i in 11:
-		var a := lerpf(2.2, 4.3, i / 10.0) - flare * (i - 5) * 0.09
-		_strand(c, head + Vector2(-6, -8), Vector2(cos(a), sin(a) * (0.6 + flare)), 86 + 30 * Kit.noise(i) + 30 * flare, i * 0.9, 15, _tint(HAIR if i % 3 else HAIR.lightened(0.12), white, fade))
-	_arm(c, chest + Vector2(-17, -6), hand_b - Vector2(0, rise), _tint(SKIN.darkened(0.2), white, fade), _tint(GOLD, white, fade), ink)
-	# hips in scales, waist, chest
-	Kit.limb(c, Vector2(-14, 4), hip, 27, 21, _tint(SCALE, white, fade), 3)
-	for i in 5:
-		c.draw_arc(hip + Vector2(-16 + i * 8, 2 + (i % 2) * 6), 7, 0.1, 3.0, 8, _tint(SCALE.lightened(0.3), white, fade), 2)
-	Kit.limb(c, hip, chest + Vector2(0, 8), 15, 19, _tint(SKIN, white, fade), 3)
-	Kit.limb(c, chest + Vector2(-9, 4), chest + Vector2(10, 4), 13, 14, _tint(FIN.darkened(0.1), white, fade), 3)    # shell top
-	for x in [-10, 10]:
-		for i in 3:
-			c.draw_line(chest + Vector2(x, 14), chest + Vector2(x + (i - 1) * 8, -5), _tint(GOLD, white, fade), 2)
-	c.draw_line(hip + Vector2(-17, -3), hip + Vector2(17, -5), _tint(GOLD, white, fade), 4)
-	Kit.limb(c, chest + Vector2(3, -8), head + Vector2(-1, 8), 8, 7, _tint(SKIN, white, fade), 3)
-	# head, three quarters to the front
-	Kit.disc(c, head, 22, _tint(SKIN, white, fade), 3)
-	var f := head + Vector2(7, 1 - head_up * 0.5)
-	for x in [-7, 8]:
-		if b.st in ["stranded", "defeat"]:
-			c.draw_line(f + Vector2(x - 4, -3), f + Vector2(x + 4, -1), ink, 3)
-		else:
-			c.draw_line(f + Vector2(x - 5, -6), f + Vector2(x + 4, -5 if s.phase < 3 else -2), ink, 3)
-			c.draw_circle(f + Vector2(x, -1), 2.6, ink if s.phase < 3 else Color("ff4a3d", fade))
-	if mouth > 0.1:
-		c.draw_colored_polygon(_oval(f + Vector2(1, 10), 4 + mouth * 2, 1 + mouth * 6), ink)
-	else:
-		c.draw_arc(f + Vector2(1, 6), 6, 0.4, 2.7, 8, ink, 2.5)
-	# fringe, the flower and the near hair
-	var cap := PackedVector2Array([head + Vector2(-24, 6), head + Vector2(-22, -15), head + Vector2(-6, -28), head + Vector2(14, -25), head + Vector2(24, -10), head + Vector2(10, -15), head + Vector2(-2, -11), head + Vector2(-13, -6)])
-	Kit.shape(c, cap, _tint(HAIR, white, fade), 3)
-	for i in 4:
-		_strand(c, head + Vector2(-14 + i * 2, -14), Vector2(-0.5 + i * 0.1, 1.0), 74 + i * 9 + flare * 40, 2.0 + i, 10, _tint(HAIR.lightened(0.07), white, fade))
-	for i in 5:
-		var a := TAU * i / 5.0 + 0.3
-		Kit.disc(c, head + Vector2(-14, -20) + Vector2(cos(a), sin(a)) * 7, 5, _tint(FOAM, white, fade), 1.5)
-	Kit.disc(c, head + Vector2(-14, -20), 4, _tint(GOLD, white, fade), 1.5)
-	_arm(c, chest + Vector2(19, -6), hand_a - Vector2(0, rise), _tint(SKIN, white, fade), _tint(GOLD, white, fade), ink)
+## 1 while she is in her pool, 0 out of it. Only the picture reads this.
+func _in_water(b: Dictionary) -> float:
+	match b.st:
+		"stranded":
+			return 1.0 - Kit.span(b.t, 10, 22)
+		"defeat":
+			return 1.0 - Kit.span(b.t, 10, 22)
+	return 1.0
 
-func _tint(col: Color, white: bool, fade: float) -> Color:
-	return Color(Color.WHITE if white else col, fade)
+## The front half of the pool, over her: she stands in the water, not on it. It also hides the cut of dive and rise.
+func _lip(c: CanvasItem, b: Dictionary, wet: float) -> void:
+	var k := _pool_size(b)
+	var p := PackedVector2Array()
+	var top := PackedVector2Array()
+	for i in 15:                                        # the wavy surface, from the back to the front of the pool
+		var x := -1.0 + 2.0 * i / 14.0
+		top.append(Vector2(b.x + x * 98.0 * k, b.y - 10.0 * wet - 3.0 + sin(s.t * 0.12 + i * 1.3) * 2.5))
+	p.append_array(top)
+	for i in range(1, 18):                              # and back along the near edge of the pool
+		var a := PI * i / 18.0
+		p.append(Vector2(b.x + cos(a) * 99.0 * k, b.y + sin(a) * 29.0 * k))
+	c.draw_colored_polygon(p, Color(WATER, 0.93))
+	c.draw_polyline(top, FOAM, 4)
+	for i in 7:
+		var x := (Kit.noise(i + 40) - 0.5) * 170.0 * k
+		c.draw_circle(Vector2(b.x + x, b.y - 10.0 * wet - 2.0 + sin(s.t * 0.1 + i) * 2.0), 3.0 + 3.0 * Kit.noise(i + 50), FOAM)
 
-func _arm(c: CanvasItem, from: Vector2, hand: Vector2, skin: Color, band: Color, ink: Color) -> void:
-	var elbow := Kit.joint(from, hand, 42, 42, -1)
-	var reach := from + (hand - from).limit_length(83.0)
-	Kit.limb(c, from, elbow, 9, 7, skin, 3)
-	Kit.limb(c, elbow, reach, 7, 5, skin, 3)
-	Kit.disc(c, reach, 7, skin, 2.5)
-	c.draw_line(elbow.lerp(reach, 0.72) + Vector2(-6, -2), elbow.lerp(reach, 0.72) + Vector2(6, 2), ink, 6)
-	c.draw_line(elbow.lerp(reach, 0.72) + Vector2(-5, -2), elbow.lerp(reach, 0.72) + Vector2(5, 2), band, 3)
+## Up to the end of the warning the drawing runs faster or slower, so that its blow lands on the first dangerous tick.
+func _beat(t: int, hit: int, warn: int) -> int:
+	return hit * t / warn if t < warn else hit + t - warn
 
-func _blade(c: CanvasItem, at: Vector2, dir: Vector2, size: float) -> void:
+## The same, and after the blow the rest of the drawing fills the ticks left until the state ends.
+func _beat_to(t: int, hit: int, warn: int, end: int, total: int) -> int:
+	return _beat(t, hit, warn) if t < warn else hit + (t - warn) * (total - hit) / (end - warn)
+
+## Which move of art/bosses/iara, and how far into it. The rules never read this.
+func _art(b: Dictionary) -> Array:
+	var t: int = b.t
+	match b.st:
+		"intro":
+			if s.t < 62:
+				return ["", 0]
+			if s.t < 87:
+				return ["rise", s.t - 62]
+		"idle":
+			if _gliding(b):
+				return ["glide", s.t]
+		"tail":
+			return ["tail", _beat(t, 46, 34)]
+		"wave", "tide":
+			return ["wave", _beat(t, 42, 46)]
+		"needles":
+			return ["wave", _beat_to(t, 42, 34, 70, 93)]
+		"song":
+			return ["song", t + 1]
+		"whirl":
+			return ["whirl", _beat_to(t, 52, 46, 92, 121)]
+		"stranded":
+			return ["fall", t] if t < 35 else ["stranded", t - 15]
+		"dive":
+			return ["dive", t * 38 / 30]
+		"rise":
+			return ["rise", t]
+		"phase":
+			if t < 39:
+				return ["hurt", t]
+		"defeat":
+			return ["fall", t]
+	return ["idle", s.t]
+
+## She glides while her pool travels after the hero: the same sum as boss_tick, only read.
+func _gliding(b: Dictionary) -> bool:
+	if s.over != "" or s.t < intro_ticks():
+		return false
+	var h := nearest_hero()
+	var to := clampf(h.x - b.dir * 130.0, 110.0, 850.0)
+	return absf(b.x - to) > 8.0 or absf(b.y - h.y) > 8.0
+
+## The tip of the raised spear in the wave drawing, looking right, from the point under her (measured on the frames).
+func _spear_tip(tick: int) -> Vector2:
+	if tick < 18:
+		return Vector2(126, -240)
+	if tick < 26:
+		return Vector2(109, -247)
+	if tick < 38:
+		return Vector2(102, -242)
+	return Vector2(135, -153)
+
+## One drawn needle of water, its middle on at, turned to way.
+func _needle(c: CanvasItem, at: Vector2, way: Vector2, size: float) -> void:
 	if size <= 0.05:
 		return
-	var side := dir.orthogonal()
-	Kit.shape(c, PackedVector2Array([at + dir * 30 * size, at + side * 8 * size, at - dir * 22 * size, at - side * 8 * size]), WATER.lightened(0.3), 2.5)
-	c.draw_line(at - dir * 16 * size, at + dir * 24 * size, FOAM, 3)
+	c.draw_set_transform(at, way.angle(), Vector2(size, size))
+	Kit.Art.boss(c, "iara", "fx_needle", 0, Vector2.ZERO)
+	c.draw_set_transform(Vector2.ZERO)
 
 func _foam_and_shell(c: CanvasItem, b: Dictionary) -> void:
 	var t: float = b.t
+	var mid: float = b.x - b.dir * 70.0       # the middle of her body as the drawn fall leaves it, lying back
 	for i in 60:
 		var from := 40.0 + Kit.noise(i + 5) * 90.0
 		var u := Kit.span(t, from, from + 60.0)
 		if u > 0.0 and u < 1.0:
-			var p := Vector2(b.x + (Kit.noise(i) - 0.5) * 150 + sin(t * 0.05 + i) * 10, b.y - Kit.noise(i + 70) * 130 * (1.0 - Kit.span(t, 40, 130)) - u * 110)
+			var p := Vector2(mid + (Kit.noise(i) - 0.5) * 240 + sin(t * 0.05 + i) * 10, b.y - 8 - Kit.noise(i + 70) * 70 * (1.0 - Kit.span(t, 40, 130)) - u * 110)
 			var r := (6 + 10 * Kit.noise(i + 2)) * (1.0 - u * 0.6)
 			c.draw_circle(p, r + 2.0, Color(DEEP, 0.8 * (1.0 - u)))
 			c.draw_circle(p, r, Color(FOAM, 1.0 - u * u))
 	var k := Kit.overshoot(Kit.span(t, 126, 146))
 	if k > 0.2:
-		var at := Vector2(b.x, b.y - 4 - Kit.swell(Kit.span(t, 146, 162)) * 26)
+		var at := Vector2(mid, b.y - 4 - Kit.swell(Kit.span(t, 146, 162)) * 26)
 		k *= 1.5
-		Kit.shadow(c, Vector2(b.x, b.y), 90, b.y - at.y)
+		Kit.shadow(c, Vector2(mid, b.y), 90, b.y - at.y)
 		var p := PackedVector2Array([at + Vector2(-8, 4) * k])
 		for i in 9:
 			var a := PI + PI * i / 8.0
@@ -550,16 +477,15 @@ func _strike(c: CanvasItem, k: Dictionary) -> void:
 	var way := 1.0 if k.vx >= 0 else -1.0
 	match k.name:
 		"needles":
-			if live:
-				Kit.shadow(c, at, 40, 90)
-				_blade(c, at - Vector2(0, 100), Vector2(k.vx, k.vy).normalized(), 1.7)
+			if live:                        # the drawn needle, turned to where it flies, at the height of the thrust spear
+				Kit.shadow(c, at, 40, NEEDLE_UP)
+				_needle(c, at - Vector2(0, NEEDLE_UP), Vector2(k.vx, k.vy), 1.2)
 				for i in 3:
-					c.draw_circle(at - Vector2(way * (30 + i * 16), 100), 4.0 - i, Color(FOAM, 0.8 - i * 0.2))
+					c.draw_circle(at - Vector2(way * (50 + i * 16), NEEDLE_UP), 4.0 - i, Color(FOAM, 0.8 - i * 0.2))
 		"wave", "song":
 			var song: bool = k.name == "song"
 			if not live and song:
 				return
-			var high: float = (30.0 if song else 118.0) * (1.0 if live else Kit.ease_in(u))
 			if song:
 				for i in 3:
 					var p := PackedVector2Array()
@@ -568,21 +494,17 @@ func _strike(c: CanvasItem, k: Dictionary) -> void:
 						p.append(at + Vector2(way * (cos(a) * 30 - i * 22), sin(a) * 66 - 12 - sin(a * 6 + s.t * 0.3) * 3))
 					c.draw_polyline(p, Color(Kit.INK, 0.8 - i * 0.22), 9 - i * 2)
 					c.draw_polyline(p, Color(GOLD if i != 1 else FIN, 1.0 - i * 0.25), 5 - i)
-			else:
-				var p := PackedVector2Array([at + Vector2(-way * 100, 16)])
-				for j in 9:
-					var x := j / 8.0
-					p.append(at + Vector2(way * (-52 + x * 104), minf(12.0, 12.0 - high * sin(x * PI * 0.62) - sin(x * 9 + s.t * 0.4) * 3)))
-				var tip := p[p.size() - 1]
-				p.append(tip + Vector2(way * 10, high * 0.35))
-				p.append(at + Vector2(way * 24, 16 - high * 0.3))
-				p.append(at + Vector2(way * 40, 17))
-				if high > 16.0:
-					Kit.shape(c, p, WATER, 3)
-					c.draw_polyline(p.slice(1, 11), FOAM, 8)
-					c.draw_line(at + Vector2(-way * 40, 6), at + Vector2(way * 10, 10 - high * 0.45), DEEP, 7)
-					for i in 7:
-						c.draw_circle(tip + Vector2(way * (Kit.noise(i) * 26 - 8), Kit.noise(i + 7) * 30 - 16 + sin(s.t * 0.5 + i) * 3), 3 + 3 * Kit.noise(i + 1), FOAM)
+			else:                           # the drawn wave, its crest curling to where it runs
+				var sy: float = WAVE * (1.0 if live else Kit.ease_in(u))
+				if sy > 0.08:
+					var sx: float = WAVE * (1.0 if live else 0.55 + 0.45 * u)
+					c.draw_set_transform(at, 0.0, Vector2(sx, sy))
+					Kit.Art.boss(c, "iara", "fx_wave", int(k.t), Vector2.ZERO, 1 if way > 0.0 else -1)
+					c.draw_set_transform(Vector2.ZERO)
+				if live:
+					for i in 6:                 # foam left behind on the sand
+						var q := at + Vector2(-way * (70 + i * 18 + 6 * sin(s.t * 0.3 + i)), 6 - 4 * Kit.noise(i))
+						c.draw_circle(q, 7.0 - i, Color(FOAM, 0.85 - i * 0.12))
 		"whirl":
 			var r := Kit.ease_out(u)
 			for arm in 4:

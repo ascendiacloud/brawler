@@ -1,7 +1,7 @@
 extends "res://kit/boss.gd"
 ## CUCA, on the quay of Santos. STORYBOARD
-## Her look comes from the lullaby alone: a stooped old caiman grandmother in a striped nightcap with a moon on its end,
-## a cradle quilt for a shawl, and a wooden ladle. Her iron pot has three short legs and waddles after her like a dog.
+## Her body and her pot are the shared drawings of art/bosses/cuca (Kit.Art.boss): an old alligator with yellow hair, a purple
+## shawl, a patched red skirt and a wooden ladle. Her iron pot waddles after her like a dog.
 ## 0.0-2.4 s  Four heavy steps from behind the containers, the tail swinging against each step, the pot trotting behind; the jaws snap shut.
 ## Fight      Every attack is told by the body first:
 ##   claw     far paw goes back and she leans away, two swipes, one step forward on the second (guard)
@@ -18,13 +18,12 @@ const HIDE := Color("3f8063")
 const BELLY := Color("ecd58c")
 const GOO := Color("b6f23c")
 const GOO_DARK := Color("4c9a2a")
-const IRON := Color("4b4a63")
 const HOT := Color("ffb02e")
 const MOON := Color("ffe9a0")
 const CAP := Color("3f63b8")
 const CREAM := Color("f7ecd0")
-const WOOD := Color("b0713c")
-const PATCH := [Color("e2574c"), Color("f2b84b"), Color("f7ecd0"), Color("3f8fb0"), Color("ef8f5a")]
+const POT := 1.0      # size of the drawn pot (art/bosses/cuca/fx_pot*)
+const PAW := Vector2(82, 84)   # from the source of a potion to the paw of the drawn throw, only for the picture
 const LANES := [377.0, 420.0, 463.0]
 
 func info() -> Dictionary:
@@ -49,8 +48,8 @@ func start() -> void:
 	for h in s.heroes:
 		s.was_at.append(Vector2(h.x, h.y))
 		s.sleepy.append(0)
-	s.last = {}        # the pose of the last tick, and the pose the present state began from
-	s.from = {}
+	s.walked = 0.0     # ground covered on foot, only so the drawn feet hold the floor
+	s.halt = 99        # ticks since the last step
 
 func moves() -> Dictionary:
 	return {
@@ -81,7 +80,9 @@ func boss_tick() -> void:
 		_hold()
 		return
 	_landings()
-	s.face = move_toward(s.face, float(b.dir), 0.15)
+	var look: float = float(b.dir) if b.st != "spit" else (1.0 if s.pot.x > b.x else -1.0)   # raps the pot behind her: she looks at it
+	s.face = move_toward(s.face, look, 0.15)
+	var was := Vector2(b.x, b.y)
 	var h := nearest_hero()
 	var walking := false
 	match b.st:
@@ -174,11 +175,11 @@ func boss_tick() -> void:
 					_rest()
 	s.pace = move_toward(s.pace, 1.0 if walking else 0.0, 0.09)
 	_pot_tick()
-	s.last = _pose(b)
+	if walking:
+		s.walked += Vector2(b.x, b.y).distance_to(was)
+	s.halt = 0 if walking else mini(s.halt + 1, 999)
 
-## A state change that remembers the pose it starts from, so no pose changes in one frame.
 func _to(state: String) -> void:
-	s.from = s.last
 	go(state)
 
 func _rest() -> void:
@@ -377,172 +378,6 @@ func make_sounds() -> Dictionary:
 		"roar": Synth.mix([Synth.tone(96, 62, 0.9, 0.5, "saw", 0.1), Synth.hiss(0.9, 0.35, 0.86)]),
 	}
 
-# ---------------------------------------------------------------- the poses. x forward, y up is negative, feet at 0
-
-func _pose(b: Dictionary) -> Dictionary:
-	var t: float = b.t
-	var st: String = b.st
-	var w: float = s.foot
-	var pace: float = s.pace
-	if st == "intro":
-		w = t * 0.11
-		pace = 1.0 - Kit.span(t, 104, 116)
-	var br := sin(s.t * 0.05)
-	var p := {"lean": 0.0, "low": 0.0, "nod": Vector2(0, br * 2.0), "ha": 0.02 * br, "jaw": 0.0,
-		"a": Vector2(52, -98 + br * 2), "b": Vector2(44, -84 - br * 2), "lad": -1.9, "tail": Vector2(-158 + 6 * br, -16 + 5 * br),
-		"arch": -30.0, "fa": Vector2(24, 0), "fb": Vector2(-28, 0), "spin": 1.0, "cap": 0.0}
-	var step := sin(w)
-	p.fa += Vector2(cos(w) * 24, minf(step, 0.0) * 20) * pace
-	p.fb += Vector2(-cos(w) * 24, minf(-step, 0.0) * 20) * pace
-	p.low += (0.1 - 0.12 * absf(step)) * pace
-	p.lean += (6.0 + 9.0 * cos(w)) * pace
-	p.nod += Vector2(0, 5.0 * absf(sin(w - 0.5))) * pace
-	p.tail += Vector2(26 * cos(w + 2.6), -26 * cos(w - 0.9)) * pace      # against the step, and late
-	p.arch -= 22.0 * cos(w - 0.4) * pace
-	p.a.y += 5.0 * step * pace
-	match st:
-		"intro":
-			p.jaw = Kit.ease_io(Kit.span(t, 112, 126)) * (1.0 - Kit.ease_in(Kit.span(t, 129, 133)))
-			p.ha -= 0.3 * Kit.swell(Kit.span(t, 112, 134))
-			p.nod.x += 14 * Kit.swell(Kit.span(t, 128, 144))
-		"claw":
-			var back := Kit.ease_io(Kit.span(t, 0, 22))
-			var one := Kit.ease_out(Kit.span(t, 27, 32))
-			var two := Kit.ease_out(Kit.span(t, 43, 48))
-			var home := Kit.ease_io(Kit.span(t, 52, 72))
-			p.b = p.b.lerp(Vector2(-46, -196), back).lerp(Vector2(142, -86), one).lerp(Vector2(36, -80), Kit.ease_io(Kit.span(t, 34, 48)))
-			p.a = p.a.lerp(Vector2(-20, -120), back * (1.0 - one)).lerp(Vector2(-34, -204), Kit.ease_io(Kit.span(t, 28, 40)) * (1.0 - two)).lerp(Vector2(138, -76), two * (1.0 - home))
-			p.lad = lerpf(-1.9, 0.7, two * (1.0 - home))
-			p.lean += -24.0 * back + 46.0 * one - 24.0 * Kit.swell(Kit.span(t, 32, 45)) + 10.0 * two - 32.0 * home
-			p.jaw = 0.55 * back * (1.0 - home)
-			p.tail += Vector2(30, 6).lerp(Vector2(-14, -70), one) * back * (1.0 - home)
-			p.fa.x += 22.0 * two * (1.0 - home)
-		"tail":
-			var fold := Kit.ease_io(Kit.span(t, 0, 28))
-			var go_ := Kit.span(t, 38, 60)
-			var home := Kit.ease_io(Kit.span(t, 62, 84))
-			p.low += 0.3 * fold * (1.0 - home)
-			p.tail = p.tail.lerp(Vector2(-88, -226 + sin(t * 0.9) * 4), fold).lerp(Vector2(-216, -10), Kit.ease_in(Kit.span(t, 33, 40))).lerp(Vector2(-158, -16), home)
-			p.arch = lerpf(lerpf(lerpf(p.arch, -30, fold), 4.0, Kit.span(t, 33, 40)), -30, home)
-			p.lean += (20.0 * fold - 8.0 * go_) * (1.0 - home)
-			p.nod += Vector2(12, 12) * fold * (1.0 - home)
-			p.spin = cos(TAU * Kit.ease_io(go_))
-			p.a = p.a.lerp(Vector2(70, -60), fold * (1.0 - home))
-			p.b = p.b.lerp(Vector2(66, -40), fold * (1.0 - home))
-			p.cap = -14.0 * Kit.swell(go_)
-		"potion":
-			var dip := Kit.ease_io(Kit.span(t, 0, 11))
-			var over := Kit.ease_in(Kit.span(t, 15, 27))
-			var home := Kit.ease_io(Kit.span(t, 40, 62))
-			p.a = p.a.lerp(Vector2(-58, -124), dip).lerp(Vector2(4, -214), Kit.swell(Kit.span(t, 15, 28))).lerp(Vector2(104, -122), over).lerp(Vector2(52, -98), home)
-			p.lad = lerpf(lerpf(lerpf(-1.9, -3.7, dip), 0.35, over), -1.9, home)
-			p.lean += -22.0 * dip * (1.0 - over) + 28.0 * over * (1.0 - home)
-			p.ha += -0.16 * dip + 0.26 * over * (1.0 - home)
-			p.tail += Vector2(-6, -60) * over * (1.0 - home)
-			p.jaw = 0.4 * over * (1.0 - home)
-		"spit":
-			var on := Kit.ease_io(Kit.span(t, 0, 7)) * (1.0 - Kit.ease_io(Kit.span(t, 34, 56)))
-			var rap := Kit.swell(fposmod(t - 3.5, 9.0) / 9.0) if t < 31.0 else 0.0
-			p.a = p.a.lerp(Vector2(-54, -112 - 34 * rap), on)
-			p.lad = lerpf(-1.9, -3.3 + 0.7 * rap, on)
-			p.lean -= 14.0 * on
-			p.ha -= 0.12 * on
-			p.nod += Vector2(-8, 8 - rap * 6) * on
-			p.b = p.b.lerp(Vector2(62, -120), on)
-		"lullaby":
-			var on := Kit.ease_io(Kit.span(t, 0, 16)) * (1.0 - Kit.ease_io(Kit.span(t, 100, 118)))
-			var rock := sin(t * 0.17)
-			var sing := Kit.ease_io(Kit.span(t, 46, 56)) * on
-			p.a = p.a.lerp(Vector2(62 + rock * 14, -88 + absf(rock) * 5), on)
-			p.b = p.b.lerp(Vector2(24 + rock * 14, -78 + absf(rock) * 5), on)
-			p.lad = lerpf(-1.9, -0.35 + rock * 0.16, on)
-			p.lean += (-6.0 + rock * 13.0) * on
-			p.ha += (0.2 - 0.62 * sing) * on
-			p.jaw = sing * (0.55 + 0.2 * sin(t * 0.3))
-			p.tail += Vector2(0, -20 - 18 * rock) * on
-		"stir":
-			var on := Kit.ease_io(Kit.span(t, 4, 18))
-			var a: float = t * (0.16 + 0.0011 * t)
-			p.a = p.a.lerp(Vector2(76 + cos(a) * 17, -138 + sin(a) * 7), on)
-			p.b = p.b.lerp(Vector2(70 + cos(a) * 17, -120 + sin(a) * 7), on)
-			p.lad = lerpf(-1.9, 1.15 - cos(a) * 0.16, on)
-			p.lean += (17.0 + cos(a) * 9.0) * on
-			p.low += 0.05 * on
-			p.nod += Vector2(-8 + cos(a - 0.6) * 5, 8 + sin(a - 0.6) * 3) * on
-			p.ha += 0.14 * on
-			p.tail += Vector2(14 * cos(a + 2.0), -34 - 24 * sin(a - 0.8)) * on
-		"done":
-			var on := Kit.swell(Kit.span(t, 0, 26))
-			p.a = Vector2(76, -138).lerp(Vector2(84, -160), Kit.ease_out(Kit.span(t, 0, 10))).lerp(Vector2(52, -98), Kit.ease_io(Kit.span(t, 16, 26)))
-			p.lad = lerpf(1.1, -0.5, Kit.ease_out(Kit.span(t, 0, 10)))
-			p.jaw = 0.5 * on
-			p.ha -= 0.16 * on
-		"singed":
-			var fall := Kit.overshoot(Kit.span(t, 0, 20))
-			var up := Kit.ease_io(Kit.span(t, 104, 125))
-			var on := fall * (1.0 - up)
-			var shake := sin(t * 1.3) * 6.0 * Kit.swell(Kit.span(t, 96, 122))
-			p.low += 0.36 * on
-			p.lean += -36.0 * on + sin(t * 0.1) * 6.0 * on + shake
-			p.nod += Vector2(-6 + sin(t * 0.1 - 0.7) * 9, 14 + cos(t * 0.2) * 3) * on
-			p.ha += (-0.2 + sin(t * 0.1 - 1.0) * 0.14) * on
-			p.jaw = 0.4 * on
-			p.a = p.a.lerp(Vector2(44, -22), on)
-			p.b = p.b.lerp(Vector2(-30, -18), on)
-			p.lad = lerpf(-1.9, 0.2, on)
-			p.fa += Vector2(40, -8 - 6 * sin(t * 0.2)) * on
-			p.fb += Vector2(66, -4) * on
-			p.tail += Vector2(-6, 6 - 22 * absf(sin(t * 0.13))) * on
-			p.cap = -30.0 * Kit.swell(Kit.span(t, 0, 30))
-		"boil":
-			var up := Kit.ease_out(Kit.span(t, 0, 16))
-			var hit := Kit.ease_in(Kit.span(t, 74, 83))
-			var home := Kit.ease_io(Kit.span(t, 94, 112))
-			var stamp := absf(sin(Kit.span(t, 0, 72) * 4.0 * PI))
-			p.a = p.a.lerp(Vector2(58, -224 + 12 * stamp), up).lerp(Vector2(96, -40), hit).lerp(Vector2(52, -98), home)
-			p.b = p.b.lerp(Vector2(-22, -222 + 12 * stamp), up).lerp(Vector2(74, -34), hit).lerp(Vector2(44, -84), home)
-			p.lad = lerpf(lerpf(lerpf(-1.9, -1.2, up), 0.8, hit), -1.9, home)
-			p.low += (0.1 - 0.1 * stamp) * up + 0.22 * hit * (1.0 - home)
-			p.fa.y -= 24.0 * stamp * up * (1.0 - hit)
-			p.ha -= 0.34 * up * (1.0 - hit)
-			p.jaw = 0.75 * up * (1.0 - home)
-			p.lean += -14.0 * up + 38.0 * hit - 24.0 * home
-			p.tail += Vector2(10, -70) * up * (1.0 - hit)
-			p.cap = -12.0 * stamp * up
-		"phase":
-			var on := Kit.overshoot(Kit.span(t, 8, 24)) * (1.0 - Kit.ease_io(Kit.span(t, 48, 64)))
-			var suck := Kit.swell(Kit.span(t, 0, 16))
-			var shake := sin(t * 2.1) * 2.5 * on
-			p.low += 0.2 * suck
-			p.lean += -10.0 * on + shake
-			p.ha -= 0.5 * on
-			p.jaw = clampf(on, 0.0, 1.1)
-			p.a = p.a.lerp(Vector2(98, -176), on)
-			p.b = p.b.lerp(Vector2(-64, -168), on)
-			p.lad = lerpf(-1.9, -0.9, on)
-			p.tail += Vector2(-20, -90 + shake * 3) * on
-			p.cap = -44.0 * on
-		"defeat":
-			var on := Kit.ease_out(Kit.span(t, 0, 14))
-			var shake := sin(t * 1.1) * 7.0 * Kit.span(t, 10, 60)
-			p.a = p.a.lerp(Vector2(60, -214), on)
-			p.b = p.b.lerp(Vector2(-40, -206), on)
-			p.lad = lerpf(-1.9, -1.0 + shake * 0.05, on)
-			p.lean += shake
-			p.jaw = 0.9 * on
-			p.ha -= 0.4 * on
-			p.tail += Vector2(30, -80) * on
-	return p
-
-func _now(b: Dictionary) -> Dictionary:
-	var p := _pose(b)
-	var old: Dictionary = s.last if b.st == "defeat" else s.from
-	var u := Kit.ease_io(Kit.span(b.t, 0, 9))
-	if u < 1.0 and not old.is_empty():
-		for key in p:
-			p[key] = lerp(old[key], p[key], u)
-	return p
-
 # ---------------------------------------------------------------- drawing
 
 func draw(c: CanvasItem) -> void:
@@ -660,31 +495,28 @@ func _streams(c: CanvasItem, b: Dictionary) -> void:
 			c.draw_circle(q, big * u, GOO)
 
 func _boss(c: CanvasItem, b: Dictionary) -> void:
-	var p := _now(b)
 	var t: float = b.t
 	var at := Vector2(b.x, b.y)
 	var face: float = b.dir if s.over != "" else s.face
 	var size := 1.0
 	if b.st == "intro":
-		at.x += 350.0 * (1.0 - (Kit.span(t, 0, 116) + 0.022 * sin(t * 0.22)) if t < 116 else 0.0)
+		at.x += _intro_left(t)
 	if b.st == "defeat":
 		if t >= 74:
 			_lizard(c, b)
 			return
 		size = 1.0 - 0.8 * Kit.ease_in(Kit.span(t, 34, 74))
-	var recoil: float = maxf(b.flash - 1, 0.0) * 2.2
-	p.lean -= recoil if b.st != "stir" else -recoil
-	face *= p.spin
-	if absf(face) < 0.22:
-		face = 0.22 if face >= 0.0 else -0.22
-	Kit.shadow(c, at, 190 * size)
-	c.draw_set_transform(at, 0.0, Vector2(face * size, size))
-	_body(c, b, p)
+	var wide := clampf(absf(face) * 2.0, 0.25, 1.0)                      # a turn: thin only for a few ticks
+	var art := _art(b)
+	var body := at + Vector2(_nearer(b), 0.0)                              # only the picture leans in to the pot
+	Kit.shadow(c, body, 190 * size)
+	c.draw_set_transform(body, 0.0, Vector2(wide * size, size))
+	Kit.Art.boss(c, "cuca", art[0], art[1], Vector2.ZERO, 1 if face > 0.0 else -1, _tint(b))
 	c.draw_set_transform(Vector2.ZERO)
 	if b.st == "tail" and t > 37 and t < 66:
 		_sweep(c, at, t)
 	if b.st == "claw":
-		for one in [[28.0, -112.0], [44.0, -100.0]]:
+		for one in [[28.0, -112.0], [48.0, -100.0]]:                       # the second one waits for the second paw of the drawing
 			var u := Kit.span(t, one[0], one[0] + 13)
 			if u > 0.0 and u < 1.0:
 				_scratch(c, at + Vector2(b.dir * 84, one[1]), b.dir, u)
@@ -700,15 +532,69 @@ func _boss(c: CanvasItem, b: Dictionary) -> void:
 			var u := fposmod(t * 0.016 + i / 6.0, 1.0)
 			_moon(c, at + Vector2(b.dir * (60 + u * 90) + sin(u * 7 + i) * 14, -168 - u * 58), 5 + 7 * Kit.swell(u), Kit.swell(u))
 
+## How far the entrance still has to go.
+func _intro_left(t: float) -> float:
+	return 350.0 * (1.0 - (Kit.span(t, 0, 116) + 0.022 * sin(t * 0.22)) if t < 116 else 0.0)
+
+## Up to the end of the warning the drawing runs faster or slower, so that its blow lands on the first dangerous tick.
+func _beat(t: int, hit: int, warn: int) -> int:
+	return hit * t / warn if t < warn else hit + t - warn
+
+## Which move of art/bosses/cuca, and how far into it. The rules never read this.
+func _art(b: Dictionary) -> Array:
+	var t: int = b.t
+	match b.st:
+		"intro":
+			if t < 116:
+				return ["walk", int((350.0 - _intro_left(t)) * 112.0 / 208.0)]   # 208 px per turn of the loop: the feet hold the floor
+			return ["stop", t - 116]
+		"idle":
+			if s.halt <= 1:
+				return ["walk", int(s.walked * 112.0 / 208.0)]
+			if s.halt < 36:
+				return ["stop", s.halt - 2]
+		"claw":
+			return ["swipe", _beat(t, 40, 30)]
+		"tail":
+			return ["tail", _beat(t, 47, 42)]
+		"potion":
+			return ["swipe", _beat(t, 40, 26)]
+		"lullaby":
+			return ["lullaby", t] if t < 52 else ["sing", t - 52]
+		"spit":
+			return ["knock", _beat(t, 54, 31)]
+		"stir":
+			return ["stir", t]
+		"done":
+			return ["taste", t * 48 / 26]
+		"boil":
+			return ["boil", t]
+		"singed":
+			return ["singed", t]
+		"phase":
+			if t < 43:
+				return ["hurt", t]
+		"defeat":
+			return ["fall", t]
+	return ["idle", s.t]
+
+## The pot stands 122 px away and the ladle reaches 54: while she stirs, her picture comes 40 px nearer, over 8 ticks.
+func _nearer(b: Dictionary) -> float:
+	if b.st == "stir":
+		return b.dir * 40.0 * Kit.ease_io(Kit.span(b.t, 0, 8))
+	if b.st == "done":
+		return b.dir * 40.0 * (1.0 - Kit.ease_io(Kit.span(b.t, 0, 8)))
+	return 0.0
+
+func _tint(b: Dictionary) -> Color:
+	if b.flash > 3:
+		return Color(3, 3, 3)
+	if b.st == "singed":
+		return Color.WHITE.lerp(Color(0.42, 0.38, 0.46), 0.65 * Kit.span(b.t, 0, 6) * (1.0 - Kit.span(b.t, 100, 122)))
+	return Color.WHITE
+
 func _sweep(c: CanvasItem, at: Vector2, t: float) -> void:
 	var u := Kit.span(t, 37, 66)
-	for ring in 3:
-		var p := PackedVector2Array()
-		var from := TAU * Kit.ease_io(Kit.span(t, 38, 60)) + PI
-		for i in 15:
-			var a := from - i * 0.13 - ring * 0.05
-			p.append(at + Vector2(cos(a) * (214 - ring * 16), sin(a) * (45 - ring * 5) - 9))
-		c.draw_polyline(p, Color(CREAM, (0.8 - ring * 0.22) * (1.0 - u)), 13.0 - ring * 3.0)
 	for i in 16:
 		var a := TAU * i / 16.0
 		c.draw_circle(at + Vector2(cos(a) * (150 + 90 * u), sin(a) * (30 + 22 * u) - 12 * u), (13.0 - 8.0 * u) * (0.6 + Kit.noise(i)), Color(0.78, 0.72, 0.84, 0.55 * (1.0 - u)))
@@ -729,186 +615,6 @@ func _col(col: Color) -> Color:
 	if b.st == "singed":
 		return col.lerp(Color("2c2733"), 0.84 * (1.0 - Kit.span(b.t, 100, 122)))
 	return col
-
-func _body(c: CanvasItem, b: Dictionary, p: Dictionary) -> void:
-	var hide := _col(HIDE)
-	var far := _col(HIDE.darkened(0.3))
-	var tan := _col(BELLY)
-	var low: float = p.low
-	var lean: float = p.lean
-	var hip := Vector2(-14 + lean * 0.15, -72 + low * 90)
-	var chest := Vector2(10 + lean * 0.75, -124 + low * 118)
-	var nod: Vector2 = p.nod
-	var head := chest + Vector2(26 + lean * 0.25, -48) + nod
-	var foot_a: Vector2 = p.fa
-	var foot_b: Vector2 = p.fb
-	_tail(c, hip + Vector2(-20, 14), p.tail, p.arch, hide, tan)
-	_arm(c, chest + Vector2(12, 4), p.b, far, 15)
-	_leg(c, hip + Vector2(-10, 16), foot_b + Vector2(0, -9), far)
-	Kit.limb(c, hip, chest, 43, 34, hide, 4)
-	c.draw_circle(hip + Vector2(17, 3), 26, tan)                       # the pale belly, in folds
-	c.draw_circle(chest + Vector2(12, 5), 21, tan)
-	c.draw_colored_polygon(PackedVector2Array([hip + Vector2(-8, 6), hip + Vector2(43, 5), chest + Vector2(33, 5), chest + Vector2(-8, 4)]), tan)
-	for i in 5:
-		var m := (hip + Vector2(20, 18)).lerp(chest + Vector2(14, -6), i / 4.0)
-		c.draw_arc(m + Vector2(0, -16), 24 - i * 1.5, 0.75, 2.3, 7, tan.darkened(0.22), 2.5)
-	_leg(c, hip + Vector2(14, 20), foot_a + Vector2(0, -9), hide)
-	Kit.limb(c, chest + Vector2(2, -14), head + Vector2(-8, 8), 24, 20, hide, 4)
-	c.draw_colored_polygon(PackedVector2Array([chest + Vector2(12, -4), chest + Vector2(31, -2), head + Vector2(12, 18), head + Vector2(-2, 20)]), tan)
-	_quilt(c, chest, hip, lean)
-	_head(c, b, head, p)
-	var hand: Vector2 = p.a
-	var ang: float = p.lad
-	_ladle(c, hand, ang, b)
-	_arm(c, chest + Vector2(-2, 2), hand, hide, 18)
-
-func _leg(c: CanvasItem, from: Vector2, foot: Vector2, col: Color) -> void:
-	var knee := (from + foot) * 0.5 + Vector2(12, 0)
-	Kit.limb(c, from, knee, 21, 17, col, 4)
-	Kit.limb(c, knee, foot, 16, 11, col, 4)
-	Kit.limb(c, foot, foot + Vector2(18, 2), 10, 8, col, 3)
-	for i in 3:
-		var q := foot + Vector2(13 + i * 7, 6 - i)
-		Kit.shape(c, PackedVector2Array([q + Vector2(-3, -4), q + Vector2(11, 3), q + Vector2(-3, 4)]), _col(CREAM), 2)
-
-func _arm(c: CanvasItem, from: Vector2, hand: Vector2, col: Color, thick: float) -> void:
-	var reach := from + (hand - from).limit_length(122.0)
-	var elbow := Kit.joint(from, reach, 60, 64, -1)
-	Kit.limb(c, from, elbow, thick, thick * 0.8, col, 3.5)
-	Kit.limb(c, elbow, reach, thick * 0.8, thick * 0.55, col, 3.5)
-	var d := (reach - elbow).normalized()
-	for i in [-1, 0, 1]:
-		var a := reach + d.rotated(i * 0.6) * 8
-		var tip := reach + d.rotated(i * 0.42) * 25
-		var side := d.orthogonal() * 4.5
-		Kit.shape(c, PackedVector2Array([a + side, tip, a - side]), _col(CREAM), 2)
-	Kit.disc(c, reach, thick * 0.62, col, 3)
-
-func _tail(c: CanvasItem, root: Vector2, tip: Vector2, arch: float, hide: Color, tan: Color) -> void:
-	var a := root.lerp(tip, 0.4) + Vector2(-18, -arch * 0.9)
-	var z := root.lerp(tip, 0.78) + Vector2(-20, arch * 0.7)
-	a.y = minf(a.y, -14.0)
-	var n := 11
-	var pts := PackedVector2Array()
-	for i in n + 1:
-		var u := float(i) / n
-		var q := root * pow(1 - u, 3) + a * 3 * u * pow(1 - u, 2) + z * 3 * u * u * (1 - u) + tip * u * u * u
-		q.y = minf(q.y + sin(s.t * 0.09 - u * 3.5) * 5.0 * u, -lerpf(26, 6, u))
-		pts.append(q)
-	for i in n:
-		var r := lerpf(30, 6, float(i) / n)
-		c.draw_circle(pts[i], r + 4, Kit.INK)
-		c.draw_line(pts[i], pts[i + 1], Kit.INK, r * 2 + 4)
-	for i in range(1, n):                                               # the saw of scales on the back
-		var d := (pts[i + 1] - pts[i - 1]).normalized()
-		var up := d.orthogonal()
-		if up.y > 0.0 and absf(d.x) > 0.4 or absf(d.x) <= 0.4 and up.x > 0.0:
-			up = -up
-		var r := lerpf(30, 6, float(i) / n)
-		Kit.shape(c, PackedVector2Array([pts[i] + up * (r - 4) - d * 9, pts[i] + up * (r + 13), pts[i] + up * (r - 4) + d * 9]), hide.darkened(0.35), 3)
-	for i in n:
-		var r := lerpf(30, 6, float(i) / n)
-		c.draw_circle(pts[i], r, hide)
-		c.draw_line(pts[i], pts[i + 1], hide, r * 1.86)
-	c.draw_circle(pts[n], 6, hide)
-	for i in range(1, n):
-		var r := lerpf(30, 6, float(i) / n)
-		c.draw_line(pts[i] + Vector2(r * 0.1, r * 0.62), pts[i] + Vector2(-r * 0.7, r * 0.5), tan.darkened(0.1), r * 0.32)
-		c.draw_circle(pts[i] + Vector2(-r * 0.2, -r * 0.36), r * 0.26, hide.lightened(0.2))
-
-## The cradle quilt: patches between four corners, the hem swinging after the body.
-func _quilt(c: CanvasItem, chest: Vector2, hip: Vector2, lean: float) -> void:
-	var swing := sin(s.t * 0.07 - 0.8) * 4.0 - lean * 0.4
-	var a := chest + Vector2(18, -31)
-	var z := chest + Vector2(-34, -20)
-	var a2 := chest + Vector2(16 + swing * 0.3, 34)
-	var z2 := hip + Vector2(-58 + swing, 12)
-	var edge := PackedVector2Array([a, chest + Vector2(-12, -38), z, (z + z2) * 0.5 + Vector2(-9, 0), z2, (z2 + a2) * 0.5 + Vector2(0, 16), a2])
-	Kit.shape(c, edge, _col(PATCH[0]).darkened(0.2), 7)
-	for j in 3:
-		for i in 4:
-			var q := PackedVector2Array()
-			for corner in [[0, 0], [1, 0], [1, 1], [0, 1]]:
-				var u: float = (i + corner[0]) / 4.0
-				var v: float = (j + corner[1]) / 3.0
-				q.append(a.lerp(z, u).lerp(a2.lerp(z2, u), v) + Vector2(-9 * sin(v * PI) * u, 12 * sin(u * PI) * v - 7 * sin(u * PI) * (1 - v)))
-			var col := _col(PATCH[(i * 2 + j * 3 + i / 2) % 5])
-			c.draw_colored_polygon(q, col)
-			c.draw_line(q[0], q[1], Color(Kit.INK, 0.55), 2)
-			c.draw_line(q[0], q[3], Color(Kit.INK, 0.55), 2)
-			if (i + j) % 3 == 0:
-				c.draw_circle((q[0] + q[2]) * 0.5, 3.5, col.darkened(0.3))
-	Kit.disc(c, a + Vector2(3, 6), 7, _col(MOON), 3)                    # the button at the throat
-
-func _ladle(c: CanvasItem, hand: Vector2, ang: float, b: Dictionary) -> void:
-	var d := Vector2.from_angle(ang)
-	var tip := hand + d * 62
-	Kit.limb(c, hand - d * 26, tip, 4, 4, _col(WOOD), 3)
-	var side := d.orthogonal()
-	if side.y < 0.0:
-		side = -side
-	if b.st == "stir" and b.t > 12:
-		return                                                              # its bowl is in the brew
-	var bowl := PackedVector2Array()
-	for i in 9:
-		var a := PI * i / 8.0
-		bowl.append(tip + d * (12 + cos(a) * 17) + side * (sin(a) * 15 - 3))
-	Kit.shape(c, bowl, _col(WOOD.darkened(0.15)), 3)
-	if b.st == "potion" and b.t > 9 and b.t < 27:
-		Kit.disc(c, tip + d * 12 - side * 6, 13, GOO, 3)
-
-func _head(c: CanvasItem, b: Dictionary, at: Vector2, p: Dictionary) -> void:
-	var a: float = p.ha
-	var jaw: float = p.jaw
-	var hide := _col(HIDE)
-	var t: float = b.t
-	c.draw_circle(at, 29, Kit.INK)
-	var low := PackedVector2Array()
-	for q in [Vector2(-8, 2), Vector2(34, 2), Vector2(84, -3), Vector2(90, 3), Vector2(62, 10), Vector2(22, 17), Vector2(-8, 16)]:
-		low.append(at + (Vector2(2, 6) + q.rotated(jaw * 0.62)).rotated(a))
-	if jaw > 0.08:
-		c.draw_colored_polygon(PackedVector2Array([at + Vector2(6, 4).rotated(a), at + Vector2(72, 1).rotated(a), at + (Vector2(2, 6) + Vector2(64, 2).rotated(jaw * 0.62)).rotated(a)]), Color("8c2f3f"))
-	Kit.shape(c, low, _col(BELLY.darkened(0.08)), 4)
-	for x in [40, 56, 72]:
-		if jaw > 0.05:
-			var q := Vector2(x, 0)
-			var tooth := PackedVector2Array()
-			for o in [Vector2(-4, 2), Vector2(0, -8), Vector2(4, 2)]:
-				tooth.append(at + (Vector2(2, 6) + (q + o).rotated(jaw * 0.62)).rotated(a))
-			Kit.shape(c, tooth, Color.WHITE, 2)
-	for x in [34, 47, 60, 73, 84]:
-		var tooth := PackedVector2Array()
-		for o in [Vector2(-5, 0), Vector2(5, 0), Vector2(0, 11)]:
-			tooth.append(at + (Vector2(x, 2) + o).rotated(a))
-		Kit.shape(c, tooth, Color.WHITE, 2)
-	var top := PackedVector2Array()
-	for q in [Vector2(-20, -16), Vector2(2, -26), Vector2(26, -20), Vector2(42, -11), Vector2(68, -11), Vector2(78, -18), Vector2(90, -17), Vector2(96, -8), Vector2(93, 3), Vector2(66, 5), Vector2(44, 2), Vector2(24, 9), Vector2(-14, 18)]:
-		top.append(at + q.rotated(a))
-	Kit.shape(c, top, hide, 4)
-	c.draw_circle(at + Vector2(-4, 0).rotated(a), 23, hide)
-	c.draw_line(at + Vector2(30, -13).rotated(a), at + Vector2(68, -7).rotated(a), hide.lightened(0.25), 5)
-	c.draw_circle(at + Vector2(86, -11).rotated(a), 3, Kit.INK)
-	for i in 5:
-		c.draw_circle(at + Vector2(2 + (i % 3) * 13, 1 + (i / 3) * 7 - i).rotated(a), 2.5, hide.darkened(0.3))
-	# the eye under its heavy lid, and a small gold spectacle on the snout
-	var e := at + Vector2(25, -21).rotated(a)
-	Kit.disc(c, e, 13, hide, 3.5)
-	var shut: bool = b.st == "lullaby" or b.st == "singed" and fposmod(t, 34.0) < 7.0 or b.st == "idle" and s.t % 170 < 7
-	if shut:
-		c.draw_arc(e + Vector2(2, -2), 8, 0.3, 2.8, 8, Kit.INK, 3.5)
-	else:
-		var glow: Color = Color.WHITE if b.st == "singed" else [Color("ffe36b"), Color("ffb13d"), Color("ff5a3d")][s.phase - 1]
-		c.draw_circle(e + Vector2(2, 0), 8.5, Kit.INK)
-		c.draw_circle(e + Vector2(2, 0), 7, glow)
-		c.draw_line(e + Vector2(4, -5), e + Vector2(4, 5), Kit.INK, 3)
-		if b.st != "singed":
-			c.draw_line(e + Vector2(-9, -8), e + Vector2(12, -4), hide.darkened(0.35), 6)
-	c.draw_arc(at + Vector2(54, -17).rotated(a), 9, 0, TAU, 16, Kit.INK, 5)
-	c.draw_arc(at + Vector2(54, -17).rotated(a), 9, 0, TAU, 16, _col(Color("ffcf4a")), 2.5)
-	c.draw_line(at + Vector2(45, -18).rotated(a), e + Vector2(9, 2), _col(Color("ffcf4a")), 3)
-	var lift: float = p.cap
-	var lean: float = p.lean
-	_cap(c, at + Vector2(-13, -24).rotated(a), lift, lean, 1.0)
 
 ## The nightcap: a chain that falls backward and arrives late.
 func _cap(c: CanvasItem, at: Vector2, lift: float, lean: float, size: float) -> void:
@@ -937,6 +643,8 @@ func _pot(c: CanvasItem) -> void:
 	var fat := 0.02 * sin(s.t * 0.12)
 	var z := 0.0
 	var tip := 0.0
+	var look := 1 if b.x > pot.x else -1                                    # the side its green runs out to
+	var art := "fx_pot"
 	if b.st == "intro":
 		at.x += 400.0 * (1.0 - Kit.ease_io(Kit.span(t, 6, 126)))
 		w = t * 0.3
@@ -945,13 +653,17 @@ func _pot(c: CanvasItem) -> void:
 		"stir", "done":
 			heat = Kit.span(t, 6, 80) if b.st == "stir" else 1.0
 			fat += (0.05 + 0.08 * heat) * absf(sin(t * (0.1 + 0.1 * heat)))
+			art = "fx_pot" if heat < 0.15 else "fx_pot_swell" if heat < 0.6 else "fx_pot_hot"
 		"spit":
 			fat += 0.24 * Kit.ease_io(Kit.span(t, 4, 28)) * (1.0 - Kit.ease_out(Kit.span(t, 28, 33))) - 0.2 * Kit.swell(Kit.span(t, 29, 46))
 			z = 34.0 * Kit.swell(Kit.span(t, 28, 46))
 			heat = 0.5 * Kit.swell(Kit.span(t, 0, 50))
+			art = "fx_pot_swell" if t < 28 else "fx_pot_jump" if t < 31 else "fx_pot_spit" if t < 46 else "fx_pot"
+			look = 1 if nearest_hero().x > pot.x else -1
 		"boil":
 			fat += (0.1 + 0.1 * absf(sin(t * 0.4))) * Kit.span(t, 6, 30) * (1.0 - Kit.span(t, 90, 110))
 			heat = Kit.swell(Kit.span(t, 0, 110))
+			art = "fx_pot_hot"
 		"defeat":
 			tip = 1.75 * Kit.overshoot(Kit.span(t, 10, 40)) + 0.06 * sin(t * 0.3) * (1.0 - Kit.span(t, 40, 80))
 	var kick := 1.0 - Kit.ease_out(Kit.span(pot.kick, 0, 20))
@@ -960,40 +672,15 @@ func _pot(c: CanvasItem) -> void:
 	if tip > 0.0:
 		var away := signf(at.x - b.x) if absf(at.x + signf(at.x - b.x) * 170.0 - 480.0) < 470.0 else -signf(at.x - b.x)
 		_spill(c, at, away, t)
-		rock = tip * away
+		look = 1 if away > 0.0 else -1
+		rock = tip * away                                                   # it falls over, then lies on its side as drawn
+		if tip > 1.2:
+			art = "fx_pot_tipped"
+			rock = 0.0
 	Kit.shadow(c, at, 104, z)
 	var glow := GOO.lerp(HOT, heat)
-	c.draw_set_transform(at + Vector2(0, -z), rock, Vector2(1.0 + fat, 1.0 - fat * 0.7))
-	for i in [-1, 1, 0]:                                                    # three stout legs
-		var lift := maxf(sin(w + i * 2.1), 0.0) * 9.0 * walking
-		Kit.limb(c, Vector2(i * 25, -20), Vector2(i * 30, -6 - lift), 9, 7, IRON.darkened(0.25 if i != 0 else 0.1), 3)
-	var side := PackedVector2Array()
-	for i in 17:
-		var a := lerpf(-0.42, PI + 0.42, i / 16.0)
-		side.append(Vector2(cos(a) * 46, -48 + sin(a) * 38))
-	Kit.shape(c, side, IRON if pot.kick > 4 else Color.WHITE, 4)
-	c.draw_arc(Vector2(0, -48), 37, 0.5, 1.5, 9, IRON.darkened(0.3), 9)
-	c.draw_arc(Vector2(0, -48), 35, 2.5, 3.4, 7, IRON.lightened(0.35), 6)
-	if heat > 0.05:
-		c.draw_arc(Vector2(0, -48), 40, 0.35, PI - 0.35, 14, Color(HOT, 0.75 * heat), 7)      # the iron itself gets hot from below
-	for x in [-14, 14]:
-		c.draw_circle(Vector2(x, -44), 6, Kit.INK)
-		c.draw_circle(Vector2(x, -44), 3.5, glow)
-	var mood := 1.0 if heat > 0.3 else 0.0
-	c.draw_arc(Vector2(0, -28 - mood * 4), 8 + 2 * mood, PI + 0.4 - PI * mood, TAU - 0.4 - PI * mood, 8, Kit.INK, 3.5)
-	for q in [[52.0, 15.0, IRON.lightened(0.1), true], [42.0, 9.0, GOO_DARK.lerp(Color("c4501e"), heat), false], [38.0, 6.5, glow, false]]:
-		var ring := PackedVector2Array()
-		for i in 20:
-			var a := TAU * i / 20.0
-			ring.append(Vector2(cos(a) * q[0], -72 + sin(a) * q[1]))
-		if q[3]:
-			Kit.shape(c, ring, q[2], 4)
-		else:
-			c.draw_colored_polygon(ring, q[2])
-	if tip < 0.3:
-		for i in 5:
-			var u := fposmod(s.t * (0.02 + 0.025 * heat) + Kit.noise(i + 3), 1.0)
-			Kit.disc(c, Vector2((Kit.noise(i) - 0.5) * 62, -73 - 5 * u), (3.0 + 6.0 * u) * (1.0 + 0.6 * heat), glow.lightened(0.25), 2)
+	c.draw_set_transform(at + Vector2(0, -z), rock, Vector2(1.0 + fat, 1.0 - fat * 0.7) * POT)
+	Kit.Art.boss(c, "cuca", art, 0, Vector2.ZERO, look, Color(3, 3, 3) if pot.kick <= 4 else Color.WHITE)
 	c.draw_set_transform(Vector2.ZERO)
 	if tip > 0.3:
 		return
@@ -1072,6 +759,12 @@ func _strike(c: CanvasItem, k: Dictionary) -> void:
 		var d := (next - pos).normalized()
 		var r := 19.0 if k.name == "potion" else 13.0
 		Kit.shadow(c, at, 30 + 50 * u, 90 * (1.0 - u))
+		if k.name == "potion":                                              # the drawn flask, turning, leaves from her paw
+			pos += Vector2(s.boss.dir * PAW.x, PAW.y) * (1.0 - u) * (1.0 - u) if s.boss.st == "potion" else Vector2.ZERO
+			c.draw_set_transform(pos, k.t * 0.42 * signf(at.x - src.x + 0.01), Vector2.ONE)
+			Kit.Art.boss(c, "cuca", "fx_flask", 0, Vector2.ZERO)
+			c.draw_set_transform(Vector2.ZERO)
+			return
 		for i in 4:
 			Kit.disc(c, pos - d * (r + 9 + i * 13) + d.orthogonal() * sin(k.t * 0.5 + i * 2) * 5, r * (0.52 - i * 0.1), GOO, 2.5)
 		var side := d.orthogonal()
