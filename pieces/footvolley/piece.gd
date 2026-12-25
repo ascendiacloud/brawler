@@ -266,6 +266,24 @@ func _send(i: int, how: String, aim: int) -> void:
 			break
 		b.g *= 1.08
 		b.vz = (0.5 * b.g * time * time - b.z) / time
+	var roof: float = minf(b.y, goal.y) - 48.0   # the highest the ball may go and still be all in the picture
+	var clear: float = NET_TOP + 20.0 - b.z
+	if b.z + b.vz * b.vz / (2.0 * b.g) > roof and clear > 0.0:
+		# played close to the net a long ball would climb out of the picture: it rises only to the roof, skims the tape and
+		# drops shorter, as late as the other one needs to get there. The arc over the ground is z0 + a x - k x x.
+		var near := maxf(absf(NET - b.x), 2.0)
+		var room: float = roof - b.z
+		var k := pow((sqrt(room) - sqrt(room - clear)) / near, 2.0)
+		var a := 2.0 * sqrt(k * room)
+		var reach: float = (a + sqrt(a * a + 4.0 * k * b.z)) / (2.0 * k)
+		if reach < absf(goal.x - b.x):
+			goal.x = b.x + f * reach
+			var need := maxf(absf(goal.x - o.x) - 45.0, 0.0) / Hero.WALK_X + maxf(absf(goal.y - o.y) - 30.0, 0.0) / Hero.WALK_Y
+			time = maxf(time, ceilf(need + busy))
+			b.vx = (goal.x - b.x) / time
+			b.vy = (goal.y - b.y) / time
+			b.g = 2.0 * k * b.vx * b.vx
+			b.vz = a * absf(b.vx)
 	b.left = int(time)
 	b.full = int(time)
 	b.lx = goal.x

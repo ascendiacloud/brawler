@@ -60,3 +60,17 @@ From `art/props/beach/`, through `Kit.Art.put`; only the drawing changed, no rul
 ## Next
 
 A little help for new players (a short pull of the fighter toward the ring), and a few more points per match.
+
+## Repairs (round 2)
+
+- A ball played close to the net no longer climbs out of the picture (`piece.gd` `_send`, after the "none that ends in the net"
+  loop, lines 265 to 282). When that loop would send it higher than the top of the picture, the arc is drawn again so it
+  rises only to the roof (all of the ball in the picture), skims the tape and drops shorter, as late as the other player
+  needs to get there. Highest point, ball played from 100 px high, before / after:
+  kick 3 px before the net 2351 / 392, 8 px 965 / 392, 15 px 584 / 392, 30 px 363 / 363;
+  chest 3 px 1604 / 392, 8 px 668 / 392, 15 px 440 / 392, 30 px 361 / 361. The top of the ball on the screen is now at
+  y = 10 or lower in all eight (worst of 50 seeds: 5), before it was as high as y = -1949.
+- Why shorter and not deeper, as the card also offers: with a straight flight over the ground, the height of the arc is set
+  by how far the ball is from the net compared with how far it lands, so a deeper landing only makes it climb higher. Later
+  it does land, when the other player needs the time. In 100 bot matches the case never comes up (25 touches closer than
+  40 px, the highest of them 318 px, before and after), so the bot's play and film are unchanged.
