@@ -81,3 +81,13 @@ and a finale drawn closer to the middle of the screen.
   it still lies down when it brakes.
 - The goose is `goose` when it stands, and `goose_angry` on the same ticks as the old hiss (head down, wings up) and in the air.
 - Rules untouched: the bot scores 1780, as before the change.
+
+## Repairs (round 2)
+
+- A goose is only startled now (`piece.gd` `_blows`, lines 347 to 351 and 358 to 361): the blow still honks, drops ten
+  feathers and gives the 20 points, and the goose flies off on that same tick, but it gets no white flash, no push, no
+  freeze and no shake of the ground. Forced punch on a goose, before: hold 4 ticks, shake 4, flash 6, push 13; after: hold 0,
+  shake 0, flash 0, push 0, honk and +10 feathers, the goose in the air from the next frame. The branch and the bicycle keep
+  their weight: forced punch on a branch, before and after, hold 3, shake 4, flash 7, push 13; when one leaves, hold 4 and
+  shake 4. In the film the first goose leaves at 18.85 s: in a closeup cut round it, before, four frames stood still; after,
+  it rises in every frame.

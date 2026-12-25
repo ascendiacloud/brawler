@@ -344,19 +344,21 @@ func _blows() -> void:
 		hit.hp -= 1 if b.kind == "punch" else 2
 		if hit.kind == "bike" and hit.fall < 1.0:
 			hit.hp = 0      # still rolling: one good blow is enough
-		hit.hit = 7
-		hit.push = h.dir * 13.0
-		s.hold = 3
-		s.shake = 4
+		if not goose:   # a goose is not beaten: no flash, no push, no freeze, it only takes fright
+			hit.hit = 7
+			hit.push = h.dir * 13.0
+			s.hold = 3
+			s.shake = 4
 		s.helper = h.slot
 		play("honk" if goose else ("clang" if hit.kind == "bike" else "crack"))
 		if not goose:
 			s.pops.append({"x": hit.x - h.dir * 25.0, "y": hit.y - 40.0 - hit.z, "t": 0, "points": 0})
 		for n in (10 if goose else 6):
 			_bit("feather" if goose else "needle", hit.x + rand_float(-20, 20), hit.y + 2.0, 30.0 + hit.z, h.dir * rand_float(0, 4), rand_float(2, 6))
-		if hit.hp <= 0:
+		if hit.hp <= 0 or goose:   # the goose flies at once
 			s.score[h.slot] += 20
-			s.hold = 4
+			if not goose:
+				s.hold = 4
 			s.things.erase(hit)
 			_send(hit, h.dir)
 
