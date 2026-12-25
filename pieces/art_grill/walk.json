@@ -2,6 +2,7 @@
 "defects": [
 {"frame": 0, "kind": "missing part", "box": [43, 135, 32, 29], "what": "holes in the shorts: the leaves of the pattern were half transparent; now a solid leaf green over the cloth"},
 {"frame": 0, "kind": "missing part", "box": [43, 140, 6, 11], "what": "a see-through smear inside the dark line, now closed"},
+{"frame": 0, "kind": "flicker", "box": [43, 136, 27, 28], "what": "black spot inside the shorts, where a hole of the pattern had been filled with black like outline: the dark green of the cloth again"},
 {"frame": 1, "kind": "missing part", "box": [57, 130, 26, 25], "what": "holes in the shorts: the leaves of the pattern were half transparent; now a solid leaf green over the cloth"},
 {"frame": 2, "kind": "missing part", "box": [59, 130, 25, 24], "what": "holes in the shorts: the leaves of the pattern were half transparent; now a solid leaf green over the cloth"},
 {"frame": 3, "kind": "missing part", "box": [53, 122, 45, 21], "what": "holes in the shorts: the leaves of the pattern were half transparent; now a solid leaf green over the cloth"},
@@ -9,8 +10,10 @@
 {"frame": 3, "kind": "changing size", "box": [26, 6, 123, 211], "what": "the whole figure was bigger than in the frames around it; scaled 94.5 % about the pivot until the head matches"},
 {"frame": 4, "kind": "missing part", "box": [44, 142, 31, 22], "what": "holes in the shorts: the leaves of the pattern were half transparent; now a solid leaf green over the cloth"},
 {"frame": 4, "kind": "missing part", "box": [43, 144, 6, 8], "what": "a see-through smear inside the dark line, now closed"},
+{"frame": 4, "kind": "flicker", "box": [43, 144, 32, 17], "what": "black spot inside the shorts, where a hole of the pattern had been filled with black like outline: the dark green of the cloth again"},
 {"frame": 5, "kind": "missing part", "box": [48, 144, 32, 23], "what": "holes in the shorts: the leaves of the pattern were half transparent; now a solid leaf green over the cloth"},
 {"frame": 5, "kind": "missing part", "box": [49, 151, 8, 7], "what": "a see-through smear inside the dark line, now closed"},
+{"frame": 5, "kind": "flicker", "box": [48, 146, 15, 21], "what": "black spot inside the shorts, where a hole of the pattern had been filled with black like outline: the dark green of the cloth again"},
 {"frame": 6, "kind": "missing part", "box": [59, 132, 22, 26], "what": "holes in the shorts: the leaves of the pattern were half transparent; now a solid leaf green over the cloth"},
 {"frame": 7, "kind": "missing part", "box": [55, 127, 29, 26], "what": "holes in the shorts: the leaves of the pattern were half transparent; now a solid leaf green over the cloth"},
 {"frame": 7, "kind": "missing part", "box": [82, 131, 7, 9], "what": "a see-through smear inside the dark line, now closed"},
@@ -18,6 +21,7 @@
 {"frame": 8, "kind": "missing part", "box": [57, 123, 21, 16], "what": "holes in the shorts: the leaves of the pattern were half transparent; now a solid leaf green over the cloth"},
 {"frame": 8, "kind": "missing part", "box": [96, 66, 13, 11], "what": "a see-through smear inside the dark line, now closed"},
 {"frame": 8, "kind": "missing part", "box": [89, 125, 9, 5], "what": "a see-through smear inside the dark line, now closed"},
+{"frame": 8, "kind": "flicker", "box": [58, 124, 40, 12], "what": "black spot inside the shorts, where a hole of the pattern had been filled with black like outline: the dark green of the cloth again"},
 {"frame": 9, "kind": "missing part", "box": [43, 134, 31, 23], "what": "holes in the shorts: the leaves of the pattern were half transparent; now a solid leaf green over the cloth"},
 {"frame": 9, "kind": "missing part", "box": [44, 145, 7, 6], "what": "a see-through smear inside the dark line, now closed"}
 ],
