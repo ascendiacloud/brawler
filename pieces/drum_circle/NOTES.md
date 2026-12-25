@@ -74,3 +74,7 @@ the phrase with two real players.
   outside the repository, scores made equal on the tick before the end, one and two players): before, winner 0 and only one on
   his drum; after, winner -1 and both on their drums. Filmed through the kit's own stage with two bots and that draw forced
   (856 to 856 at 21.5 s): both dance under the streamers. Two bots draw by themselves in 1 of 300 matches.
+
+## Repairs (nice to have)
+
+- Player 1 always played 2, 4, 6 beats and player 2 always 3, 5, 7 (`piece.gd` 65, 66): the phrase lengths stay, but who opens is now drawn by lot in `start()` (`s.first`, read in `_plays`), as AGENTS.md asks for an unfair starting place. In one match the work cannot be the same with turns that alternate and a phrase that grows: whoever answers always copies the longer phrase. Proof, 30 matches of two bots: beats copied by each, 450 and 570 before (15 and 19 in every match), 506 and 514 now (15/19 in 16 matches, 19/15 in 14); wins 19 and 11 before, 14 and 16 now.
