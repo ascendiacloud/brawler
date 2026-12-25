@@ -66,3 +66,63 @@ intro, roam, lunge, stun, out, sweep, embers, ring, glare, eight, hurt, phase, d
   head put at x 62 and x 898, three depths, still or swimming away): distance from the head to the warned place on the tick the
   eight begins to hurt, at most 0 px (before: up to 36 px, the danger leaping there in one tick); largest step of the danger in
   one tick 13.7 px (before 35.8). In 66 eights of 48 bot fights: 0 px (before up to 8 px). `check` GREEN: the bot wins 62 % alone, 67 % in pairs.
+
+## The shared drawings (boss_art_boitata)
+
+Only the pictures changed: `moves()`, the strikes and their ticks, life, weakness, states, positions and the bot are as before.
+`check` GREEN, and the simple bot wins 16 of 24 alone and 16 of 24 in pairs, the same numbers as `kit/main` before the change.
+Frame time about 1.0 ms.
+
+Two bodies, never both at once (`_is_chain`, kept in `s.chain` by `_keep`, which the rules never read):
+
+- **The drawings** of `art/bosses/boitata`, through `Kit.Art.boss`, while it roams, lunges, lies stunned, coughs embers,
+  glares, roars at a phase and falls.
+  - roam: `slither` while it slides (its tick taken from the ground covered, 178 px per loop, backward when it backs off),
+    `coil` when it stops, `idle` once rolled up; it uncoils fast when it leaves again.
+  - lunge: `lunge` drawn from the rolled-up point (`s.mid`), 1.12 times wider, with the card's timing: `_beat(t, 38, 42)`,
+    then `38 + (t - 42) * 12 / 28`.
+  - stun after a lunge: `stuck`, then `recover` on its last 16 ticks; after the figure of eight: `dizzy`, with the stars.
+  - embers: `embers` with `_beat(t, 38, 54)`; the three coughed balls rise from the drawn mouth as `fx_ember` turned
+    upside down, fall as `fx_ember` on the marks, and land as `fx_ember_floor` during the live ticks.
+  - glare (no drawing of its own yet): `embers` held on 24, head high, then played to the end after the beam. The beam
+    leaves the drawn mouth and bends down to the height of a chest.
+  - phase: `hurt`, then roaming. Defeat: `fall`, then it darkens and fades while the fireflies leave it, tail first.
+  - Hit: tint `Color(3, 3, 3)` and a 10 px lean away. A turn squeezes the width for about 5 ticks (`s.face`).
+- **The joints**, as before, in the entrance, the run out and the sweep, the ring and the figure of eight: a drawing from the
+  side cannot go up and down the street. They now wear the colours of the drawings: blue scales with a row of scale marks,
+  an orange belly, orange and yellow fire on the back, a blue head with an orange jaw and a mane of fire. The eaten eyes along
+  the body are gone (the drawing has none), and so are the small eyes of the head.
+
+The change between the two bodies:
+
+- Into the joints (sweep, ring, eight): the path behind the head is laid as a coil where the drawing was, so the chain is born
+  rolled up and unwinds as the head leaves.
+- Back into the drawing: at the end of the entrance (tick 164), when the ring closes (tick 74, inside the pillar) and when the
+  eight ends, the chain first draws itself in along its own path into the head (12 to 14 ticks), then changes. After the
+  sweep the chain is up in the sky and out of the picture, so the drawing comes back in from the side.
+- Each change sits inside a burst of fire (`_flare`, 15 ticks, full on the tick of the change), drawn in the body's layer,
+  so it never covers a hero standing in front.
+
+Still by code: the joints in those attacks, the beam, the pillar, the light on the floor, the hit sparks, the fireflies.
+
+### Weak points, honestly
+
+- The lunge follows the card's timing, but the drawing leaps out about 250 px in two frames (ticks 40 to 44 of `lunge`),
+  while the danger moves 13 px a tick. So for ticks 47 to about 66 the drawn teeth are up to 200 px ahead of the red floor,
+  and they meet it only at the end of the lunge. The red floor is always under the drawn neck, never apart from the body.
+- After a lunge, `stuck` and `recover` keep the teeth on the head (the head is where blows count), so the rolled-up part
+  slides forward while the body pulls in, and it leaps the last 180 px when `idle` begins. The second lunge of phase 3 does
+  the same in its first 16 ticks.
+- The chain bunches up when it is born from the coil, a pile of capsules for a few ticks under the burst.
+- When a phase interrupts the ring or the eight, the chain has no time to draw itself in: it burns away where it lay, under
+  small licks and the burst.
+- The drawings do not change colour at each phase; only the beam, the pillar and the light on the floor still turn blue.
+- The rising embers are the falling drawing turned upside down.
+- `get_up` is not used: no state of the stun ends on the floor.
+- Judged from one film with one player, one with two, their sheets and frame-by-frame closeups of each attack and each change;
+  not played by hand.
+
+### Attacks without a drawing of their own (for the artist)
+
+- glare: for now `embers` held on tick 24.
+- sweep, ring, eight: the joints, as the card asks.
