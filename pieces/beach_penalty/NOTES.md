@@ -76,3 +76,16 @@ Now drawn with the kit's beach drawings through `Kit.Art.put`; only drawing code
 ## Next
 
 A tie-break kick when the score is level, and a bigger, clearer keeper.
+
+## Repairs (round 2)
+
+- The slipper goal (held past full power, the keeper hugs the slipper while the ball trickles in) now counts half: 50, or
+  100 with the golden ball (`piece.gd` `_add`, lines 65 and 66). The keeper is unchanged: making him dive for it does not
+  help, a dive takes him away from the slow middle ball (with him always diving, 720 of 800 such kicks still went in).
+  200 solo matches each, player 0 kicking by one rule and the piece's bot keeping for him, the rival as before:
+  always holds to the end, before 136,600 points (96,900 from his own kicks, 775 goals of 800), after 88,150 (48,450 from his
+  kicks); lets go near full power (held 52 of 56), 111,100 (74,400 from his kicks, 598 goals of 800) before and after.
+  Honestly: the holder still wins about as often (149 of 200 against 135), because his trickles are never saved and so
+  give the rival no points; his lead over the rival is now about the same as the other kicker's (41,600 against 40,700).
+- Side effect in the film: the bot's last kick is a slipper goal, so the match now ends 500 to 400 and shows a winner and
+  the slipper falling on the loser, instead of a draw.

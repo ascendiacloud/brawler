@@ -9,7 +9,7 @@ extends "res://kit/piece.gd"
 ##         air, a landing on the belly that ploughs the sand.
 ##         Goal: the ball hits the drums or the wall behind, the kicker runs with open arms. Save: the ball stays in the gloves.
 ## laugh   Too much power: the slipper leaves the foot and flies beautifully, the ball only trickles. The keeper
-##         catches the slipper and hugs it while the ball rolls in behind him.
+##         catches the slipper and hugs it while the ball rolls in behind him. That goal counts only half.
 ## 20 s    The last kick of each one is with the golden ball and counts double.
 ## end     The winner keeps the ball in the air with his head. The slipper comes back from the sky onto the loser.
 const Figure := preload("res://pieces/beach_penalty/figure.gd")
@@ -67,6 +67,8 @@ func points(p: int) -> int:
 
 func _add(p: int) -> void:
 	var n := 200 if s.n >= KICKS - 2 else 100
+	if s.k.wild and p == kicker():   # the slipper goal is a joke: it counts half
+		n /= 2
 	if p == 1 and s.players == 1:
 		s.rival += n
 	else:
