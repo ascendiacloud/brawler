@@ -1,12 +1,12 @@
 # What is open
 
-## December 24, night: 118 pull requests merged, none waiting
+## December 25: 134 pull requests merged, none waiting
 
 The first set is finished, all of it, and so are the first and the second round of repairs. Every line is read, every piece is tested and every film is looked at before it is merged.
 
-- **Merged:** the 42 of the first set, two rounds of repairs, the new drawings of the bosses and of the games, and from the second set the bosses `boto`, `mapinguari`, `lobisomem` and `boi_bumba`,
-  the bonus stages `clay_pot`, `fish_market`, `laundry` and `bonfire_jump`, the party games `tapioca_flip`, `marbles`, `mechanical_bull` and `dance_off`, and the six new weathers.
-- **They are going into the game.** `snow_day`, `coconuts` and `kitchen` are in, with our fighters. Next: `soapbox_race`, `crane_stack`, `pine_nuts` and `carnival_float`.
+- **Merged:** the 42 of the first set, two rounds of repairs, the new drawings of the bosses and of the games, and from the second set the bosses `boto`, `mapinguari`, `lobisomem`, `boi_bumba` and `matinta`,
+  the bonus stages `clay_pot`, `fish_market`, `laundry`, `bonfire_jump`, `roof_leaks`, `brick_wall` and `sand_castle`, the party games `tapioca_flip`, `marbles`, `mechanical_bull`, `dance_off` and `hammock_war`, and the six new weathers.
+- **They are going into the game.** `snow_day`, `coconuts`, `kitchen`, `soapbox_race`, `crane_stack`, `pine_nuts` and `carnival_float` are in, with our fighters. Next: `capybaras`, `tram`, `footvolley`, `arm_wrestling`, the weathers, and `cuca` as the first boss.
 
 **What we learned while putting them in** (please keep it in mind in every new piece):
 
@@ -14,20 +14,22 @@ The first set is finished, all of it, and so are the first and the second round 
 2. **No empty wait.** More than a second and a half with nothing to do, just before the big moment, feels like a stop.
 3. **Big things in front use the shared drawings.** A large flat shape drawn by code looks poor in front of these backdrops. If the drawing you need is not in `art/props/*/list.json`, write its name and size in `NOTES.md` and we will make it.
 4. **Each player has a place at the end.** When the last thing falls between two fighters, mark one place for each, so they do not stand inside each other.
+5. **A freeze must not eat an event.** `if s.t == N` is skipped when a blow stops the clock of the piece on that very tick. Write `if s.t >= N and not s.done_n`. It came back in three of the last five pieces.
+6. **The same tick, both players.** When both hit the same thing on the same tick, the first in the loop must not always win. Collect the blows of both, then share, or take turns.
 
 ## Start here, in this order
 
 **1. The most wanted: party games for three and four friends.** [party_four](party_four.md), twelve games, and the twelve new ones in section 9. Nobody has sent one yet, and they are what our friends will play first.
 
-**2. Small repairs, third round:** [repairs_3](repairs_3.md). What we found while reading and watching what you sent on December 24. The first two rounds ([repairs](repairs.md)) are done, and `carnival_float` is joined.
+**2. Small repairs, third round:** [repairs_3](repairs_3.md). What we found while reading and watching what you sent on December 24 and 25. The new ones are at the end of the page. The first two rounds ([repairs](repairs.md)) are done, and `carnival_float` is joined.
 **The most important ones:** `iara` (the punch that misses her face), `fish_market` (the tuna that may not come), `weather_fortaleza_moon` (two moons) and the edges of the fog in `weather_santos_fog`.
 
 **3. The last boss without his drawing: `boitata`.** [boss_art_boitata](boss_art_boitata.md). Every other piece that has shared drawings already wears them, and looks much better for it. He is the hardest one: a long body of fire.
 Read "The shared drawings" in [AGENTS.md](../AGENTS.md) first. The things drawn for the harbour, the beach, the south and the party are free for any new piece: see the names in `art/props/*/list.json`.
 
-**Still to do in the drawings:** `art_drifter` has 4 of its 36 moves done. If the other 32 need nothing, say so in a pull request; if they do, they are yours.
+**Still to do in the drawings:** `art_drifter` has 8 of its 36 moves done. If the other 28 need nothing, say so in a pull request; if they do, they are yours.
 
-**4. The second set: 18 pieces, 12 of them merged.** Still to do: `matinta`, `loira`, `roof_leaks`, `cheese_wheels`, `hammock_war` and `sack_race`. They follow [AGENTS.md](../AGENTS.md), like the others. One row is one round of three.
+**4. The second set: 18 pieces, 15 of them merged.** Still to do: `loira`, `cheese_wheels` and `sack_race`. They follow [AGENTS.md](../AGENTS.md), like the others. One row is one round of three.
 
 | boss | bonus stage | party game for two |
 |---|---|---|
@@ -42,14 +44,12 @@ Read "The shared drawings" in [AGENTS.md](../AGENTS.md) first. The things drawn 
 
 **6. Second pass:** [second_pass](second_pass.md). After the repairs and the new drawings: watch all 28 games, bosses and weathers, give marks, and make the five weakest better. One piece, one pull request.
 
-**7. Six new bonus stages**, for one or two players.
+**7. Six new bonus stages**, for one or two players. `brick_wall` and `sand_castle` are merged; four to go.
 
 | card | city |
 |---|---|
-| [brick_wall](brick_wall.md): the old wall | Curitiba |
 | [popcorn_cart](popcorn_cart.md): the popcorn cart | Rio |
 | [cane_press](cane_press.md): the sugar cane press | Santos |
-| [sand_castle](sand_castle.md): the castle and the tide | Fortaleza |
 | [book_towers](book_towers.md): the book fair | Porto Alegre |
 | [giant_cake](giant_cake.md): the giant cake | Salvador |
 

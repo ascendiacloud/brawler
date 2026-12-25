@@ -1,4 +1,4 @@
-# repairs_3: what the reading of December 24 found
+# repairs_3: what the reading of December 24 and 25 found
 
 **Kind** repairs. **Guide** [AGENTS.md](../AGENTS.md). **Start** with the items marked (needed).
 
@@ -113,3 +113,33 @@ piece, put them in one pull request.
 1. **The clouds stop before the chimney** (needed). Each long cloud ends in a vertical cut and leaves an empty gap on both sides of the chimney, as if someone had cut a box out of the sky. The cloud has to pass **behind** it
    without a gap: cut it with the real outline of the chimney, or keep the clouds above and below it. And give them a shaded belly: now they are flat white blades.
 2. In the light version only the first traveller is drawn, and it has long left the screen when the next one takes its place, in the middle of the picture (788 to 791, with 123 to 125 and 701). Take it away as soon as it leaves the screen.
+
+---
+
+## Merged on December 25
+
+**`sand_castle`** (#127), a lovely idea, and the castle is beautiful.
+1. (needed) **The big wave has teeth.** Its back is a row of dark, sharp, straight triangles, like a comb, and it is the largest thing on the screen. A wave is round: a full, curved back with two or three soft
+   bands of light, foam that curls over the top and thins out behind. Look at how the sea of the backdrop is painted.
+2. (needed) The points of a wave are given only when `w.score_at == s.t` (`piece.gd` 320). If the ball is returned on that tick, the freeze skips it and the whole wave pays nothing.
+3. The ball and both guards go to player 1 on the same tick (428 to 440, 294), and only player 1 steps back and wears the seaweed of the great wave (341, 342).
+
+**`roof_leaks`** (#131)
+1. (needed) The thunder asks for the exact tick (`s.t != THUNDER[i][0]`, 295). A kick or an emptied bucket on that tick skips it: no new leaks, and even the great one can be lost.
+2. (needed) The same at the end: `s.t == PLAY` (133). No bravo, no cheer.
+3. When both kick the same bucket on the same tick, player 2 always decides (169 to 191), and a bucket nobody pushed pays player 1 (264, 442).
+4. "BRAVO!" and the cheer come even when no drop was caught (133 to 136, 807 to 810). With nothing caught, let them stand in the puddle and look up.
+
+**`brick_wall`** (#130), the painting behind the wall is a great ending.
+1. (needed) In the first two walls, when both hit the weak brick on the same tick, player 1 takes the whole section and the 300 (224, 324 to 327, 370 to 373). Share it. The brick that falls on both also hits only player 1 (459).
+2. If the time runs out with a wall still standing, they cheer in front of it (187 to 191). A cough and a shrug would be funnier.
+3. The dust covers the fighter by drawing the substitute figure with `Hero._pose` (1058 to 1119). In our game the fighters are drawings, so please keep `Hero.draw` and put the dust **over** it: a pale veil and a few loose puffs.
+
+**`matinta`** (#128)
+1. (needed) When a phase changes while she drinks (`snatch` or `sip`), the cup stays in `hers` for ever and no other cup comes: her weakness is gone for the rest of the fight. In `phase_changed` (547), end the cup with `_cup_done()` if it is hers.
+2. (needed) Facing left, her dive points the nose **up**. `Transform2D(p.angle * dir)` followed by `scaled(Vector2(dir * ...))` (939) turns the angle twice. Use `p.angle` alone. The same line serves every pose that leans.
+3. (needed) In the night flight the box starts at x 50 or 910 and the bird at -30 or 990 (489 to 493, 294): the blow goes about 90 px in front of her, and hits before her eyes are seen. Start both from the same place.
+4. When both reach the cup together, it always goes to player 1 (513 to 519). Take turns.
+5. The three little houses stand in front of the market like cut paper. Give them a shadow on the pavement and a side wall, or let her use the windows of the backdrop.
+
+**`hammock_war`** (#133), no repair needed. One small thing: whoever wins in the middle of a turn comes back upright in one frame (344 to 348). Eight ticks would do.
