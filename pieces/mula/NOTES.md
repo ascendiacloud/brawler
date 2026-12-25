@@ -78,3 +78,7 @@ a gallop, sparks from the fire (many when angry, few when calm, since the drawn 
   starting places, three lanes): a hero standing still at x 28 or x 932 is hit in 18 of 18 runs (before: 0 of 18, the danger
   reached only x 69 to 891; now it reaches x 19 or less and x 941 or more), and a hero who changes lane is hit in 0 of 18.
   `check` stays GREEN: the bot wins 50 % alone and 71 % in pairs.
+
+## Repairs (nice to have)
+
+- On the way back of the double gallop she crosses over to the new lane while she spins (`piece.gd` 202, with 176 to 177 and 204): `_turn_back` keeps where she was and the new lane; during the 38 ticks of warning she moves from one to the other in ticks 2 to 24 (eased). The danger is warned in the new lane from the first tick, as before. Largest change of lane in one tick during the turn, 24 fights: bots 18.0 px before, 1.2 px after; every hero leaving the lane of the gallop (100 px away): 106.3 px before, 7.2 px after. Closeup of the turn, before and after, with that change forced for the film only.

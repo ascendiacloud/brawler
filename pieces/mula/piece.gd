@@ -182,6 +182,8 @@ func _prowl(b: Dictionary, h: Dictionary) -> void:
 func _gallop(b: Dictionary) -> void:
 	var m: Dictionary = table()[b.st]
 	if b.t < m.warn:
+		if b.st == "double":   # she crosses over to the new lane while she spins on her hind legs
+			b.y = lerpf(b.from_y, b.to_y, Kit.ease_io(Kit.span(b.t, 2, 24)))
 		if b.st == "charge" and int(b.t) in [10, 22, 34]:
 			play("scrape")
 		return
@@ -209,9 +211,10 @@ func _gallop(b: Dictionary) -> void:
 
 func _turn_back(b: Dictionary) -> void:
 	b.dir = -b.dir
-	b.y = clampf(nearest_hero().y, 366.0, 476.0)
+	b.from_y = b.y
+	b.to_y = clampf(nearest_hero().y, 366.0, 476.0)
 	go("double")
-	strike("double", b.x + b.dir * 20.0, b.y, b.dir * SPEED)
+	strike("double", b.x + b.dir * 20.0, b.to_y, b.dir * SPEED)
 
 func _rest() -> void:
 	go("idle")
