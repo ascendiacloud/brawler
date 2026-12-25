@@ -23,6 +23,7 @@ const BIG_SHOW := 1290
 const BIG_SNAP := 1390
 const LAST := 1620
 const ENDING := 156
+const SHRUG := 46           # the mother nut got away: the shrug lasts this long before the cheer
 const BASE := [Vector2(142, 326), Vector2(684, 324)]
 const TOP := [Vector2(178, 82), Vector2(696, 82)]
 const SLOTS := [Vector2(-22, 8), Vector2(4, 16), Vector2(24, 6), Vector2(-9, 25), Vector2(17, 25), Vector2(-31, 20), Vector2(33, 19), Vector2(2, 34)]
@@ -148,13 +149,21 @@ func tick(inputs: Array) -> void:
 	_mother()
 	_music()
 	if s.g == LAST and s.done_at < 0:
-		_end()
+		_end(SHRUG)   # the mother nut got away: a small shrug first, then the smile
+	elif s.done_at >= 0 and s.big.st != 4 and s.g == s.done_at + SHRUG:
+		_end(0)
 
-func _end() -> void:
-	s.done_at = s.g
+func _end(wait := 0) -> void:
+	if s.done_at < 0:
+		s.done_at = s.g
+	if wait > 0:
+		return
 	play("cheer")
 	for h in s.heroes:
 		Hero.cheer(h)
+
+func _shrugs() -> bool:
+	return s.done_at >= 0 and s.big.st != 4 and s.g < s.done_at + SHRUG
 
 func finished() -> bool:
 	return s.done_at >= 0 and s.g >= s.done_at + ENDING
@@ -398,7 +407,12 @@ func draw(c: CanvasItem) -> void:
 	for one in order:
 		match one[1]:
 			0: _falling(c, one[2])
-			1: Hero.draw(c, one[2], s.t)
+			1:
+				var h: Dictionary = one[2]
+				if _shrugs() and h.z == 0.0 and h.st != "down":
+					_shrug(c, h, s.t, Kit.swell(float(s.g - s.done_at) / SHRUG))
+				else:
+					Hero.draw(c, h, s.t)
 			2: _split(c, one[2])
 			3: _fallen(c, one[2])
 			4: _mother_nut(c)
@@ -897,6 +911,58 @@ func _drink(c: CanvasItem, h: Dictionary) -> void:
 	Kit.shape(c, PackedVector2Array([Vector2(-11, -15), Vector2(11, -15), Vector2(20, -2), Vector2(17, 12), Vector2(6, 20), Vector2(-6, 20), Vector2(-17, 12), Vector2(-20, -2)]), Color("7fae3a"), 3.5)
 	c.draw_colored_polygon(PackedVector2Array([Vector2(-9, -12), Vector2(-1, -12), Vector2(-8, 12), Vector2(-15, 4), Vector2(-16, -3)]), Color("b9d85a"))
 	c.draw_line(Vector2(-10, -14), Vector2(10, -14), FLESH, 5.0)
+	c.draw_set_transform(Vector2.ZERO)
+
+## A small shrug, for the ending when the big last thing got away: the kit's fighter, drawn as Hero.draw draws it,
+## with the shoulders up, the head a little sunk and both hands out, palms up. k goes 0 -> 1 -> 0.
+func _shrug(c: CanvasItem, h: Dictionary, clock: int, k: float) -> void:
+	Kit.shadow(c, Vector2(h.x, h.y), 78, h.z)
+	var breath := sin(clock * 0.09 + h.slot) * 1.5
+	var hip := Vector2(-2, 86)
+	var chest := Vector2(3, 134 + breath + 4.0 * k)
+	var head := Vector2(9 + 3.0 * k, 163 + breath - 3.0 * k)
+	var hand_a := Vector2(34, 128).lerp(Vector2(52, 146), k)
+	var hand_b := Vector2(24, 116).lerp(Vector2(-34, 144), k)
+	var foot_a := Vector2(20, 7)
+	var foot_b := Vector2(-22, 7)
+	var cloth: Color = Hero.CLOTH[h.slot]
+	var trim: Color = Hero.TRIM[h.slot]
+	var skin := Color("d9a074")
+	var dark := cloth.darkened(0.35)
+	c.draw_set_transform(Vector2(h.x, h.y - h.z), 0.0, Vector2(h.dir, 1))
+	hip = Vector2(hip.x, -hip.y)
+	chest = Vector2(chest.x, -chest.y)
+	head = Vector2(head.x, -head.y)
+	hand_a = Vector2(hand_a.x, -hand_a.y)
+	hand_b = Vector2(hand_b.x, -hand_b.y)
+	foot_a = Vector2(foot_a.x, -foot_a.y)
+	foot_b = Vector2(foot_b.x, -foot_b.y)
+	var elbow_b := Kit.joint(chest + Vector2(-9, 3), hand_b, 35, 35, -1)
+	Kit.limb(c, chest + Vector2(-9, 3), elbow_b, 9, 8, skin.darkened(0.18))
+	Kit.limb(c, elbow_b, hand_b, 8, 7, skin.darkened(0.18))
+	Kit.disc(c, hand_b, 10, trim.darkened(0.2))
+	var knee_b := Kit.joint(hip + Vector2(-7, 0), foot_b, 43, 43, 1)
+	Kit.limb(c, hip + Vector2(-7, 0), knee_b, 14, 11, dark.darkened(0.2))
+	Kit.limb(c, knee_b, foot_b, 11, 8, dark.darkened(0.2))
+	Kit.limb(c, foot_b, foot_b + Vector2(13, 1), 8, 6, trim.darkened(0.25))
+	var knee_a := Kit.joint(hip + Vector2(6, 0), foot_a, 43, 43, 1)
+	Kit.limb(c, hip + Vector2(6, 0), knee_a, 15, 12, dark)
+	Kit.limb(c, knee_a, foot_a, 12, 8, dark)
+	Kit.limb(c, foot_a, foot_a + Vector2(14, 1), 8, 6, trim)
+	Kit.limb(c, hip, chest, 16, 21, cloth)
+	c.draw_line(hip + Vector2(-15, -5), hip + Vector2(15, -5), trim, 6)
+	var wave := sin(clock * 0.17) * 6
+	for i in 2:
+		var tail := PackedVector2Array([head + Vector2(-15, -5), head + Vector2(-29, 1 + i * 7 - wave * 0.4), head + Vector2(-43, 7 + i * 9 - wave)])
+		c.draw_polyline(tail, Kit.INK, 8)
+		c.draw_polyline(tail, trim, 4)
+	Kit.limb(c, chest + Vector2(2, -12), head, 7, 7, skin)
+	Kit.disc(c, head, 17, skin)
+	c.draw_line(head + Vector2(-17, -5), head + Vector2(17, -7), trim, 7)
+	var elbow_a := Kit.joint(chest + Vector2(7, 3), hand_a, 35, 35, -1)
+	Kit.limb(c, chest + Vector2(7, 3), elbow_a, 10, 9, skin)
+	Kit.limb(c, elbow_a, hand_a, 9, 8, skin)
+	Kit.disc(c, hand_a, 11, trim)
 	c.draw_set_transform(Vector2.ZERO)
 
 # ---------------------------------------------------------------- sound
