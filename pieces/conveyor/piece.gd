@@ -51,6 +51,7 @@ func start() -> void:
 	s.load = {"on": false, "hp": [5, 7] if s.players == 1 else [8, 11], "hit": 0, "push": 0.0, "z": 0.0, "vz": 0.0, "squash": 0.0}
 	s.over = 0        # tick when everything was broken, or the time was up
 	s.won = false
+	s.worked = [false, false]   # a whole sack pays only the side that broke its last crate (and let none fall since)
 	for h in s.heroes:
 		h.y = 416.0
 		h.x = 400.0 if h.slot == 0 else 560.0
@@ -189,7 +190,8 @@ func _falls() -> void:
 			s.pile.append(0.4)
 			for j in s.pile.size() - 1:
 				s.pile[j] = maxf(s.pile[j], 0.12)
-			_give(k.side, 50, f.to, BELT_Y - f.to_z - 40.0)
+			if s.worked[k.side if s.players == 2 else 0]:
+				_give(k.side, 50, f.to, BELT_Y - f.to_z - 40.0)
 			_clean(f.to)
 			if s.pile.size() >= 8:
 				s.pile.clear()
@@ -199,6 +201,7 @@ func _falls() -> void:
 	s.falls = s.falls.filter(func(f): return f.t < 24)
 
 func _crush(k: Dictionary, f: Dictionary) -> void:
+	s.worked[k.side if s.players == 2 else 0] = false
 	play("miss")
 	s.shake = 7.0
 	s.streak = 0
@@ -271,6 +274,7 @@ func _hits() -> void:
 		_planks(best.x, BELT_Y + 8, TOP + 8.0, h.dir * 3.4, 8, 1.0)
 		s.pops.append({"x": best.x, "y": BELT_Y - TOP - 32.0, "t": 0, "n": 100, "bad": false, "size": 58.0})
 		s.score[h.slot] += 100
+		s.worked[best.side if s.players == 2 else 0] = true
 		_clean(best.x)
 
 func _double() -> void:

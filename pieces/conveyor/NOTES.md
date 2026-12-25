@@ -77,3 +77,7 @@ with a real saucer pattern and steam that curls.
   last thing out (1130) and the stop of the belts (1235), something stayed on the belts in 50 of 100 games before (55
   things), 0 of 100 after (plain bot games: 0 of 100 before and after). The stage now lasts 29.3 s with one player and
   31.1 s with two in `check`. Measured with a probe kept outside the repository.
+
+## Repairs (nice to have)
+
+- Standing still made about 450 points from whole sacks (`piece.gd` 191): a whole sack now pays its 50 only to a side that worked, that is, broke a crate on its belt and let no crate fall on the pallet since (`s.worked`, set at the crash, cleared at `_crush`; alone there is one flag, as there is one score). Proof, 30 seeds: standing still 1p 350 to 550 (median 450), now 0; 2p 800 to 1050, now 0. Bots 1p median 2940, now 2890; 2p median 5430, the same.
