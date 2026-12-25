@@ -1,7 +1,10 @@
 extends "res://kit/boss.gd"
 ## BOITATA, on the lagoon front of Porto Alegre. STORYBOARD
+## Body       the shared drawings of art/bosses/boitata (blue scales, orange belly, a mane of fire) while it roams, lunges, lies
+##            stunned, coughs embers, glares, roars and falls. In the entrance, the sweep, the ring and the figure of eight it is the
+##            chain of joints in the same colours, which can go up and down the street. The change happens rolled up, inside a burst of fire.
 ## 0.0-2.7 s  Fire runs in from the right along the far side, turns at the left edge and comes back in front: the long
-##            body has drawn a ring round the street. The head rears up, all the eyes along the body open, it roars.
+##            body has drawn a ring round the street. The head rears up and roars, then rolls up in a burst of fire.
 ## Fight      The head never stops; every joint of the body passes where the head has passed. Each attack in the body:
 ##   lunge    neck pulled back in an S, jaw wide, then the head shoots down one lane (change lane). It ends chin on the
 ##            floor, blinking, flames low: THE WEAK MOMENT, blows count double
@@ -9,22 +12,26 @@ extends "res://kit/boss.gd"
 ##            edge it lifts off and flies away over the heads
 ##   embers   head thrown up, it coughs fire at the sky, which falls on marked spots (walk out)
 ##   ring     phase 2: runs round a hero, the coil tightens and a column of fire goes up (jump, or walk out)
-##   glare    phase 2: every eye shuts but the great one, which turns white, then a straight beam (guard, change lane)
+##   glare    phase 2: head held high, mouth open, then a beam that bends down to chest height (guard, change lane)
 ##   eight    phase 3: a burning figure of eight over all the floor (jump the head); it leaves the snake dizzy
-## Pace       phase 2 hides its lunges between other attacks, phase 3 lunges twice before it tires. The fire turns blue,
-##            joint after joint from the head to the tail, at each change.
-## Hits       the head whips back, white for 3 ticks, sparks; on the floor it bounces and the eyes squeeze shut.
-## Defeat     The fire goes out from the tail to the head. Every joint leaves fireflies, which wind up into the sky.
+## Pace       phase 2 hides its lunges between other attacks, phase 3 lunges twice before it tires. The fire of the beam,
+##            the pillar and the light on the floor turns blue at each change.
+## Hits       the body flashes white and leans away, sparks at the mouth.
+## Defeat     it falls and goes dark; fireflies leave the body from the tail to the head and wind up into the sky.
 const JOINTS := 44
 const GAP := 24.0       # px between two joints
 const GRAIN := 8.0      # px between two remembered points of the path
 const LONG := 1056.0
 const EYE := Color("fff3a8")
-const BODY := [Color("c7361b"), Color("a8324a"), Color("3a46b8")]
-const LIT := [Color("ff8a1f"), Color("ff7a3a"), Color("58b4ff")]
 const FIRE := [Color("ff6a14"), Color("ff7d1e"), Color("3f8dff")]
 const HOT := [Color("ffd84a"), Color("ffe27a"), Color("e2fbff")]
 const COLD := [Color("2f62e8"), Color("3d7dff"), Color("7a4dff")]
+# the colours of the shared drawings, for the joints: blue scales, an orange belly, orange and yellow fire on the back
+const SCALE := Color("1e3a8a")
+const SHINE := Color("3a64c4")
+const DEEP := Color("132a66")
+const BELLY := Color("f06418")
+const FLAME := [Color("e8460a"), Color("f8a218"), Color("ffe25a")]
 
 func info() -> Dictionary:
 	return {"kind": "boss", "title": "Boitata", "city": "porto_alegre", "seconds": 99, "intro": 165, "outro": 230}
@@ -46,6 +53,14 @@ func start() -> void:
 	s.stop = 0
 	s.phase_at = -1000
 	s.trail = []
+	# only for the picture: the shared drawings for the body, the joints in sweep, ring and eight
+	s.chain = false       # true: the body is the chain of joints; false: the drawings of art/bosses/boitata
+	s.swap_at = 164       # tick of the last change between the two bodies (the entrance changes on 164)
+	s.swap_pos = Vector2(690, 440)
+	s.face = -1.0
+	s.slid = 0.0          # px slid along the street, for the loop of slither
+	s.roll = 60.0         # 0: slithering, 56 and more: rolled up
+	s.dazed = "lunge"     # what came before the stun: lunge (lies stretched out) or eight (dizzy)
 	var from := _intro_far(1.0)
 	for i in range(int(LONG / GRAIN) + 4, -1, -1):
 		s.trail.append(_intro_path(from - i * GRAIN))
@@ -126,6 +141,7 @@ func boss_tick() -> void:
 		if s.strikes.is_empty():
 			b.t -= 1
 			return
+	var was := Vector2(b.x, b.y)
 	var h := nearest_hero()
 	var t: int = b.t
 	match b.st:
@@ -195,6 +211,42 @@ func boss_tick() -> void:
 			_swim(Vector2(480.0, 420.0), 2.0)
 			if t >= 62:
 				_rest()
+	_keep(b, was)
+
+## Only for the picture, never read by the rules: which body is shown, where it faces, how far it has slid.
+func _keep(b: Dictionary, was: Vector2) -> void:
+	s.face = move_toward(s.face, float(b.dir), 0.15)
+	var step := Vector2(b.x, b.y) - was
+	if b.st == "idle" or (b.st == "phase" and b.t >= 39):
+		if step.length() > (1.4 if s.roll > 0.0 else 0.7):
+			s.roll = maxf(s.roll - 2.0, 0.0)
+			s.slid += step.length() * (-1.0 if step.x * s.face < -0.3 else 1.0)
+		else:
+			s.roll = minf(s.roll + 1.0, 60.0)
+	else:
+		s.roll = 60.0
+	var want: bool = b.st in ["out", "sweep", "eight"] or (b.st == "ring" and b.t < 74)
+	if want != s.chain:
+		s.chain = want
+		s.swap_at = s.t
+		s.swap_pos = Vector2(b.x - signf(s.face) * 100.0, b.y)
+		if want:
+			_coil_trail(b)
+
+## The chain is born rolled up where the drawing was: the oldest points of the path spiral inward, the newest end at the head.
+func _coil_trail(b: Dictionary) -> void:
+	var side := signf(s.face)
+	var head := Vector2(s.hx, b.y)
+	var mid := head - Vector2(side * 100.0, 0.0)
+	var pts := []
+	var a := 0.0
+	var n := int(LONG / GRAIN) + 4
+	for k in n + 1:
+		var r := lerpf(100.0, 26.0, float(k) / n)
+		pts.append(mid + Vector2(side * cos(a) * r, -sin(a) * r * 0.28))
+		a += GRAIN / maxf(r * 0.72, 8.0)
+	pts.reverse()
+	s.trail = pts
 
 func _lunge(b: Dictionary, t: int) -> void:
 	var lane: Vector2 = s.mid
@@ -214,6 +266,7 @@ func _lunge(b: Dictionary, t: int) -> void:
 			_start_lunge(nearest_hero())
 			return
 		s.again = 0
+		s.dazed = "lunge"
 		go("stun")
 		play("thud")
 
@@ -280,6 +333,7 @@ func _eight(b: Dictionary, t: int) -> void:
 	if t == 130:
 		play("lunge")
 	if t >= 214:
+		s.dazed = "eight"
 		go("stun")
 		play("thud")
 
@@ -383,8 +437,13 @@ func make_sounds() -> Dictionary:
 func draw(c: CanvasItem) -> void:
 	draw_warnings(c)
 	var b: Dictionary = s.boss
+	var chain := _is_chain()
 	var body := _joints(b)
-	_light(c, body)
+	var art := [] if chain else _art(b)
+	if chain:
+		_light(c, body)
+	else:
+		_light_drawn(c, b, art)
 	var heroes := []
 	for h in s.heroes:
 		heroes.append(h)
@@ -395,9 +454,14 @@ func draw(c: CanvasItem) -> void:
 	for layer in heroes.size() + 1:
 		var from: float = -9999.0 if layer == 0 else heroes[layer - 1].y
 		var to: float = 9999.0 if layer == heroes.size() else heroes[layer].y
-		_body(c, b, body, from, to)
-		if head_y >= from and head_y < to:
-			_head(c, b, body)
+		if chain:
+			_body(c, b, body, from, to)
+			if head_y >= from and head_y < to:
+				_head(c, b, body)
+		elif b.y >= from and b.y < to:
+			_drawn(c, b, art)
+		if s.swap_pos.y >= from and s.swap_pos.y < to:      # the burst of the change stands in the body's layer, never over a hero in front
+			_flare(c, b, body)
 		for k in s.strikes:
 			if k.y >= from and k.y < to:
 				_strike(c, k)
@@ -406,9 +470,188 @@ func draw(c: CanvasItem) -> void:
 	if b.st == "ring":
 		_pillar(c, b.t, true)
 	if s.over == "win":
-		_fireflies(c, b, body)
+		if chain:
+			_fireflies(c, b, body)
+		else:
+			_fireflies(c, b, _lying(b, art))
 	var hit_age: int = s.t - s.hit_at
-	Kit.burst(c, Vector2(b.x, b.y - s.hz - 34.0), hit_age, 62.0 if b.st == "stun" else 36.0, _tone(HOT, 0), s.hit_at)
+	var spot := Vector2(b.x, b.y - s.hz - 34.0)
+	if not chain:
+		spot = _mouth(b, art)
+	Kit.burst(c, spot, hit_age, 62.0 if b.st == "stun" else 36.0, _tone(HOT, 0), s.hit_at)
+
+# ---------------------------------------------------------------- the shared drawings
+
+## Which body: the joints in the entrance (until it rolls up on 164), the sweep, the ring and the figure of eight.
+func _is_chain() -> bool:
+	if s.t < intro_ticks():
+		return s.t < 164
+	return s.chain
+
+## Up to the end of the warning the drawing runs faster or slower, so that its blow lands on the first dangerous tick.
+func _beat(t: int, hit: int, warn: int) -> int:
+	return hit * t / warn if t < warn else hit + t - warn
+
+const STUCK := [366.0, 375.0, 379.0, 382.0, 384.0, 386.0, 388.0]   # px from the floor point of the drawing to the teeth
+const RECOVER := [388.0, 362.0, 301.0, 204.0]
+const STRETCH := 1.12   # the drawn lunge reaches 366 px, the danger about 410
+
+## The move of art/bosses/boitata, its tick, the floor point and the width. The rules never read this.
+func _art(b: Dictionary) -> Array:
+	var t: int = b.t
+	var at := Vector2(b.x, b.y)
+	var dir: float = b.dir
+	if s.t < intro_ticks():
+		return ["idle", s.t, at, 1.0]
+	if s.over == "win":
+		return ["fall", t, at, 1.0]
+	if s.over != "":
+		return ["idle", s.t, at, 1.0]
+	match b.st:
+		"idle":
+			return _roam(at)
+		"phase":
+			if t < 39:
+				return ["hurt", t, at, 1.0]
+			return _roam(at)
+		"lunge":
+			if s.again == 1 and t < 16:          # phase 3, the second lunge: the body pulls itself up behind the head
+				return ["recover", t, _teeth(b, RECOVER[mini(t / 4, 3)]), STRETCH]
+			var tick := _beat(t, 38, 42) if t <= 42 else 38 + (t - 42) * 12 / 28
+			return ["lunge", tick, Vector2(s.mid.x, b.y), STRETCH]
+		"stun":
+			if s.dazed == "eight":
+				return ["dizzy", t, at, 1.0]
+			if t < 89:
+				return ["stuck", t, _teeth(b, STUCK[mini(t / 5, 6)]), STRETCH]
+			return ["recover", t - 89, _teeth(b, RECOVER[mini((t - 89) / 4, 3)]), STRETCH]
+		"embers":
+			return ["embers", _beat(t, 38, 54), at, 1.0]
+		"glare":                                 # for now: embers held on 24, head high
+			var tick := mini(t, 24)
+			if t > 72:
+				tick = 24 + (t - 72) * 65 / 20
+			return ["embers", tick, at, 1.0]
+	return ["idle", s.t, at, 1.0]
+
+## Stretched out on the floor: the teeth stay on the head, the rest of the drawing lies behind.
+func _teeth(b: Dictionary, reach: float) -> Vector2:
+	return Vector2(b.x + b.dir * (46.0 - reach * STRETCH), b.y)
+
+## Free movement: slither while it slides, coil when it stops, idle once rolled up; uncoils fast when it leaves.
+func _roam(at: Vector2) -> Array:
+	if s.roll >= 56.0:
+		return ["idle", s.t, at, 1.0]
+	if s.roll > 0.0:
+		return ["coil", int(s.roll), at, 1.0]
+	return ["slither", posmod(int(s.slid * 29.0 / 178.0), 29), at, 1.0]
+
+func _side(b: Dictionary) -> float:
+	if b.st in ["lunge", "stun"] or s.over != "":
+		return float(b.dir)
+	return s.face
+
+func _drawn(c: CanvasItem, b: Dictionary, art: Array) -> void:
+	var face := _side(b)
+	var wide: float = clampf(absf(face) * 2.0, 0.25, 1.0) * art[3]
+	var at: Vector2 = art[2]
+	var tint := Color.WHITE
+	if b.flash > 4:
+		tint = Color(3, 3, 3)
+	var hit: float = Kit.swell(Kit.span(float(s.t - s.hit_at), -1, 13)) if b.st != "stun" else 0.0
+	at.x -= signf(face) * 10.0 * hit
+	var shade := 300.0 * wide
+	if s.over == "win":
+		var dark := Kit.span(b.t, 30, 120)
+		tint = Color(1.0 - 0.62 * dark, 1.0 - 0.66 * dark, 1.0 - 0.55 * dark, 1.0 - Kit.span(b.t, 90, 160))
+		shade *= 1.0 - Kit.span(b.t, 90, 160)
+	if shade > 4.0:
+		Kit.shadow(c, at - Vector2(signf(face) * 70.0 * art[3], 0.0), shade)
+	c.draw_set_transform(at, 0.0, Vector2(wide, 1.0))
+	Kit.Art.boss(c, "boitata", art[0], art[1], Vector2.ZERO, 1 if face > 0.0 else -1, tint)
+	c.draw_set_transform(Vector2.ZERO)
+	if b.st == "embers":
+		var mouth := _mouth(b, art)
+		for beat in [16, 26, 36]:
+			var u := Kit.span(b.t, beat, beat + 22)
+			if u > 0.0 and u < 1.0:
+				var p := mouth + Vector2(signf(face) * 40.0 * u, -440.0 * Kit.ease_in(u))
+				c.draw_set_transform(p, PI, Vector2.ONE)
+				Kit.Art.boss(c, "boitata", "fx_ember", s.t + beat, Vector2.ZERO)
+				c.draw_set_transform(Vector2.ZERO)
+	if b.st == "stun" and s.over == "" and s.dazed == "eight":
+		var top := _mouth(b, art) + Vector2(-signf(face) * 40.0, -60.0)
+		for i in 5:
+			var a: float = b.t * 0.11 + i * TAU / 5.0
+			var spark := top + Vector2(cos(a) * 46.0, sin(a) * 12.0)
+			c.draw_circle(spark, 6.5, Kit.INK)
+			c.draw_circle(spark, 4.5, EYE)
+
+## The mouth of the drawing, near enough for sparks, embers and the beam.
+func _mouth(b: Dictionary, art: Array) -> Vector2:
+	var at: Vector2 = art[2]
+	var side := signf(_side(b))
+	var off := Vector2(30.0, -200.0)
+	match art[0]:
+		"embers":
+			off = Vector2(36.0, -232.0) if art[1] < 40 else Vector2(58.0, -200.0)
+		"lunge", "stuck", "recover":
+			return Vector2(b.x + b.dir * 30.0, b.y - 50.0)
+		"dizzy":
+			off = Vector2(96.0, -170.0)
+		"hurt":
+			off = Vector2(26.0, -190.0)
+		"fall":
+			off = Vector2(80.0, -40.0)
+	return at + Vector2(side * off.x * art[3], off.y)
+
+## The fire lights the floor under the drawing.
+func _light_drawn(c: CanvasItem, b: Dictionary, art: Array) -> void:
+	var heat := _heat(b, 0)
+	if heat <= 0.0:
+		return
+	var at: Vector2 = art[2]
+	var side := signf(_side(b))
+	var col := _tone(FIRE, 0)
+	col.a = 0.13 * minf(heat, 1.4)
+	var long: float = 150.0 * art[3]
+	if art[0] in ["stuck", "recover", "lunge"] and art[1] > 38:
+		long = 260.0 * art[3]
+	c.draw_set_transform(at + Vector2(-side * 60.0 + side * (long - 150.0), 0.0), 0.0, Vector2(1.0, 0.24))
+	c.draw_circle(Vector2.ZERO, long + 8.0 * sin(s.t * 0.3), col)
+	c.draw_set_transform(Vector2.ZERO)
+
+## Where the fireflies leave the fallen drawing, from the head (0) to the tip of the tail.
+func _lying(b: Dictionary, art: Array) -> Array:
+	var out := []
+	var at: Vector2 = art[2]
+	var side := signf(_side(b))
+	for i in JOINTS:
+		var u := float(i) / (JOINTS - 1)
+		out.append(Vector3(at.x + side * lerpf(80.0, -205.0, u), at.y, 30.0 + 18.0 * sin(u * 9.0) + 10.0 * (1.0 - u)))
+	return out
+
+## The change between the two bodies happens inside a burst of fire: a coil of flame where the body rolls up or out.
+func _flare(c: CanvasItem, b: Dictionary, body: Array) -> void:
+	var age: float = s.t - s.swap_at
+	if age < 0.0 or age >= 15.0:
+		return
+	var big := 1.0 - Kit.ease_in(Kit.span(age, 2, 15))     # full on the tick of the change, then it sinks
+	var mid: Vector2 = s.swap_pos
+	if s.t < intro_ticks() + 2:
+		mid = Vector2(b.x + 100.0, b.y)
+	for ring in 3:
+		var col: Color = FLAME[ring]
+		for i in 13:
+			var x := (i - 6) * 26.0
+			var foot := mid + Vector2(x, 16.0 - absf(x) * 0.06 + 8.0 * Kit.noise(i * 7))
+			var long := (270.0 - absf(x) * 0.9 - ring * 62.0) * big * (0.8 + 0.35 * Kit.noise(i + int(age / 3) * 13 + ring))
+			_lick(c, foot, Vector2(x * 0.0016, -1.0).normalized(), maxf(long, 2.0), (28.0 - ring * 6.0) * maxf(big, 0.2), 10.0 * sin(age * 0.6 + i), col)
+	if b.st == "phase" and not s.chain and age < 14.0:   # a phase broke into the ring or the eight: the chain burns away where it lay
+		for i in range(2, JOINTS, 3):
+			var j: Vector3 = body[i]
+			var u := age / 14.0
+			_lick(c, _at(j, _radius(i)), Vector2(0, -1), (60.0 - i) * (1.0 - u), _radius(i) * (1.0 - u) + 2.0, 4.0, FLAME[i % 2])
 
 ## Colour of a joint: the new one runs down the body when the phase changes.
 func _tone(list: Array, i: int) -> Color:
@@ -466,8 +709,9 @@ func _joints(b: Dictionary) -> Array:
 	if b.st == "ring":
 		squeeze = 0.42 * Kit.ease_in(Kit.span(t, 54, 65)) * (1.0 - Kit.ease_io(Kit.span(t, 74, 92)))
 	var mid: Vector2 = s.mid
+	var pull_in := 1.0 - _gather(b)
 	for i in JOINTS:
-		var d := i * GAP
+		var d := i * GAP * pull_in
 		var p := head
 		if early:
 			p = _intro_path(far - d)
@@ -499,6 +743,16 @@ func _joints(b: Dictionary) -> Array:
 			z += squeeze * 60.0
 		out.append(Vector3(p.x, p.y, maxf(z, 0.0)))
 	return out
+
+## Before it turns back into the drawing the chain draws itself in along its own path, tail first, into the head.
+func _gather(b: Dictionary) -> float:
+	if s.t < intro_ticks():
+		return Kit.ease_in(Kit.span(s.t, 150, 164))
+	if b.st == "ring":
+		return Kit.ease_in(Kit.span(b.t, 62, 74))
+	if b.st == "eight":
+		return Kit.ease_in(Kit.span(b.t, 200, 214))
+	return 0.0
 
 func _at(j: Vector3, r: float) -> Vector2:
 	return Vector2(j.x, j.y - j.z - r)
@@ -553,10 +807,10 @@ func _body(c: CanvasItem, b: Dictionary, body: Array, from: float, to: float) ->
 		var wag := sin(s.t * 0.31 + i * 1.7)
 		var dir := (back.normalized() * 0.85 + Vector2(0, -1.0)).normalized()
 		var long := (r * 1.5 + 16.0) * flick * heat
-		_lick(c, p + Vector2(0, -r * 0.3), dir, long * 1.45, r * 0.8, wag * 6.0, _tone(COLD, i))
-		_lick(c, p + Vector2(0, -r * 0.3), dir, long * 1.12, r * 0.68, wag * 5.0, _tone(FIRE, i))
+		_lick(c, p + Vector2(0, -r * 0.3), dir, long * 1.45, r * 0.8, wag * 6.0, FLAME[0])
+		_lick(c, p + Vector2(0, -r * 0.3), dir, long * 1.12, r * 0.68, wag * 5.0, FLAME[1])
 		if i % 2 == 0:
-			_lick(c, p + Vector2(0, -r * 0.4), dir, long * 0.8, r * 0.42, wag * 3.0, _tone(HOT, i))
+			_lick(c, p + Vector2(0, -r * 0.4), dir, long * 0.8, r * 0.42, wag * 3.0, FLAME[2])
 	# ink, then skin: neighbours in the same layer melt into one tube
 	for i: int in seen:
 		var r := _radius(i)
@@ -569,7 +823,7 @@ func _body(c: CanvasItem, b: Dictionary, body: Array, from: float, to: float) ->
 		var r := _radius(i)
 		var p := _at(body[i], r)
 		var heat := minf(_heat(b, i), 1.0)
-		var skin := Color.WHITE if white and i < 9 else Color("4a3a44").lerp(_tone(BODY, i), heat)
+		var skin := Color.WHITE if white and i < 9 else Color("4a3a44").lerp(SCALE, heat)
 		c.draw_circle(p, r, skin)
 		if i > 1:
 			c.draw_line(p, _at(body[i - 1], _radius(i - 1)), skin, r * 2.0)
@@ -579,36 +833,14 @@ func _body(c: CanvasItem, b: Dictionary, body: Array, from: float, to: float) ->
 		var heat := minf(_heat(b, i), 1.0)
 		if i > 1:
 			var q := _at(body[i - 1], _radius(i - 1))
-			c.draw_line(p + Vector2(0, -r * 0.62), q + Vector2(0, -r * 0.62), Color("6b5560").lerp(_tone(LIT, i), heat), r * 0.42)
-			c.draw_line(p + Vector2(0, r * 0.72), q + Vector2(0, r * 0.72), Color("352733").lerp(_tone(BODY, i).darkened(0.4), heat), r * 0.36)
-		if i % 3 == 0 and i < 40:
-			_body_eye(c, b, p, r, i)
-		elif r > 9.0:
-			c.draw_line(p + Vector2(-r * 0.2, -r * 0.35), p + Vector2(r * 0.15, r * 0.4), _tone(BODY, i).darkened(0.35), 3.0)
-
-## The eyes it has eaten: they look at the nearest hero, and all shut before the glare or when it is tired.
-func _body_eye(c: CanvasItem, b: Dictionary, p: Vector2, r: float, i: int) -> void:
-	var open := 1.0
-	if s.t < intro_ticks():
-		open = Kit.overshoot(Kit.span(s.t, 118 + i * 0.5, 130 + i * 0.5))
-	elif b.st == "glare":
-		open = 1.0 - Kit.span(b.t, i * 0.4, 8 + i * 0.4) * (1.0 - Kit.span(b.t, 74, 86))
-	elif b.st == "stun":
-		open = 0.25 + 0.25 * sin(b.t * 0.3 + i)
-	elif s.over == "win":
-		open = 1.3 * _heat(b, i)
-	elif (s.t + i * 37) % 170 < 8:
-		open = 0.0
-	if open < 0.12:
-		c.draw_line(p + Vector2(-r * 0.5, 0), p + Vector2(r * 0.5, 0), Kit.INK, 3.5)
-		return
-	c.draw_set_transform(p, 0.0, Vector2(1.0, clampf(open, 0.1, 1.2) * 0.8))
-	c.draw_circle(Vector2.ZERO, r * 0.64, Kit.INK)
-	c.draw_circle(Vector2.ZERO, r * 0.5, EYE)
-	var h := nearest_hero()
-	var look := Vector2(h.x - p.x, h.y - 100.0 - p.y).limit_length(r * 0.2)
-	c.draw_circle(look, r * 0.24, Color("7a1230"))
-	c.draw_set_transform(Vector2.ZERO)
+			c.draw_line(p + Vector2(0, -r * 0.58), q + Vector2(0, -r * 0.58), Color("6b5560").lerp(SHINE, heat), r * 0.36)
+			c.draw_line(p + Vector2(0, r * 0.52), q + Vector2(0, r * 0.52), Color("5a4048").lerp(BELLY, heat), r * 0.86)
+			c.draw_line(p + Vector2(0, r * 0.88), q + Vector2(0, r * 0.88), Color("352733").lerp(BELLY.darkened(0.35), heat), r * 0.22)
+		if r > 8.0:                     # a row of scales, and a seam across the belly
+			for k in 2:
+				var o := p + Vector2(r * (0.5 * k - 0.25), -r * 0.12)
+				c.draw_arc(o, r * 0.32, 0.2, PI - 0.2, 5, Color("2c2630").lerp(DEEP, heat), 2.5)
+			c.draw_line(p + Vector2(-r * 0.12, r * 0.15), p + Vector2(-r * 0.05, r * 0.95), Color("352733").lerp(BELLY.darkened(0.4), heat), 2.0)
 
 func _head(c: CanvasItem, b: Dictionary, body: Array) -> void:
 	var t: float = b.t
@@ -661,17 +893,19 @@ func _head(c: CanvasItem, b: Dictionary, body: Array) -> void:
 		tilt -= 0.25 * Kit.swell(Kit.span(float(s.t - s.hit_at), -1, 10))
 	var j: Vector3 = body[0]
 	var at := Vector2(j.x, j.y - j.z - 27.0)
-	var skin := _tone(BODY, 0)
-	var lit := _tone(LIT, 0)
+	var skin := SCALE
+	var lit := SHINE
+	var jaw_col := BELLY
 	if b.flash > 4:
 		skin = Color.WHITE
 		lit = Color.WHITE
+		jaw_col = Color.WHITE
 	skin = Color("4a3a44").lerp(skin, minf(heat, 1.0))
 	lit = Color("6b5560").lerp(lit, minf(heat, 1.0))
 	c.draw_set_transform(at, tilt * dir, Vector2(dir * 1.12, 1.12))
 	# the crown of fire, late behind the head
 	for ring in 3:
-		var col: Color = [_tone(COLD, 0), _tone(FIRE, 0), _tone(HOT, 0)][ring]
+		var col: Color = FLAME[ring]
 		for i in 6:
 			var a := -2.9 + i * 0.24
 			var long := (78.0 - i * 6.0 - ring * 17.0) * heat * (0.8 + 0.4 * Kit.noise(i * 13 + int(s.t / 4) * 5 + ring))
@@ -684,7 +918,7 @@ func _head(c: CanvasItem, b: Dictionary, body: Array) -> void:
 	if jaw > 0.2:
 		var glow := _tone(HOT, 0) if charge > 0.0 else Color("7a1230")
 		c.draw_colored_polygon(PackedVector2Array([hinge, Vector2(52, 6), hinge + Vector2(56, 0).rotated(jaw)]), Color("5a1028").lerp(glow, charge))
-	Kit.shape(c, low, skin.darkened(0.22), 4.0)
+	Kit.shape(c, low, Color("5a4048").lerp(jaw_col, minf(heat, 1.0)), 4.0)
 	for x in [40.0, 54.0]:
 		var foot: Vector2 = hinge + Vector2(x, 0).rotated(jaw)
 		Kit.shape(c, PackedVector2Array([foot + Vector2(-5, 0), foot + Vector2(1, -13).rotated(jaw), foot + Vector2(5, 0)]), Color("fff1d6"), 2.0)
@@ -697,9 +931,6 @@ func _head(c: CanvasItem, b: Dictionary, body: Array) -> void:
 	Kit.shape(c, PackedVector2Array([Vector2(46, 5), Vector2(53, 25), Vector2(60, 4)]), Color("fff1d6"), 2.5)
 	Kit.shape(c, PackedVector2Array([Vector2(26, 8), Vector2(31, 20), Vector2(37, 7)]), Color("fff1d6"), 2.5)
 	c.draw_circle(Vector2(61, -7), 3.0, Kit.INK)
-	for i in 3:
-		c.draw_circle(Vector2(-26 + i * 9, 1 - i * 2), 5.5, Kit.INK)
-		c.draw_circle(Vector2(-26 + i * 9, 1 - i * 2), 3.6, EYE if eye > 0.3 else skin.darkened(0.3))
 	# the great eye
 	var o := Vector2(12, -15)
 	if eye < 0.2:
@@ -725,19 +956,6 @@ func _head(c: CanvasItem, b: Dictionary, body: Array) -> void:
 			var spark := at + Vector2(cos(a) * 52.0, -62.0 + sin(a) * 13.0)
 			c.draw_circle(spark, 6.5, Kit.INK)
 			c.draw_circle(spark, 4.5, EYE)
-	if b.st == "embers":
-		for beat in [16, 26, 36]:
-			var u := Kit.span(t, beat, beat + 22)
-			if u > 0.0 and u < 1.0:
-				_ball(c, at + Vector2(dir * (34.0 + 60.0 * u), -40.0 - 420.0 * u), 15.0, Vector2(0, 1))
-
-func _ball(c: CanvasItem, at: Vector2, r: float, tail: Vector2) -> void:
-	var wag := sin(s.t * 0.6 + at.x) * 6.0
-	_lick(c, at, tail, r * 4.4, r * 1.0, wag, _tone(COLD, 0))
-	_lick(c, at, tail, r * 3.4, r * 0.85, wag, _tone(FIRE, 0))
-	c.draw_circle(at, r + 3.0, Kit.INK)
-	c.draw_circle(at, r, _tone(FIRE, 0))
-	c.draw_circle(at - tail * r * 0.25, r * 0.6, _tone(HOT, 0))
 
 func _strike(c: CanvasItem, k: Dictionary) -> void:
 	var m: Dictionary = table()[k.name]
@@ -748,21 +966,20 @@ func _strike(c: CanvasItem, k: Dictionary) -> void:
 			if k.t > 26:
 				for i in 3:
 					var off := Vector2((i - 1) * 36.0, (i % 2) * 14.0 - 6.0)
-					_ball(c, Vector2(k.x, k.y - 14.0) + off + Vector2(0, -(470.0 + i * 40.0) * (1.0 - u)), 13.0, Vector2(0, -1))
+					Kit.Art.boss(c, "boitata", "fx_ember", s.t + i * 4, Vector2(k.x, k.y - 40.0) + off + Vector2(0, -(470.0 + i * 40.0) * (1.0 - u)))
 		else:
-			var u := Kit.span(k.t, m.warn, m.warn + m.live)
-			for i in 7:
-				var a := -PI * (0.12 + 0.76 * i / 6.0)
-				var foot := Vector2(k.x + (i - 3) * 15.0, k.y + (i % 2) * 8.0)
-				_lick(c, foot, Vector2(cos(a), sin(a)), 30.0 + 76.0 * Kit.swell(0.25 + u * 0.7), 13.0, 5.0, _tone(FIRE if i % 2 == 0 else COLD, 0))
-				_lick(c, foot, Vector2(cos(a), sin(a)), 14.0 + 44.0 * Kit.swell(0.25 + u * 0.7), 8.0, 3.0, _tone(HOT, 0))
+			Kit.Art.boss(c, "boitata", "fx_ember_floor", (k.t - m.warn - 1) * 2, Vector2(k.x, k.y + 6.0))
 	elif k.name == "glare":
 		var dir: float = s.boss.dir
-		var from := Vector2(s.boss.x + dir * 24.0, k.y - s.hz - 42.0)
+		var from := Vector2(s.boss.x + dir * 36.0, s.boss.y - 232.0)   # the mouth of the drawing, head held high
 		var end := 980.0 if dir > 0.0 else -20.0
+		var low: float = k.y - 118.0                                       # the beam bends down to the height of a chest
 		if not live:
 			if k.t > 18:
-				c.draw_line(from, Vector2(end, from.y), Color(1, 1, 0.9, 0.15 + 0.35 * Kit.span(k.t, 18, m.warn)), 2.0)
+				var aim := Color(1, 1, 0.9, 0.15 + 0.35 * Kit.span(k.t, 18, m.warn))
+				var knee := Vector2(lerpf(from.x, end, 0.2), low)
+				c.draw_line(from, knee, aim, 2.0)
+				c.draw_line(knee, Vector2(end, low), aim, 2.0)
 			return
 		var u := Kit.span(k.t, m.warn, m.warn + m.live)
 		var fat := 30.0 * Kit.ease_out(Kit.span(u, 0.0, 0.15)) * (1.0 - Kit.ease_in(Kit.span(u, 0.7, 1.0))) + 1.0
@@ -773,12 +990,13 @@ func _strike(c: CanvasItem, k: Dictionary) -> void:
 			for i in range(1, 11):
 				var x := lerpf(from.x, end, i / 10.0)
 				var w := half * (1.0 + 0.16 * sin(i * 1.9 - s.t * 1.1)) * minf(0.45 + i * 0.3, 1.0)
-				up.append(Vector2(x, from.y - w))
-				down.append(Vector2(x, from.y + w))
+				var y := lerpf(from.y, low, minf(i / 2.0, 1.0))
+				up.append(Vector2(x, y - w))
+				down.append(Vector2(x, y + w))
 			down.reverse()
 			up.append_array(down)
 			c.draw_colored_polygon(up, [_tone(COLD, 0), _tone(HOT, 0), Color.WHITE][pass_n])
-		c.draw_circle(from, fat * 0.9, Color.WHITE)
+		c.draw_circle(from, fat * 0.5, Color.WHITE)
 	elif k.name == "sweep" and live:
 		for i in 6:
 			var u := fposmod(s.t * 0.05 + i * 0.17, 1.0)
