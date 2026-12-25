@@ -102,3 +102,9 @@ something on the bare deck at the end (streamers, a broken crown).
   `s.beat`, so the flap still falls on the drums. Proof (script outside the repository, no buttons, a 5-tick freeze begun on each
   of the 5 ticks before the drum, drums 28, 32 and 36, one and two players): wings opened 0 of 5 before, 5 of 5 after, at every drum.
   In the two-player film the bot lands drum blows right before drums 16 and 24 (11.3 s and 16.3 s): the wings open both times.
+
+## Repairs (nice to have)
+
+- The macaw holds on (`piece.gd` 293 and 294): before 18 s a blow that would take her last life now shows it: she shakes her head, digs her claws into the deck, a gold ring shines in place of the white flash, a clack is heard, and the blow is worth no points. Proof, 30 seeds with the bots, script outside the repository: she holds on about 7 times a match with one player and 10 with two (225 and 307 in all); before, those blows looked and scored like any other. Film of a fast pair: the score stops while the ring shows.
+- The macaw that got away (`piece.gd` 338 to 341): when the samba ends first, both make a small shrug (`_shrug`) for 46 ticks, then cheer; a won ending is as before. Proof: the usual film, and one where for that film only the bot left the macaw alone.
+- Joined again with main (#69 and #81): the shared drawing of the macaw, `tried` and `cling` all stay; while it holds on, the gold ring and the splinters are drawn on top of the drawing and the white flash waits. The pale paper patches now sit on the belly and the wings only, so the face of the drawing stays clean (looked at in a two-player film, 12 frames of the fight after many blows).

@@ -20,6 +20,8 @@ const LINE := 404.0
 const DECK := 74.0
 const LAST_CALL := 1020
 const SAMBA_END := 1560
+const SHRUG_FROM := 14      # the macaw got away: the shrug starts this long after the whistle
+const SHRUG := 46           # and lasts this long, then the cheer
 const KINDS := {"wheel": [0.0, 46.0, 27.0, 100], "lamp": [132.0, 164.0, 26.0, 150], "plume": [170.0, 262.0, 26.0, 250]}
 const SLOTS := [-196.0, -112.0, 112.0, 196.0]
 const SPOTS := [[4.0, 50.0], [120.0, 158.0], [172.0, 216.0]]
@@ -51,7 +53,7 @@ func start() -> void:
 	s.low = [0.0, 0.0]     # how far the left and the right end have come down
 	s.low_v = [0.0, 0.0]
 	s.rock = 0.0
-	s.bird = {"st": "up", "t": 0, "z": 172.0, "vz": 0.0, "hp": 9 if s.players == 1 else 14, "full": 9 if s.players == 1 else 14, "spot": 1, "hit": 0, "push": 0.0, "wing": -1, "tried": -1}
+	s.bird = {"st": "up", "t": 0, "z": 172.0, "vz": 0.0, "hp": 9 if s.players == 1 else 14, "full": 9 if s.players == 1 else 14, "spot": 1, "hit": 0, "push": 0.0, "wing": -1, "tried": -1, "cling": 0}
 	s.over = -1
 	s.heroes[0].x = 130.0
 	s.heroes[0].y = 430.0
@@ -250,6 +252,7 @@ func _bird() -> void:
 	var b: Dictionary = s.bird
 	b.t += 1
 	b.hit = maxi(b.hit - 1, 0)
+	b.cling = maxi(int(b.get("cling", 0)) - 1, 0)
 	b.push *= 0.84
 	if b.st == "falling":
 		if b.t > 24:
@@ -292,14 +295,17 @@ func _bird() -> void:
 			continue
 		h.spent = h.swing
 		var drum := _on_drum()
+		var before: int = b.hp
 		b.hp -= 2 if drum else 1
-		if s.t < 1090:             # there is always time to see it angry
-			b.hp = maxi(b.hp, 2)
+		if s.t < 1090 and b.hp < 2:   # there is always time to see it angry: it holds on, and shows it
+			b.hp = 2
+			b.cling = 26
+			play("clack")
 		b.hit = 8
 		b.push = h.dir * 20.0
 		s.hold = 5 if drum else 3
 		s.shake = 9 if drum else 5
-		var points := 200 if drum else 100
+		var points := (200 if drum else 100) if b.hp < before else 0   # a blow it held off is worth nothing
 		s.score[h.slot] += points
 		var at: float = (spot[0] + spot[1]) * 0.5
 		s.pops.append({"x": MID + s.rock - h.dir * 30.0, "y": LINE - at, "t": 0, "points": points, "size": 70.0 if drum else 42.0, "drum": drum})
@@ -338,7 +344,7 @@ func _ending() -> void:
 			_burst_paper(x, 300.0, 8, 6.0)
 			s.pops.append({"x": x, "y": rand_float(70, 190), "t": 0, "points": 0, "size": rand_float(45, 80), "drum": false})
 			play("pop")
-	if s.over == 48:
+	if s.over == (48 if s.won else SHRUG_FROM + SHRUG):   # the macaw got away: a small shrug first, then the smile
 		play("cheer")
 		for h in s.heroes:
 			Hero.cheer(h)
@@ -427,7 +433,11 @@ func draw(c: CanvasItem) -> void:
 	var order: Array = s.heroes.duplicate()
 	order.sort_custom(func(a, b): return a.y < b.y)
 	for h in order:
-		Hero.draw(c, h, s.t)
+		var since: int = int(s.over) - SHRUG_FROM
+		if s.over >= 0 and not s.won and since >= 0 and since < SHRUG:
+			_shrug(c, h, s.t, Kit.swell(float(since) / SHRUG))
+		else:
+			Hero.draw(c, h, s.t)
 	for b in s.paper:
 		if b[2] > 1.0:
 			_scrap(c, b)
@@ -602,6 +612,8 @@ func _macaw(c: CanvasItem, at: Vector2, turn: float) -> void:
 	if b.st == "splitting":
 		big += 0.2 * Kit.ease_in(Kit.span(s.over, 0, 34))
 		turn += sin(s.t * 2.7) * 0.05
+	var cling := float(b.get("cling", 0)) / 26.0   # it holds on: shakes its head, digs in its claws, a gold ring instead of the white flash
+	turn += sin(s.t * 1.4) * 0.06 * cling
 	var lift := 0.15          # wings: 0 folded, 1 high
 	if b.wing >= 0:
 		lift = Kit.ease_out(Kit.span(b.wing, 0, 26)) * 1.0 - 1.35 * Kit.ease_out(Kit.span(b.wing, 43, 49)) + 0.5 * Kit.ease_io(Kit.span(b.wing, 52, 66))
@@ -609,7 +621,7 @@ func _macaw(c: CanvasItem, at: Vector2, turn: float) -> void:
 		lift = 0.7 + 0.3 * sin(s.t * 0.7)
 	else:
 		lift = 0.12 + 0.12 * float(s.pulse)
-	var flash: bool = b.hit > 4
+	var flash: bool = b.hit > 4 and cling == 0.0   # holding on shows the gold ring, not the white flash
 	# the shared drawing, with open wings, is the whole bird: folded is narrow and low, raised is wide and high,
 	# the beat throws it down and wide. It looks at the nearest fighter by turning round.
 	var look := 1.0 if s.heroes[0].x > MID else -1.0
@@ -623,10 +635,17 @@ func _macaw(c: CanvasItem, at: Vector2, turn: float) -> void:
 	if b.st != "up":          # an iron brow when it is angry, over the drawn eye
 		c.draw_line(Vector2(76, -122), Vector2(102, -108), Kit.INK, 6)
 	c.draw_set_transform(at, turn, Vector2(big * (1 + squash), big * (1 - squash)))
+	if cling > 0.0:           # it holds on: a gold ring around it, and splinters of the deck where the claws dig in
+		c.draw_arc(Vector2(0, -100), 112 + 26 * (1.0 - cling), 0, TAU, 40, Color(GOLD, cling), 7)
+		for e in [-1.0, 1.0]:
+			for k in 3:
+				c.draw_line(Vector2(e * (30 + k * 12), 0), Vector2(e * (40 + k * 16), -10 - 8 * k * cling), Color("c9a46a"), 3)
 	# the paper gives way: newspaper shows, then light
 	var worn: float = 1.0 - float(b.hp) / b.full
-	for i in int(worn * 9.0):
-		var p := Vector2(-34 + 68 * Kit.noise(i * 3 + 5), -138 + 108 * Kit.noise(i * 5 + 2))
+	for i in int(worn * 9.0):   # on the belly and the wings only: the face of the drawing stays clean
+		var p := Vector2(-26 + 52 * Kit.noise(i * 3 + 5), -104 + 68 * Kit.noise(i * 5 + 2))
+		if i % 2 == 1:
+			p = Vector2((1.0 if i % 4 == 1 else -1.0) * (62.0 + 46.0 * Kit.noise(i * 7 + 1)) * wide, -112 + 40 * Kit.noise(i * 11 + 3))
 		var r := 11.0 + 5.0 * Kit.noise(i)
 		c.draw_colored_polygon(PackedVector2Array([p + Vector2(-r, -r * 0.5), p + Vector2(r * 0.2, -r), p + Vector2(r, 0), p + Vector2(r * 0.3, r), p + Vector2(-r * 0.7, r * 0.6)]), Color("e9e2cf"))
 		for k in 3:
@@ -638,6 +657,58 @@ func _macaw(c: CanvasItem, at: Vector2, turn: float) -> void:
 			var n := d.orthogonal() * (4 + 13 * u)
 			c.draw_colored_polygon(PackedVector2Array([Vector2(0, -100) + d * 12, Vector2(0, -100) + d * (70 + 170 * u) + n, Vector2(0, -100) + d * (70 + 170 * u) - n]), Color(1, 0.95, 0.6, 0.85))
 		c.draw_circle(Vector2(0, -100), 20 + 40 * u, Color(1, 1, 0.9, 0.9))
+	c.draw_set_transform(Vector2.ZERO)
+
+## A small shrug, for the ending when the big last thing got away: the kit's fighter, drawn as Hero.draw draws it,
+## with the shoulders up, the head a little sunk and both hands out, palms up. k goes 0 -> 1 -> 0.
+func _shrug(c: CanvasItem, h: Dictionary, clock: int, k: float) -> void:
+	Kit.shadow(c, Vector2(h.x, h.y), 78, h.z)
+	var breath := sin(clock * 0.09 + h.slot) * 1.5
+	var hip := Vector2(-2, 86)
+	var chest := Vector2(3, 134 + breath + 4.0 * k)
+	var head := Vector2(9 + 3.0 * k, 163 + breath - 3.0 * k)
+	var hand_a := Vector2(34, 128).lerp(Vector2(52, 146), k)
+	var hand_b := Vector2(24, 116).lerp(Vector2(-34, 144), k)
+	var foot_a := Vector2(20, 7)
+	var foot_b := Vector2(-22, 7)
+	var cloth: Color = Hero.CLOTH[h.slot]
+	var trim: Color = Hero.TRIM[h.slot]
+	var skin := Color("d9a074")
+	var dark := cloth.darkened(0.35)
+	c.draw_set_transform(Vector2(h.x, h.y - h.z), 0.0, Vector2(h.dir, 1))
+	hip = Vector2(hip.x, -hip.y)
+	chest = Vector2(chest.x, -chest.y)
+	head = Vector2(head.x, -head.y)
+	hand_a = Vector2(hand_a.x, -hand_a.y)
+	hand_b = Vector2(hand_b.x, -hand_b.y)
+	foot_a = Vector2(foot_a.x, -foot_a.y)
+	foot_b = Vector2(foot_b.x, -foot_b.y)
+	var elbow_b := Kit.joint(chest + Vector2(-9, 3), hand_b, 35, 35, 1)
+	Kit.limb(c, chest + Vector2(-9, 3), elbow_b, 9, 8, skin.darkened(0.18))
+	Kit.limb(c, elbow_b, hand_b, 8, 7, skin.darkened(0.18))
+	Kit.disc(c, hand_b, 10, trim.darkened(0.2))
+	var knee_b := Kit.joint(hip + Vector2(-7, 0), foot_b, 43, 43, 1)
+	Kit.limb(c, hip + Vector2(-7, 0), knee_b, 14, 11, dark.darkened(0.2))
+	Kit.limb(c, knee_b, foot_b, 11, 8, dark.darkened(0.2))
+	Kit.limb(c, foot_b, foot_b + Vector2(13, 1), 8, 6, trim.darkened(0.25))
+	var knee_a := Kit.joint(hip + Vector2(6, 0), foot_a, 43, 43, 1)
+	Kit.limb(c, hip + Vector2(6, 0), knee_a, 15, 12, dark)
+	Kit.limb(c, knee_a, foot_a, 12, 8, dark)
+	Kit.limb(c, foot_a, foot_a + Vector2(14, 1), 8, 6, trim)
+	Kit.limb(c, hip, chest, 16, 21, cloth)
+	c.draw_line(hip + Vector2(-15, -5), hip + Vector2(15, -5), trim, 6)
+	var wave := sin(clock * 0.17) * 6
+	for i in 2:
+		var tail := PackedVector2Array([head + Vector2(-15, -5), head + Vector2(-29, 1 + i * 7 - wave * 0.4), head + Vector2(-43, 7 + i * 9 - wave)])
+		c.draw_polyline(tail, Kit.INK, 8)
+		c.draw_polyline(tail, trim, 4)
+	Kit.limb(c, chest + Vector2(2, -12), head, 7, 7, skin)
+	Kit.disc(c, head, 17, skin)
+	c.draw_line(head + Vector2(-17, -5), head + Vector2(17, -7), trim, 7)
+	var elbow_a := Kit.joint(chest + Vector2(7, 3), hand_a, 35, 35, 1)
+	Kit.limb(c, chest + Vector2(7, 3), elbow_a, 10, 9, skin)
+	Kit.limb(c, elbow_a, hand_a, 9, 8, skin)
+	Kit.disc(c, hand_a, 11, trim)
 	c.draw_set_transform(Vector2.ZERO)
 
 func make_sounds() -> Dictionary:
