@@ -34,7 +34,8 @@ func tick(_inputs: Array) -> void:
 		s.cone = now + rand_int(540, 700)
 	while not s.wait.is_empty() and s.wait[0].t <= now:
 		var w: Dictionary = s.wait.pop_front()
-		_drop(BOUGHS[w.k] + rand_float(-95.0, 95.0), rand_float(372.0, 484.0), 400.0, 0.0, 0.0, 0.0, w.big)
+		var lawn := rand_float(312.0, 348.0)       # on the lawn behind the fighters, never where they stand
+		_drop(BOUGHS[w.k] + rand_float(-95.0, 95.0), lawn, lawn - 20.0, 0.0, 0.0, 0.0, w.big)
 	for i in range(s.nuts.size() - 1, -1, -1):
 		var n: Dictionary = s.nuts[i]
 		if n.lie > 0:
@@ -45,7 +46,7 @@ func tick(_inputs: Array) -> void:
 		n.vz -= 0.42
 		n.z += n.vz
 		n.x += n.vx
-		n.y = clampf(n.y + n.vy, 362.0, 500.0)
+		n.y = clampf(n.y + n.vy, 304.0, 352.0)
 		n.a += n.spin
 		if n.z <= 0.0 and n.vz < 0.0:
 			_land(i, n)
@@ -186,7 +187,7 @@ func _nut(c: CanvasItem, n: Dictionary) -> void:
 	if n.big:
 		_cone(c, Vector2(x, y - z - 16), 17.0, n.a)
 		return
-	var size := 9.5 + 3.0 * (y - 362.0) / 130.0
+	var size := 8.0 + 3.0 * (y - 304.0) / 130.0
 	if z > 60.0 and n.hits == 0 and not light:      # the air behind a falling nut
 		c.draw_line(Vector2(x, y - z - 20), Vector2(x, y - z - 20 + float(n.vz) * 4.0), Color(1, 1, 1, 0.3), 2.0)
 	var turn: float = n.a
@@ -221,10 +222,10 @@ func draw(c: CanvasItem) -> void:
 	for k in BOUGHS.size():
 		_bough(c, k)
 	_bank(c, 348.0, 72.0, 0.32, 0.8, 1.0, 0.62, Color("eaf2ff"))
-	if not light:
-		_bank(c, 392.0, 52.0, -0.5, 0.95, 2.3, 0.56, Color("dfe6fb"))
 	for n: Dictionary in s.nuts:
 		_nut(c, n)
+	if not light:
+		_bank(c, 392.0, 52.0, -0.5, 0.95, 2.3, 0.56, Color("dfe6fb"))
 	_bank(c, 450.0, 52.0, 0.85, 1.0, 4.1, 0.68, Color("f1f3ff"))
 
 func draw_front(c: CanvasItem) -> void:
