@@ -10,8 +10,15 @@ const ROAD := 1560.0
 const SIDE := 300.0
 const GLOW := 16        # ticks of glow in the cloud before the bolt
 const FLOOR := 356.0
-const PUDDLES: Array[Vector3] = [Vector3(110, 386, 74), Vector3(395, 468, 118), Vector3(560, 372, 58), Vector3(800, 424, 96),
-	Vector3(1010, 492, 104), Vector3(1210, 382, 80), Vector3(1420, 446, 92)]
+## Wet street, not obstacles: wide puddles only along the far edge, under the quay; where people fight only small thin films.
+const PUDDLES: Array[Vector3] = [Vector3(150, 362, 92), Vector3(700, 360, 80), Vector3(1230, 363, 100),
+	Vector3(330, 404, 30), Vector3(560, 452, 24), Vector3(890, 418, 28), Vector3(1040, 474, 22), Vector3(1380, 430, 30),
+	Vector3(40, 466, 22), Vector3(1500, 392, 26)]
+const WIDE := 60.0      # a puddle this wide or wider lies at the far edge; smaller ones are thin films
+
+## How flat a puddle lies: the small ones are thinner.
+func _flat(r: float) -> float:
+	return 0.2 if r >= WIDE else 0.13
 
 func info() -> Dictionary:
 	return {"kind": "weather", "title": "Storm", "city": "santos", "seconds": 20}
@@ -69,18 +76,18 @@ func _puddle(c: CanvasItem, k: int, grow: float, far: Color, near: Color) -> voi
 	for i in 22:
 		var a := TAU * i / 22.0
 		var r := p.z * grow * (1.0 + 0.13 * sin(a * 2.0 + k) + 0.09 * sin(a * 3.0 + k * 2.1) + 0.04 * sin(a * 5.0 + k))
-		edge.append(Vector2(x, p.y) + Vector2(cos(a) * r, sin(a) * r * 0.2))
+		edge.append(Vector2(x, p.y) + Vector2(cos(a) * r, sin(a) * r * _flat(p.z)))
 		tones.append(far.lerp(near, 0.5 + 0.5 * sin(a)))     # the far side holds the sky, the near side the dark street
 	c.draw_polygon(edge, tones)
 
-## Is this place of the street under water?
-func _wet(x: float, y: float) -> bool:
+## Is this place of the street under water? The width of that puddle, or 0.
+func _wet(x: float, y: float) -> float:
 	for p in PUDDLES:
 		var dx := (fposmod(x, ROAD) - p.x) / p.z
-		var dy := (y - p.y) / (p.z * 0.2)
+		var dy := (y - p.y) / (p.z * _flat(p.z))
 		if dx * dx + dy * dy < 0.72:
-			return true
-	return false
+			return p.z
+	return 0.0
 
 func _threads(c: CanvasItem) -> void:
 	var lean := 0.10 + 0.16 * float(s.power)
@@ -116,7 +123,7 @@ func _drops(c: CanvasItem) -> void:
 		if i % 4 == 0:      # these find a puddle
 			var p := PUDDLES[n % PUDDLES.size()]
 			road = p.x + (Kit.noise(n + 6) - 0.5) * p.z * 1.2
-			ground = p.y + (Kit.noise(n + 7) - 0.5) * p.z * 0.2
+			ground = p.y + (Kit.noise(n + 7) - 0.5) * p.z * _flat(p.z)
 		var x := _place(road)
 		if x < -20.0 or x > 980.0:
 			continue
@@ -128,10 +135,12 @@ func _drops(c: CanvasItem) -> void:
 			streaks.append(Vector2(x + up * lean, ground - up))
 			continue
 		var u := (age - fall) / (whole - fall)
-		if _wet(road, ground):
-			_ellipse(c, Vector2(x, ground), 3.0 + (15.0 + 17.0 * near) * Kit.ease_out(u), Color(0.86, 0.9, 1.0, 0.75 * (1.0 - u)), 2.6)
+		var pool := _wet(road, ground)
+		if pool > 0.0:      # rings, a little smaller in a small puddle
+			var ring := minf(1.0, pool / 40.0)
+			_ellipse(c, Vector2(x, ground), 3.0 + (15.0 + 17.0 * near) * ring * Kit.ease_out(u), Color(0.86, 0.9, 1.0, 0.75 * (1.0 - u)), 2.6)
 			if u > 0.18 and not light:
-				_ellipse(c, Vector2(x, ground), 1.0 + (9.0 + 9.0 * near) * Kit.ease_out(u - 0.18), Color(0.86, 0.9, 1.0, 0.5 * (1.0 - u)), 2.2)
+				_ellipse(c, Vector2(x, ground), 1.0 + (9.0 + 9.0 * near) * ring * Kit.ease_out(u - 0.18), Color(0.86, 0.9, 1.0, 0.5 * (1.0 - u)), 2.2)
 		if u < 0.5:         # the crown: beads jump out and fall back
 			var v := u * 2.0
 			for k in (2 if light else 4):
@@ -195,19 +204,21 @@ func draw(c: CanvasItem) -> void:
 		c.draw_rect(Rect2(0, 0, Kit.W, Kit.H), Color(0.82, 0.8, 1.0, 0.27 * lit))
 	var shine := maxf(lit, _flash(9.0))
 	for k in PUDDLES.size():
-		var dark := Color(0.09, 0.07, 0.18, 0.55)
-		_puddle(c, k, 1.05, dark, dark)
-		var sky := Color(0.42, 0.33, 0.62, 0.78).lerp(Color(0.86, 0.84, 1.0, 0.85), shine * 0.55)
-		var deep := Color(0.13, 0.11, 0.26, 0.72).lerp(Color(0.55, 0.52, 0.78, 0.8), shine * 0.4)
-		_puddle(c, k, 0.97, sky, deep)
 		var p := PUDDLES[k]
+		var film := 1.0 if p.z >= WIDE else 0.7      # a small one is only a sheen on the stone, with no dark rim
+		var dark := Color(0.09, 0.07, 0.18, 0.55)
+		if p.z >= WIDE:
+			_puddle(c, k, 1.05, dark, dark)
+		var sky := Color(0.42, 0.33, 0.62, 0.78 * film).lerp(Color(0.86, 0.84, 1.0, 0.85 * film), shine * 0.55)
+		var deep := Color(0.13, 0.11, 0.26, 0.72 * film).lerp(Color(0.55, 0.52, 0.78, 0.8 * film), shine * 0.4)
+		_puddle(c, k, 0.97, sky, deep)
 		var x := _place(p.x)
 		if x > -150.0 and x < 1110.0 and not light:      # the orange of the horizon lies in the water
-			for j in 3:
+			for j in (3 if p.z >= WIDE else 1):
 				var wide := p.z * (0.52 - 0.13 * j)
 				var off := sin(s.t * 0.06 + j * 1.9 + k) * 5.0 + p.z * 0.12
-				var y := p.y - p.z * 0.075 + j * p.z * 0.06
-				var glow := Color(1.0, 0.66, 0.36, 0.42 + 0.35 * shine)
+				var y := p.y - p.z * _flat(p.z) * 0.375 + j * p.z * 0.06
+				var glow := Color(1.0, 0.66, 0.36, (0.42 + 0.35 * shine) * film)
 				for d in 3:             # broken by the rings: three dashes that drift apart and close again
 					var a := -1.0 + d * 0.6 + 0.07 * sin(s.t * 0.09 + d * 2.3 + j + k)
 					var b := a + 0.42 - 0.12 * Kit.noise(k * 9 + j * 3 + d)
